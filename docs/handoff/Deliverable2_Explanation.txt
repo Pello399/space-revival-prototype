@@ -1,0 +1,448 @@
+Space Revival - Deliverable 2 explained 
+
+ BUS 200 | Deliverable 2 | Progress Report
+
+ Space Revival
+
+ Turning overlooked properties into bookable event venues
+
+ Team T4 - MOSTAFA | Section 11 | Ibrahim Bassri Mousalam, Abdelrahman Basyouni Hendawy, Mohamed Elsawy Mustafa, Baraa Khaldi, Ahmed Shabana
+
+ Start here 1 Market PESTLE Gap 2 Benchmark 3 Validation 4 Go-to-market Risks Script References 
+
+ Start here
+
+ This page explains the thinking behind the 5-minute progress presentation, so every teammate can defend each slide.
+
+ The idea
+ A platform that finds idle properties in the Eastern Province (warehouses, empty shops, rooftops, farms, heritage houses), makes them safe and event-ready, and rents them by the hour or day [24].
+
+ What the brief asks
+ Four parts: industry outlook, competitor benchmarking, customer validation, and initial go-to-market. The deck has one slide for each, plus a cover, a summary and references.
+
+ Files in this folder
+ The deck (.pptx), this explanation (.html), the presentation script (.pdf), and the questions-and-answers record (.pdf).
+
+ One thing to finish before presenting: the customer-validation results. The slide shows the six tests and targets, with empty boxes for your real survey and interview numbers. Nothing in this pack is an invented survey result.
+
+ 1. Industry and market outlook
+
+ Question answered: is the market we are entering big enough and growing?
+
+ USD 2.59B → 3.92B Saudi event management market, 2025 to 2031 forecast [1] 
+
+ 7.14% forecast yearly growth 2026-2031; individual celebrations fastest at 11.74% [1] 
+
+ 68% | 61% venue utilization in Riyadh | Jeddah in 2025 [1] 
+
+ 5.1M residents of the Eastern Province (2022) [5] 
+
+ 147+ events planned for Khobar Season 2025, SAR 85M projected spend, 7,200+ jobs [6] 
+
+ 6.8% to 9.4% yearly growth estimates for the Eastern Province; the two sources differ [2][3] 
+
+ Market growth chart
+
+ 2.59 2.77 3.92 
+ 2025 2026 2031 forecast 
+ USD billion, Saudi event management market [1] 
+
+ Indicative size of the Eastern Province market (our estimate)
+
+ Population share: 5.1M of about 32-35M Saudi residents is roughly 15% (5.13M / 34.7M = 14.8%, using [5] and [11]; different years, so treat as approximate).
+
+ Indicative local event spend: 15% x USD 2.77B (2026) ≈ USD 0.4B, or about SAR 1.5B a year .
+
+ This is a population-weighted proxy, not a published figure. It assumes event spend per person is similar across regions, which is probably generous for Riyadh and conservative for an energy hub like the Eastern Province. We will refine it in Deliverable 3 with bottom-up numbers: events per month x average venue spend x our share.
+
+ Market structure (course link, Ch. 3)
+
+ Event-venue rental behaves like monopolistic competition : many sellers (hotels, halls, farms, resorts) with differentiated products, no single seller controlling price, and low barriers for small venues. The opportunity is differentiation: unusual, curated spaces with vetted safety and permits, which standard halls cannot copy quickly [23].
+
+ Who the demand comes from
+
+ Corporate held a 58.42% share of the market in 2025 [1], and the Eastern Province has Aramco-driven corporate events [2].
+
+ Individuals (graduations, milestone parties) are the fastest-growing group at 11.74% a year [1].
+
+ Creators and productions: the Saudi Film Commission raised its cash rebate from 40% to up to 60% in May 2026, which increases demand for locations [21].
+
+ Small businesses: about 1.3 million SMEs at the end of 2023, 99% of businesses, are potential pop-up and workshop hirers [22].
+
+ Honest caveat: forecasters disagree on which region grows fastest. Mordor lists Northern and Central at 11.23% [1], P&S lists the Eastern Region at 9.4% [2], and Activation Nation gives 6.8% for the Eastern Province [3]. The deck therefore shows a range and says "sources differ".
+
+ PESTLE analysis
+
+ Framework from Chapter 2 of the course [23]: Political, Economic, Social, Technological, Legal, Environmental.
+
+ P Political
+ Tailwind 
+
+ Vision 2030 raised its visitor target to 150 million a year. Entertainment visitors reached 76.9M across 423 destinations in 2024, and the General Entertainment Authority issued 5,526 licences. The Eastern Development Authority and Saudi Tourism Authority back Khobar Season, which signals regional political support [4][6].
+
+ E Economic
+ Mixed 
+
+ The event market is forecast at 7.14% CAGR to 2031. But Dammam's industrial market is 96% occupied with average rent SAR 231/sqm, up 9% year on year, and Knight Frank expects supply to stay tight. Idle warehouses are therefore scarce and landlords have pricing power. The government wants household entertainment spend to rise from 2.9% to 6% of income [3].
+
+ S Social
+ Tailwind 
+
+ Saudi Arabia is 85.4% urban with 99% internet use. Instagram reaches 18.2M and Snapchat 25.3M people, so renters (brands, creators, hosts) can be reached directly and cheaply. Individual celebrations are the fastest-growing event segment at 11.74% CAGR [1].
+
+ T Technological
+ Tailwind 
+
+ Gathern shows a Saudi two-sided marketplace can reach 72,000+ units and 5M+ users on mobile. Global peers use instant booking, insurance and bundled services (Peerspace All Inclusive Venues, Oct 2026) [14]. Event technology such as AI ticketing and crowd analytics adds an estimated 0.5% to market CAGR [1].
+
+ L Legal
+ Risk 
+
+ Public and ticketed events need General Entertainment Authority permits; safety plans go through the Ministry of Interior and venues through the municipality. Small indoor events typically take 2-3 weeks, larger events 4-6+ weeks [13]. Vacant buildings face a fee of up to 5% after six months unused, but covered cities are set by ministerial decree, and Riyadh was the first city billed under the related white land fee [8][9]. The licensing route for short-term venue rental still needs confirming.
+
+ E Environmental
+ Mixed 
+
+ High climate-control costs for outdoor events cut an estimated 0.8% from market CAGR and compress events into cooler months [1]. This favours air-conditioned indoor spaces, and reusing existing buildings avoids new construction, as JAX District showed in Riyadh [24].
+
+ So what: the external environment favours us (politics, social, technology). The two things to manage are legal (permits, and a vacancy fee that is not yet in force for the East) and economic (scarce, pricier warehouses). That is why the supply plan starts with air-conditioned retail units, rooftops and farms, and why permit know-how is part of the product.
+
+ Gap analysis
+
+ Where is demand not served by what exists today?
+
+ What organizers want What exists The gap 
+
+ Distinctive, affordable venues for pop-ups, shoots, workshops and launches Hotels, ballrooms, institutional halls and a few curated farms or camps [17][18][19] Few listings of unusual urban spaces in the Eastern Province 
+
+ Hourly or daily self-serve booking with clear price Request-a-quote and phone booking (Ithra needs 20 working days notice [19]; NOX uses a price calculator [17]) No simple hourly marketplace for this inventory in our scan 
+
+ Help with permits and safety Organizers deal with GEA, Ministry of Interior and municipality themselves, 2-6+ weeks [12][13] No intermediary packaging the permit steps for small events 
+
+ Brand activations in a premium space Ithra prohibits commercial activity [19] A premium Dhahran venue is closed to brands 
+
+ Owners want income from empty space Informal arrangements and brokers (to be confirmed in owner interviews); vacancy fee up to 5% on long-vacant buildings once areas are designated [7][8] No trusted vetting and activation partner for owners 
+
+ Positioning map (illustrative, analyst judgment)
+
+ Standard venues ← type of inventory → Unique, repurposed spaces 
+ Listing only ← service level → Managed + setup 
+
+ Saudi Venues 
+ Ithra 
+ NOX Venues 
+ Gathern (stays) 
+ Storefront (Dubai) 
+ Peerspace (not in KSA) 
+ Space Revival 
+
+ Dashed outlines are not present in Saudi Arabia. Positions are our qualitative judgment from public pages, not measured data.
+
+ 2. Competitor benchmarking
+
+ Six players, six needs-based criteria, ratings from public pages checked on 16 October 2026.
+
+ Competitor Unique spaces Eastern Province Hourly self-serve booking Vetting and permit help Brand activations allowed Setup services 
+
+ Peerspace US, UK, EU, AU [14] Yes No Yes Partial Partial Partial 
+
+ Storefront Dubai [16] Yes No Partial n/v Partial No 
+
+ NOX Venues Riyadh, Jeddah, Dammam [17] Partial Partial Partial Partial Partial Yes 
+
+ Saudi Venues Saudi marketplace [18] No n/v Yes n/v n/v No 
+
+ Ithra venue hire Dhahran [19] Partial Yes No Yes No Yes 
+
+ Gathern Saudi stays [20] Partial n/v Yes Yes No No 
+
+ Space Revival our target position Yes Yes Yes Yes Yes Yes 
+
+ Yes = clearly offered. Partial = offered in a limited way. No = not offered or prohibited. n/v = not verified on the public pages we could read.
+
+ How we chose the criteria
+
+ We used the needs-first logic of the feature-benchmark skill you linked: start from what the customer needs, then score each rival on exactly those needs. Our six needs come from the Deliverable 1 gap statement: unique inventory, local coverage, easy booking, trust (vetting and permits), brand use, and setup help [24]. We did not run the full interactive skill, because it benchmarks screens and flows of a built product and Space Revival has no prototype yet. It becomes useful once you have a booking-flow mockup, to compare it with Peerspace and Gathern step by step.
+
+ Notes on each competitor
+
+ Peerspace US, UK, EU, AU [14] 
+ 50,000+ spaces, USD 800M+ bookings, 15% commission. Lists pop-ups, shoots, workshops. Not in Saudi Arabia. Insurance for hosts; no Saudi permit support. All Inclusive Venues (space, food, staff) launched Oct 2026 in 4 cities.
+
+ Storefront Dubai [16] 
+ Marketplace for rooftops, galleries and warehouses in Dubai. Typical event space from AED 7,500/day. Terms negotiated directly with hosts. No Saudi listings found.
+
+ NOX Venues Riyadh, Jeddah, Dammam [17] 
+ About 10 venues: farms, event resorts, desert camps, halls. Only a Dammam camp in the East; Khobar not mentioned. Price calculator rather than hourly booking. Planning, catering and production through partners.
+
+ Saudi Venues Saudi marketplace [18] 
+ Marketplace for hotels, ballrooms and event venues (weddings, corporate, conferences). Cities, fees and extra services are not stated on its public page.
+
+ Ithra venue hire Dhahran [19] 
+ Iconic institutional spaces with VIP reception and AV support. Needs 20 working days notice; commercial, artistic, religious, political and fundraising activity strictly prohibited.
+
+ Gathern Saudi stays [20] 
+ 72,000+ units, 5M+ users, USD 72M Series B (Sanabil/PIF). First Ministry of Tourism-licensed P2P platform. Built for stays, not events; proves Saudi hosts and guests use licensed platforms.
+
+ Indirect competitors and substitutes
+
+ Hotels and banquet halls: the default choice for events. Reliable and permitted, but standardized and often costly. They are the substitute we must beat on uniqueness and price. (Not benchmarked with sourced prices yet.)
+
+ Directories and quote sites such as eventplanner.net: lead generation and quotes, not instant booking; venue counts are unclear on the page.
+
+ Meeting-room platforms such as Workin and Spacesworks: small rooms for meetings, not event spaces.
+
+ Informal channels: owner-direct, brokers and social media. Likely the main real competitor for unusual spaces. We cannot verify its size from public sources, so owner interviews must test it.
+
+ What global pricing tells us
+
+ Peerspace takes about 15% of a booking [14] and Giggster takes 19% of the host payout [15]. Storefront lists typical event spaces from AED 7,500 a day in Dubai [16]. These are benchmarks for our own pricing test (10-15% commission plus optional setup fees), not our final price. The Financial Brief will set pricing with cost-plus, competitive and value-based methods.
+
+ 3. Customer validation
+
+ Your greatest idea is only good if customers will pay for it. Evidence gets stronger as you go down this ladder.
+
+ Evidence level Example Strength 
+
+ 1. Stated interest "I would book this" on a 1-5 scale Weak: people over-promise 
+
+ 2. Price answers Price-sensitivity questions, accepted fee Medium 
+
+ 3. Commitment Leaves WhatsApp number, signs pilot MOU, joins a waiting list Strong 
+
+ 4. Money Refundable deposit or paid pilot booking Strongest 
+
+ The six tests and targets
+
+ Targets are our suggested thresholds. Confirm or change them as a team before you collect data, so you cannot move the goalposts afterwards.
+
+ # Group Hypothesis Target Your result 
+
+ R1 Renters Finding a distinctive, affordable venue is hard (rating 4-5 of 5) ≥ 60% [ __ % of n = __ ] 
+
+ R2 Renters Would book a vetted unusual space next time (likely or very likely) ≥ 50% [ __ ] 
+
+ R3 Renters Would pay a premium for a vetted, event-ready space ≥ 40% [ __ ] 
+
+ O1 Owners Space sits idle 3+ months a year ≥ 60% [ __ ] 
+
+ O2 Owners Would list on commission only, no upfront fee ≥ 50% [ __ ] 
+
+ O3 Owners Would pay a one-time setup fee for event-ready upgrades ≥ 25% [ __ ] 
+
+ Decision rule: proceed to the BMC and VPC if at least 2 of 3 tests reach target on each side; otherwise narrow the segment (for example, creators only) and re-test.
+
+ Sample
+
+ Renters: 30 or more survey responses plus 5-10 interviews, covering at least three of the five renter types (brand, agency or planner, creator, company team, private host). Reach people through your own networks, KFUPM clubs, Instagram and Snapchat groups, and event-industry contacts in Khobar and Dammam.
+
+ Owners: 3-5 interviews with people who hold a vacant shop, farm, rooftop or heritage house, plus brokers or property managers if possible.
+
+ Report n next to every percentage, and say how people were recruited. A convenience sample is fine for a progress report if you say so.
+
+ Renter survey (about 3 minutes)
+
+ Screen: Have you organized or booked a space for an event, shoot, pop-up or workshop in the last 12 months? (Yes / No; stop if No)
+
+ Your role: brand or marketing, agency or planner, creator or photographer, company team, private host.
+
+ Last event: type, number of guests, how many events a year.
+
+ Venue used last time, its cost (SAR) and duration (hours or days).
+
+ How hard was it to find a distinctive, affordable venue? (1-5) [R1]
+
+ Rank your frustrations: price, availability, venues all look the same, unclear permits, setup effort, slow booking.
+
+ Show the one-paragraph concept. How likely are you to book such a space? (1-5) [R2]
+
+ Which spaces interest you: warehouse, shop unit, rooftop, farm or istiraha, heritage house?
+
+ For a 100 sqm space for one day, at what price would it be: so cheap you doubt the quality, a bargain, getting expensive, too expensive? (SAR, four answers)
+
+ Would you pay about 15% more than the venue's own price for vetting, permit coordination and setup help? (Yes / Maybe / No) [R3]
+
+ What would make you trust the platform: verified photos, insurance, reviews, permit support?
+
+ Commitment check: leave a WhatsApp number to join the pilot, or say whether you would pay a refundable deposit.
+
+ Owner interview guide (15 minutes)
+
+ Describe the space: size, location, current use, and how many months it sat empty in the last 12.
+
+ What does the empty space cost you (lost rent, security, fees)? Are you aware of the vacant-property fee? [O1]
+
+ Have you ever rented it short term? How, and what went wrong?
+
+ Biggest worries about events: damage, insurance, neighbours, permits, liability.
+
+ Explain the model: free photos, listing, commission only. Would you list? What commission feels fair? [O2]
+
+ Would you pay for upgrades (lighting, cooling, safety)? Up to how much (SAR)? [O3]
+
+ Who decides: you, partners, a property manager?
+
+ Would you sign a short pilot agreement?
+
+ How to turn answers into the slide
+
+ Percentage = (number answering 4-5, or "Yes") / n. Example: 19 of 30 = 63%.
+
+ Price sensitivity: plot the four price answers; the point where "too cheap" crosses "expensive" and "bargain" crosses "too expensive" brackets your acceptable price range.
+
+ Put the real numbers in the dashed boxes on slide 5 and replace the bracketed words in the script (slide 5).
+
+ Add one or two short quotes (with permission). They persuade more than percentages.
+
+ 4. Initial go-to-market strategy
+
+ Two-sided marketplace, so supply comes first: renters will not come to an empty catalogue.
+
+ Phase 1: seed supply (months 0-2)
+ Sign 5-10 spaces in Khobar and Dammam. Offer free professional photos and listing, commission only. Prefer shop units, rooftops, farms and heritage houses over warehouses [10].
+ Suggested KPIs: spaces signed, permit-ready share.
+
+ Phase 2: first renters (months 2-6)
+ Start with low-complexity uses: shoots, workshops, pop-ups. Reach creators, agencies and small planners via Instagram and Snapchat [11] and direct outreach; tie into Khobar Season events [6].
+ Suggested KPIs: first 10 bookings, repeat rate, cost per booking.
+
+ Phase 3: scale (months 6-12)
+ Add setup services and premium listings; move to larger events once permits and vendors are proven; open Riyadh and Jeddah where venue utilization is already 68% and 61% [1].
+ Suggested KPIs: take rate, space utilization, owner retention.
+
+ How we compete: the 4Ps (course Ch. 14 [23])
+
+ Product
+ Curated, vetted, unusual spaces with safety checks and optional setup (furniture, lighting, cleaning, security).
+
+ Price
+ Test a 10-15% commission, below the 15-19% of global platforms [14][15], plus optional activation and add-on fees. To be fixed in the Financial Brief.
+
+ Place
+ Online booking for Dammam, Khobar and Dhahran, with on-site visits. Rivals are thin in the East or closed to brands [17][19].
+
+ Promotion
+ Pull: Instagram and Snapchat showcases of before-and-after spaces. Push: agency partnerships and outreach to event planners.
+
+ Positioning statement: for brands, creators and planners in the Eastern Province who need a distinctive venue, Space Revival is the curated venue platform that finds, fixes and fills idle spaces, with permit know-how built in. Unlike hotel halls or listing sites, we make a raw space event-ready.
+
+ Segmentation (course Ch. 14): geographic Dammam, Khobar, Dhahran; demographic brands and SMEs, creators, private hosts aged roughly 22-40 (to validate); behavioral books venues several times a year; psychographic wants a memorable, shareable setting.
+
+ Risks, assumptions and open items
+
+ Item Why it matters What we do 
+
+ Licensing route for short-term venue rental is unconfirmed Gathern needed a Ministry of Tourism licence for P2P stays [20]; events may need similar approval Ask GEA, municipality and a lawyer before launch; listed as a next step 
+
+ Vacancy fee scope Up to 5% after 6 months unused, but covered cities are set by decree; Riyadh was the first city billed under the related white land fee [8][9] Treat it as a possible tailwind, not a dependency 
+
+ Warehouse scarcity Dammam 96% occupied, rents +9% [10] Supply plan favours retail units, rooftops, farms, heritage houses 
+
+ Source disagreement on regional growth 6.8% vs 9.4% vs Northern and Central being fastest [1][2][3] Show a range; re-check with bottom-up sizing 
+
+ Competitor ratings limited to public pages Some cells are n/v; sites may not show every service Verify with mystery-shopper emails or calls before the pitch 
+
+ Safety and liability Unusual buildings carry injury and damage risk Vetting checklist, insurance, civil-defense approval before listing 
+
+ Presentation script
+
+ About 5 minutes at a steady pace (about 657 words). The PDF version has timings and delivery cues. Highlighted brackets must be replaced with your real results.
+
+ Slide 1: Cover 0:00 - 0:15 | Speaker 1 (suggested: Baraa) 
+ Good morning. We are Team T4, Section 11, and this is our progress report for Space Revival: a platform that turns idle and underused properties in the Eastern Province into bookable event venues.
+
+ Slide 2: Market outlook 0:15 - 1:05 | Speaker 1 
+ Let's start with the market. Saudi Arabia's event management market was worth about 2.6 billion dollars in 2025 and is forecast to reach 3.9 billion by 2031, growing about 7 percent a year. Individual celebrations are the fastest-growing segment, at nearly 12 percent. Demand is already pressing on supply: venues in Riyadh run at 68 percent utilization and Jeddah at 61. Our focus is the Eastern Province, home to 5.1 million people. Sources put its growth between 6.8 and 9.4 percent a year, and Khobar Season alone planned more than 147 events. Using a simple population share of about 15 percent, we estimate a local event market of roughly 0.4 billion dollars a year. That is our own estimate, not a published figure.
+
+ Slide 3: PESTLE 1:05 - 1:55 | Speaker 2 (suggested: Ibrahim) 
+ We applied the PESTLE framework from our course. Politically and socially the signals are positive: Vision 2030 now targets 150 million visitors, and with 99 percent internet use, Instagram and Snapchat reach our renters directly. Economically it is mixed. Events are growing, but Dammam warehouses are 96 percent occupied with rents up 9 percent, so idle warehouses are scarce, and that shapes our supply plan. Legally, event permits take two to six weeks, and the new vacancy fee of up to 5 percent has not yet been applied to the Eastern Province, so we will not rely on it. Overall, the tailwinds outweigh the risks, and permit know-how becomes an advantage.
+
+ Slide 4: Competitor benchmarking 1:55 - 2:55 | Speaker 3 (suggested: Abdelrahman) 
+ Next, benchmarking. We compared six players on the six things our customers need: unique spaces, Eastern Province coverage, hourly self-serve booking, vetting and permit help, brand activations, and setup services. Global marketplaces like Peerspace, with more than 50,000 spaces and a 15 percent commission, and Storefront in Dubai, are not in Saudi Arabia. Locally, NOX Venues offers farms and camps, but only a Dammam camp in the East. Saudi Venues lists hotels and ballrooms. Ithra is in Dhahran but prohibits commercial activity. Gathern proves Saudis book through a licensed platform, but for stays, not events. In our scan, nobody covers all six. That is the gap Space Revival fills.
+
+ Slide 5: Customer validation 2:55 - 3:45 | Speaker 4 (suggested: Mohamed) 
+ Customer validation is where we test whether people will pay. We are running six tests, three with renters and three with space owners, each with a target. For renters: is finding a distinctive venue hard, would they book a vetted unusual space, and would they pay a premium for it. For owners: does the space sit idle, would they list on commission only, and would they pay for a setup upgrade. We surveyed [NUMBER] renters and interviewed [NUMBER] owners. [STATE THE RESULTS: for example, X percent of renters said they would pay a premium, and Y of Z owners agreed to commission-only listing.] Our decision rule: if at least two of three tests hit target on each side, we move on to the business model canvas.
+
+ Slide 6: Go-to-market 3:45 - 4:35 | Speaker 5 (suggested: Ahmed) 
+ Our go-to-market is supply first. In phase one, we sign five to ten spaces in Khobar and Dammam, with free photography and commission only, so owners risk nothing. In phase two, we win first renters from the easiest segments: creators, workshops and pop-ups, through Instagram, Snapchat and agency partnerships. In phase three, we add setup services and expand to Riyadh and Jeddah. We compete through the four Ps: a curated product, a fair price, a place where rivals are thin, and promotion where our customers already are. We will test a 10 to 15 percent commission, below the 15 to 19 percent charged by global platforms.
+
+ Slide 7: Takeaways and next steps 4:35 - 5:00 | Speaker 1 
+ To summarize: the market is growing, the gap is real in our scan, and validation will decide our next move. Before our next milestone on October 29th, we will finish the survey and interviews, map the permits, and shortlist our first five spaces. Thank you. We welcome your questions.
+
+ References
+
+ All pages were read on 16 October 2026. Numbers in square brackets throughout this page and the deck point here.
+
+ Mordor Intelligence, Saudi Arabia Event Management Market (2026): market size, CAGR, segments, venue utilization.
+ mordorintelligence.com/industry-reports/saudi-arabia-event-management-industry 
+
+ P&S Intelligence, Saudi Arabia Event Management Market Report: Eastern Region 9.4% CAGR; Riyadh 30% share.
+ psmarketresearch.com/market-analysis/saudi-arabia-event-management-market-report 
+
+ Activation Nation, Saudi Entertainment Industry 2026 (Mar 2026): Eastern Province 6.8% CAGR to 2031; household entertainment spend 2.9% to 6% target.
+ activation-nation.com/blog/saudi-entertainment-industry-2026 
+
+ U.S. International Trade Administration, Saudi Arabia Country Commercial Guide, Travel, Tourism and Entertainment: 150M visitor target, 5,526 GEA licenses in 2024.
+ trade.gov/country-commercial-guides/saudi-arabia-travel-tourism-and-entertainment 
+
+ Wikipedia, Eastern Province, Saudi Arabia (citing GASTAT): 5,125,254 residents (2022); GDP US$343.8B (2022).
+ en.wikipedia.org/wiki/Eastern_Province,_Saudi_Arabia 
+
+ Amlak, Eastern Development Authority launches Khobar Season 2025: 147+ events, SAR 85M projected spend, 7,200+ jobs.
+ amlak.net.sa/en/85859/ 
+
+ Arab News, Saudi Arabia raises undeveloped land tax to 10%, expands scope to vacant properties (30 Apr 2025).
+ arabnews.com/node/2599032 
+
+ Zawya, Saudi ministry approves executive regulations for vacant property fees: up to 5%, vacant = unused 6 months, areas set by ministerial decree.
+ zawya.com/en/business/real-estate/saudi-ministry-approves-executive-regulations-for-vacant-property-fees-pt9mijju 
+
+ AGBI, Saudi Arabia bills 60,000 landowners under new tax rule (2 Jan 2026): first invoices in Riyadh.
+ agbi.com/real-estate/2026/01/saudi-arabia-bills-60000-landowners-under-new-tax-rule/ 
+
+ Knight Frank, KSA Industrial and Logistics Review, Autumn 2025: Dammam 96% occupancy, SAR 231/sqm, +9% rents.
+ knightfrank.ae/newsroom/article/2025/10/ksa-industrial--logistics-review-autumn-2025 
+
+ DataReportal, Digital 2026: Saudi Arabia: 34.7M people, 85.4% urban, 99% online, Instagram 18.2M, Snapchat 25.3M.
+ datareportal.com/reports/digital-2026-saudi-arabia 
+
+ Al Tamimi, Licensing regulations of the Entertainment sector in KSA (Oct 2024): GEA permit and licence types.
+ turtl.tamimi.com/story/licensing-regulations-of-the-entertainment-sector-in-ksa 
+
+ KonfHub, How to Get Event Permits and Approvals in Saudi Arabia: authorities and 2-6+ week lead times.
+ blog.konfhub.com/event-permits-approvals-saudi-arabia 
+
+ Peerspace: Wikipedia (15% commission, liability insurance, markets) and PR Newswire via FingerLakes1, 5 Oct 2026 (50,000+ spaces, USD 800M+ bookings).
+ en.wikipedia.org/wiki/Peerspace ; fingerlakes1.com/2026/10/05/peerspace-launches-all-inclusive-venues-one-booking-for-space-food-and-service/ 
+
+ Giggster Help Center, How much commission does Giggster take (19% of host payout).
+ help.giggster.com/en/articles/2832062-how-much-commission-does-giggster-take 
+
+ Storefront, Event Space and Venue Rental in Dubai (typical AED 7,500+/day; host-negotiated terms).
+ thestorefront.com/search/dubai/event 
+
+ NOX Venues, Book Event Venues in Saudi Arabia (Riyadh, Jeddah, Dammam; farms, camps, halls).
+ noxvenues.com/en 
+
+ Saudi Venues, marketplace for hotels, ballrooms and event venues.
+ saudivenues.io 
+
+ Ithra (Dhahran), Venue Hire: 20 working days notice; commercial activities prohibited.
+ ithra.com/en/visit-ithra/venue-hire 
+
+ Wamda, Gathern raises USD 72M Series B (Aug 2025): 72,000+ units, 5M+ users, first Ministry of Tourism-licensed P2P platform.
+ wamda.com/en/2025/08/gathern-raises-72-million-series-b-ahead-tadawul-ipo 
+
+ Screen Global Production, Saudi Arabia boosts film incentive to headline 60% rate (May 2026).
+ screenglobalproduction.com/news/2026/05/15/saudi-arabia-boosts-film-incentive-headline-rate 
+
+ Arab News, Monsha'at revolutionizing SME landscape: about 1.3M SMEs by end 2023.
+ arabnews.com/node/2569527 
+
+ BUS 200 course slides: Ch. 2 (PESTEL), Ch. 3 (market structures), Ch. 14 (4Ps, segmentation), ACFN module (cost behaviour).
+ Course Content folder 
+
+ Space Revival, Deliverable 1 Project Proposal (team T4), including JAX District and White Land law evidence.
+ Entrepreneurship Project / Accepted 
+
+ Space Revival | BUS 200 Entrepreneurship Project | Deliverable 2 | Team T4 - MOSTAFA, Section 11

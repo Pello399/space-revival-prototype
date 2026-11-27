@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="368.998" height="126.04" viewBox="0 0 368.998 126.04">
+  <title>Space Revival Brand Identity</title>
+  <g id="Selection">
+    <g id="Logo_-_dark_theme" data-name="Logo - dark theme">
+      <path id="Arch" d="M18.975 116.886 L18.975 47.886 C18.975 25.021 37.51 6.486 60.375 6.486 C83.24 6.486 101.775 25.021 101.775 47.886 L101.775 116.886" fill="none" stroke="#f2ede4" stroke-width="10.35" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Sun" d="M36.225 116.886 C36.225 103.548 47.037 92.736 60.375 92.736 C73.713 92.736 84.525 103.548 84.525 116.886 Z" fill="#ff6a4d"/>
+      <line id="Threshold" x1="5.175" y1="116.886" x2="115.575" y2="116.886" fill="none" stroke="#f2ede4" stroke-width="10.35" stroke-linecap="round" stroke-miterlimit="10"/>
+      <polygon id="Spark" points="120.175,0.736 123.102,10.459 132.825,13.386 123.102,16.313 120.175,26.036 117.248,16.313 107.525,13.386 117.248,10.459" fill="#ff6a4d"/>
+      <text transform="matrix(1 0 0 1 147.775 53.13)" x="0" y="0" xml:space="preserve" font-family="Poppins, sans-serif" font-size="50.6" font-weight="bold" fill="#f2ede4" letter-spacing="1.518"><tspan x="0" y="0">SPACE</tspan></text>
+      <text transform="matrix(1 0 0 1 147.775 108.33)" x="0" y="0" xml:space="preserve" font-family="Poppins, sans-serif" font-size="50.6" font-weight="bold" fill="#ff6a4d" letter-spacing="1.518"><tspan x="0" y="0">REVIVAL</tspan></text>
+    </g>
+  </g>
+</svg>

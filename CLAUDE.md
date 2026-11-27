@@ -1,0 +1,87 @@
+# Space Revival — alpha prototype
+
+Clickable web prototype for **Space Revival**, a BUS 200 (KFUPM, Term 261) entrepreneurship project by Team T4, Section 11.
+The prototype feeds the pitch deck ("Solution & Idea" and "How It Works" slides) and the live demo at the BUS 200 Expo.
+
+**Read before any feature work:** `PLAN.md` (what to build next, in order) and `docs/handoff/HANDOFF.md` (the brief from Baraa, the source of truth for scope).
+
+## The business in one paragraph
+
+A two-sided marketplace that finds idle properties in the Eastern Province (warehouses, empty shops, rooftops, farms/istirahas, heritage houses), makes them safe and event-ready, and rents them **by the hour or day** to brands, agencies, planners, creators, companies and private hosts. Owners list for free and pay commission only. Positioning: **we find, fix and fill idle spaces, with permit know-how built in.** Launch cities: Al Khobar, Dammam, Dhahran. Currency: SAR.
+
+## Deadlines
+
+| Date | What |
+|---|---|
+| 30 Nov 2026 | Pitch deck due: screenshots (1920×1080) and a short demo must exist before this. Agree the exact handover with Baraa. |
+| 5 Dec 2026 | BUS 200 Expo: live demo on a laptop or phone. It may need to run **offline**. |
+
+Time is short. Prefer the smallest change that makes a journey step demo well over anything clever.
+
+## Commands
+
+```bash
+npm install          # first time
+npm run dev          # dev server with hot reload (http://localhost:5173)
+npm run build        # typecheck + production build into dist/
+npm run preview      # serve dist/ on http://localhost:4173 (also the offline expo demo)
+npm test             # vitest unit tests (pricing, matching, price suggestion)
+npm run screenshots  # 1920×1080 PNGs into screenshots/ (needs `npm run preview` running; first time: npx playwright install chromium)
+```
+
+Before calling any task done: `npm run build` and `npm test` both pass, and you have looked at the screen (screenshot or browser).
+
+## Stack and structure
+
+Vite + React 19 + TypeScript (strict) + Tailwind CSS v4 + React Router (HashRouter, so the static build works anywhere, including offline and on GitHub Pages). No backend, no real accounts, no real payments.
+
+```
+src/
+  config/business.ts   # ALL business numbers (commission, margin, VAT, cities, types). Single source.
+  data/                # sample spaces + add-ons (fictional examples) and types
+  lib/                 # pure logic: pricing.ts (done), match.ts, priceSuggestion.ts, ... with *.test.ts
+  components/          # Layout, SpacePhoto, ExampleBadge, StubPage, ...
+  pages/renter/        # Describe → Matches → SpacePage → Book → Confirmation
+  pages/owner/         # ListSpace → PriceSuggestion → Availability → Earnings
+  pages/Assistant.tsx  # WhatsApp assistant mock
+  styles/tokens.css    # brand tokens from the handoff. Do not edit values.
+  styles/index.css     # Tailwind theme mapped to tokens + brand component utilities
+public/logos/          # official logo SVGs
+docs/handoff/          # brief, canvases, brand sheets, proposal, Deliverable 2 (reference only)
+```
+
+Pages that still render `StubPage` are not built yet; each stub lists what its screen must show. Replace the stub, keep the route.
+
+## Rules that must hold on every screen
+
+**Honesty / guardrails (from the handoff, non-negotiable):**
+- Every sample space, owner, price and review carries the `<ExampleBadge />` or sits under the global example banner. Never present sample data as real listings or real owners.
+- Event previews are labelled **"Concept preview, not a photo"**.
+- AI never gives final permit advice. It may list likely steps; always add that the Space Revival team confirms permits.
+- A PDPL consent line (Saudi Personal Data Protection Law) appears before a booking is confirmed and before an owner submits a listing.
+- The README's "Real vs mocked" table stays accurate. If you add or fake a feature, update it in the same change.
+
+**Business rules:** read numbers from `src/config/business.ts`, never hard-code them. Commission (12%) and fees are TEST values until the financial brief sets them. Prices in SAR, formatted with `formatSAR`. Booking by the hour (respect `minHours`) or by the day. Add-ons: furniture, lighting, AV, cleaning, security, priced with margin via `lib/pricing.ts`.
+
+**Brand (see `docs/handoff/brand/*.png`):**
+- Colours only through Tailwind token classes (`bg-sand`, `text-ink`, `border-line`, `bg-coral`, `text-muted`, `bg-green-tint` ...) or `var(--sr-*)`. No new raw hex values.
+- **Coral is the accent: at most one `btn-primary` per screen.** Secondary actions use `btn-secondary` or `btn-ghost`.
+- Poppins (600/700) for headings via `h1–h3`/`font-display`; Inter for body. Labels use the `label` utility (caps, 0.06em tracking).
+- Cards: `card` (white, 16px radius, 1px line border), optional `card-stripe-<colour>`; the highlight/offer card is `card-dark`.
+- Mostly Sand and White, Ink for text. Light theme first; dark theme (`data-theme="dark"` on `<html>`) is optional.
+- Logo: `./logos/logo-light.svg` on light, `logo-dark.svg` on dark, `icon-white.svg` only on Coral. Min 48 px tall.
+
+**Voice:** clear, local, trustworthy, resourceful. Plain sentences. Name real places (Khobar, Dammam, Dhahran) and real SAR prices. Tagline: *Find. Fix. Fill.*
+
+## Coding conventions
+
+- TypeScript strict; no `any`. Keep logic in `src/lib/` as pure functions with a Vitest test next to it; components stay thin.
+- Shared journey state (event brief, chosen space, booking draft) lives in one small React context; persisting to `sessionStorage` is fine. No state libraries.
+- Asset paths are relative (`./logos/...`) because `vite.config.ts` uses `base: './'`.
+- Accessible by default: real `<button>`/`<label>`, alt text on images, visible focus.
+- Layouts must look right at **1920×1080** (deck screenshots) and on a phone (~390 px wide) for the expo.
+- Git: conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`), one feature per commit. Never commit `.env` files or API keys. Ask before pushing.
+
+## Out of scope for the alpha
+
+Real auth, payments, back office, databases, real owner data, Riyadh/Jeddah. If a task seems to need one of these, fake it in the UI and note it in the README instead.

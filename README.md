@@ -1,0 +1,74 @@
+# Space Revival · Alpha prototype
+
+**Find. Fix. Fill.** A clickable alpha prototype of Space Revival, the marketplace that turns idle properties in Al Khobar, Dammam and Dhahran into bookable event venues.
+
+BUS 200 · KFUPM Term 261 · Section 11 · Team T4
+
+> **Sample data.** Every space, owner, price, rating and review in this prototype is a fictional example made for the demo. None of them are real listings or real owners.
+
+## Run it
+
+Needs Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, hot reload while building
+```
+
+Demo / offline build (fonts and assets are bundled, nothing loads from the internet):
+
+```bash
+npm run build
+npm run preview    # http://localhost:4173
+```
+
+Tests: `npm test`. Deck screenshots (1920×1080): run `npm run preview`, then in a second terminal `npm run screenshots` (first time: `npx playwright install chromium`).
+
+## What it shows
+
+| Journey | Screens | Priority |
+|---|---|---|
+| Renter | Describe the event → matched spaces with "why it fits" → space page with badges and event preview → book with add-ons and price breakdown → confirmation | Must |
+| Owner | List a space → suggested price → availability → earnings with commission | Should |
+| Support | WhatsApp assistant mock (Arabic and English) | Supporting |
+
+## Real vs mocked
+
+Keep this table accurate as features land.
+
+| Feature | Status in the alpha |
+|---|---|
+| Price breakdown (space, add-ons with margin, VAT, commission, owner payout) | **Real** calculation in `src/lib/pricing.ts`, unit-tested. Commission (12%) and add-on margin (25%) are test values until the financial brief. |
+| Venue matching ("describe your event") | Planned: rule-based scorer over the sample spaces, not an LLM |
+| Event previews | Planned: pre-made concept images, labelled "Concept preview, not a photo" |
+| Owner price suggestions | Planned: rule-based (similar spaces, season, demand) |
+| WhatsApp assistant | Planned: scripted chat mock |
+| Accounts, payments, permits, back office | Not built (out of scope for the alpha) |
+| Spaces, owners, reviews | Fictional sample data in `src/data/` |
+
+## Project structure
+
+```
+src/config/business.ts   business rules and test values (commission, margin, VAT, cities, types)
+src/data/                sample spaces and add-ons
+src/lib/                 pricing and other pure logic, with tests
+src/pages/               renter/, owner/, Home, Assistant
+src/styles/tokens.css    brand tokens from the brand identity
+docs/handoff/            the prototype brief, canvases, brand sheets and earlier deliverables
+CLAUDE.md, PLAN.md       context and build plan for Claude Code
+```
+
+## Brand
+
+Colours, type and logo follow `docs/handoff/brand/` (Ink #1B2A41, Coral #E4573D, Sand #F5F1EA; Poppins and Inter). Light theme ships first; the dark theme is defined in the tokens.
+
+## Working on this with Claude Code
+
+Open a terminal in this folder and run `claude`. It reads `CLAUDE.md` automatically. Project skills:
+
+| Command | What it does |
+|---|---|
+| `/next-step` | Takes the next unchecked task in `PLAN.md`, builds and verifies it |
+| `/brand-check` | Reviews screens against the brand and the handoff guardrails |
+| `/screenshots` | Builds and captures the 1920×1080 deck screenshots |
+| `/demo-check` | Rehearses both journeys on desktop, phone and offline |

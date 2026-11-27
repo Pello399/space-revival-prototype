@@ -1,0 +1,71 @@
+/* Space Revival global styles.
+   tokens.css is the single source of truth for brand colours and fonts (copied
+   from the brand handoff, do not edit values here). Tailwind utilities below are
+   mapped onto those variables, so `bg-sand`, `text-ink`, `border-line` and so on
+   follow the light/dark theme automatically. */
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-ink: var(--sr-ink);
+  --color-coral: var(--sr-coral);
+  --color-sand: var(--sr-sand);
+  --color-white: var(--sr-white);
+  --color-muted: var(--sr-muted);
+  --color-line: var(--sr-line);
+  --color-teal: var(--sr-teal);
+  --color-plum: var(--sr-plum);
+  --color-amber: var(--sr-amber);
+  --color-green: var(--sr-green);
+  --color-peach: var(--sr-peach);
+  --color-deep: var(--sr-deep);
+  --color-coral-tint: var(--sr-coral-tint);
+  --color-green-tint: var(--sr-green-tint);
+  --color-plum-tint: var(--sr-plum-tint);
+
+  --font-display: var(--sr-font-display);
+  --font-body: var(--sr-font-body);
+
+  --radius-card: var(--sr-radius-card);
+  --radius-chip: 10px;
+}
+
+@layer base {
+  html { background: var(--sr-sand); }
+  body {
+    @apply bg-sand text-ink font-body antialiased;
+    font-size: 17px;
+    line-height: 23.5px;
+  }
+  h1, h2, h3 { @apply font-display text-ink; }
+  h1 { font-weight: 700; font-size: 46px; line-height: 1.15; }
+  h2 { font-weight: 600; font-size: 28px; line-height: 1.25; }
+  h3 { font-weight: 600; font-size: 21px; line-height: 1.3; }
+}
+
+/* Brand components as Tailwind v4 utilities (so they can be combined and @applied). */
+/* Brand card: white, 16px corners, 1px line border. Add card-stripe-<colour> (below) for the 6px colour stripe. */
+@utility card { @apply bg-white border border-line rounded-card;  }
+@utility card-dark { @apply bg-deep text-[#F2EDE4] rounded-card;  }
+@utility label { @apply font-body font-semibold uppercase text-[14px] tracking-[0.06em] text-muted;  }
+@utility caption { @apply text-[12.5px] leading-[17px] text-muted;  }
+/* Coral is the accent: at most ONE .btn-primary per screen. */
+@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-chip bg-coral px-5 py-3 font-semibold text-[#fff] transition hover:brightness-95 disabled:opacity-50;  }
+@utility btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-chip border border-ink px-5 py-3 font-semibold text-ink transition hover:bg-ink/5;  }
+@utility btn-ghost { @apply inline-flex items-center gap-2 rounded-chip px-3 py-2 font-medium text-ink hover:bg-ink/5;  }
+@utility badge { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-semibold;  }
+@utility badge-vetted { @apply badge bg-green-tint text-green;  }
+@utility badge-permit { @apply badge bg-plum-tint text-plum;  }
+@utility badge-example { @apply badge bg-coral-tint text-coral;  }
+@utility input { @apply w-full rounded-chip border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-teal;  }
+/* 6px colour stripe on top of a .card (brand sheet 2). Pick by block colour. */
+@utility card-stripe-coral { border-top: 6px solid var(--sr-coral); }
+@utility card-stripe-teal { border-top: 6px solid var(--sr-teal); }
+@utility card-stripe-plum { border-top: 6px solid var(--sr-plum); }
+@utility card-stripe-amber { border-top: 6px solid var(--sr-amber); }
+@utility card-stripe-green { border-top: 6px solid var(--sr-green); }

@@ -1,0 +1,37 @@
+/* Space Revival brand tokens. Light is the default; set data-theme="dark" on <html> for dark. */
+:root {
+  --sr-ink: #1B2A41;        /* text, dark highlight cards */
+  --sr-coral: #E4573D;      /* brand accent, primary buttons */
+  --sr-sand: #F5F1EA;       /* page background */
+  --sr-white: #FFFFFF;      /* cards */
+  --sr-muted: #5B6676;      /* secondary text */
+  --sr-line: #E2DACB;       /* borders */
+  --sr-teal: #1F8A7E;
+  --sr-plum: #6A55A3;
+  --sr-amber: #C9811C;
+  --sr-green: #1E8A5A;      /* success, gains */
+  --sr-peach: #FFB4A3;      /* accent text on dark surfaces */
+  --sr-deep: #1B2A41;       /* highlight card */
+  --sr-coral-tint: #FCE9E4;
+  --sr-green-tint: #E5F3EB;
+  --sr-plum-tint: #EEEAF7;
+  --sr-font-display: "Poppins", system-ui, sans-serif;  /* 700 display, 600 headings */
+  --sr-font-body: "Inter", system-ui, sans-serif;       /* 400 body, 600 labels */
+  --sr-radius-card: 16px;
+}
+[data-theme="dark"] {
+  --sr-ink: #F2EDE4;        /* Paper */
+  --sr-coral: #FF6A4D;      /* Glow Coral */
+  --sr-sand: #0F1724;       /* Night */
+  --sr-white: #1A2536;      /* Slate */
+  --sr-muted: #A3ADBD;      /* Mist */
+  --sr-line: #2C3A50;       /* Edge */
+  --sr-teal: #2FB3A3;
+  --sr-plum: #9C88E0;
+  --sr-amber: #E8A33D;
+  --sr-green: #3BB37A;
+  --sr-deep: #26374F;       /* Deep */
+  --sr-coral-tint: #3A2427;
+  --sr-green-tint: #1C3329;
+  --sr-plum-tint: #272440;
+}
