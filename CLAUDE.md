@@ -82,6 +82,18 @@ Pages that still render `StubPage` are not built yet; each stub lists what its s
 - Layouts must look right at **1920×1080** (deck screenshots) and on a phone (~390 px wide) for the expo.
 - Git: conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`), one feature per commit. Never commit `.env` files or API keys. Ask before pushing.
 
+## Delegation
+
+The main session runs on Opus (`.claude/settings.json`) and plans, reviews and commits. Subagents in `.claude/agents/` do the legwork:
+
+| Agent | Model | Use for |
+|---|---|---|
+| `scout` | Haiku | Read-only research: find files, read the handoff or docs, search the web. Returns ≤15 lines with paths. |
+| `builder` | Sonnet | Implement one clearly specified task from an approved plan (a screen, or a lib function plus its test). Runs build and tests; never commits. |
+| `checker` | Haiku | Run `npm run build`, `npm test` and, if asked, screenshots. Returns ≤10 lines: pass/fail and exact errors. |
+
+Workflow: plan the task → delegate research to `scout` → delegate implementation to `builder` → have `checker` verify → review `builder`'s diff yourself against this file and `docs/handoff/HANDOFF.md` → fix anything wrong → commit. Do small edits of a few lines yourself instead of delegating.
+
 ## Out of scope for the alpha
 
 Real auth, payments, back office, databases, real owner data, Riyadh/Jeddah. If a task seems to need one of these, fake it in the UI and note it in the README instead.
