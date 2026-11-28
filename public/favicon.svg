@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <title>Space Revival</title>
+  <!-- Favicon: icon-white.svg on a Coral square (brand rule: white icon only on Coral).
+       #E4573D is the light-theme Coral token (sr-coral) in src/styles/tokens.css. -->
+  <rect width="192" height="192" rx="40" fill="#E4573D"/>
+  <g transform="translate(22.4 28.75) scale(0.85)">
+    <path d="M24.75 151.5 L24.75 61.5 C24.75 31.677 48.927 7.5 78.75 7.5 C108.573 7.5 132.75 31.677 132.75 61.5 L132.75 151.5" fill="none" stroke="#ffffff" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47.25 151.5 C47.25 134.103 61.353 120 78.75 120 C96.147 120 110.25 134.103 110.25 151.5 Z" fill="#ffffff"/>
+    <line x1="6.75" y1="151.5" x2="150.75" y2="151.5" fill="none" stroke="#ffffff" stroke-width="13.5" stroke-linecap="round" stroke-miterlimit="10"/>
+    <polygon points="156.75,0 160.568,12.682 173.25,16.5 160.568,20.318 156.75,33 152.932,20.318 140.25,16.5 152.932,12.682" fill="#ffffff"/>
+  </g>
+</svg>
