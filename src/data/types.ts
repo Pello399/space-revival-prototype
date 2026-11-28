@@ -28,7 +28,11 @@ export interface Space {
   /** Sample rating shown with an "example" label; never presented as real reviews. */
   sampleRating: number
   sampleReviewCount: number
-  /** Paths under /public/spaces/<id>/ once photos exist. Empty = branded placeholder. */
+  /**
+   * Relative paths, e.g. './spaces/rakah-warehouse/1.jpg' (files live in public/spaces/<id>/).
+   * Never start with '/': the build uses base './' so it works offline and on GitHub Pages.
+   * Empty = branded placeholder.
+   */
   photos: string[]
   featured?: boolean
 }
