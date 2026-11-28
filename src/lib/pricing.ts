@@ -109,5 +109,8 @@ export function dayRateIsCheaper(space: Space, hours: number): boolean {
   return space.pricePerDay < space.pricePerHour * hours
 }
 
-export const formatSAR = (n: number) =>
-  `SAR ${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+/** "SAR 3,200" for whole riyals, "SAR 1,234.50" otherwise (never "1,234.5"). */
+export const formatSAR = (n: number) => {
+  const digits = Number.isInteger(round(n)) ? 0 : 2
+  return `SAR ${round(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ADDON_HOURS_PER_DAY, ADDON_MARGIN, COMMISSION_RATE, VAT_RATE } from '../config/business'
 import { getSpace } from '../data/spaces'
-import { dayRateIsCheaper, priceBooking, validateBooking } from './pricing'
+import { dayRateIsCheaper, formatSAR, priceBooking, validateBooking } from './pricing'
 
 const warehouse = getSpace('rakah-warehouse')!
 
@@ -71,5 +71,13 @@ describe('dayRateIsCheaper', () => {
   it('flags when the day rate beats the hourly total', () => {
     expect(dayRateIsCheaper(warehouse, 8)).toBe(true) // 3,600 > 3,200
     expect(dayRateIsCheaper(warehouse, 4)).toBe(false)
+  })
+})
+
+describe('formatSAR', () => {
+  it('uses thousands separators and drops zero halalas', () => {
+    expect(formatSAR(3200)).toBe('SAR 3,200')
+    expect(formatSAR(1234.5)).toBe('SAR 1,234.50')
+    expect(formatSAR(0.1 + 0.2)).toBe('SAR 0.30')
   })
 })
