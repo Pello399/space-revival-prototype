@@ -8,3 +8,6 @@ dist/
 .claude/settings.local.json
 playwright-report/
 test-results/
+
+# TypeScript incremental build cache (rewritten by every `npm run build`)
+*.tsbuildinfo
