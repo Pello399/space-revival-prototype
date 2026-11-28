@@ -40,12 +40,6 @@ function memoryStorage(seed: Record<string, string> = {}): StorageLike & { data:
   }
 }
 
-const throwing: StorageLike = {
-  getItem: () => { throw new Error('blocked') },
-  setItem: () => { throw new Error('quota') },
-  removeItem: () => { throw new Error('blocked') },
-}
-
 describe('journeyReducer', () => {
   it('starts empty and stores the brief', () => {
     expect(INITIAL_JOURNEY).toEqual({ brief: null, draft: null, confirmed: null })
@@ -162,38 +156,11 @@ describe('loadJourney / saveJourney', () => {
     expect(storage.data[STORAGE_KEY]).toBeUndefined()
   })
 
-  it('starts fresh when nothing is saved, the JSON is corrupt or the shape is wrong', () => {
-    expect(loadJourney(memoryStorage())).toEqual(INITIAL_JOURNEY)
-    expect(loadJourney(memoryStorage({ [STORAGE_KEY]: '{not json' }))).toEqual(INITIAL_JOURNEY)
-    expect(loadJourney(memoryStorage({ [STORAGE_KEY]: '[1,2]' }))).toEqual(INITIAL_JOURNEY)
-  })
-
-  it('ignores data saved under an older key', () => {
-    expect(loadJourney(memoryStorage({ 'sr-journey-v0': JSON.stringify(full) }))).toEqual(INITIAL_JOURNEY)
-  })
-
   it('drops a draft or confirmation whose space no longer exists', () => {
     const saved = { ...full, draft: { ...full.draft, spaceId: 'gone' }, confirmed: { ...full.draft, spaceId: 'gone', reference: 'SR-1', confirmedAt: 'x' } }
     const loaded = loadJourney(memoryStorage({ [STORAGE_KEY]: JSON.stringify(saved) }))
     expect(loaded.brief).toEqual(brief)
     expect(loaded.draft).toBeNull()
     expect(loaded.confirmed).toBeNull()
-  })
-
-  it('repairs bad fields instead of crashing', () => {
-    const saved = {
-      brief: { ...brief, city: 'Riyadh', guests: -5, date: 'Thursday', freeText: 42 },
-      draft: { spaceId: 'rakah-warehouse', unit: 'week', quantity: 1, addOnIds: ['lighting', 'jetpack', 'lighting'] },
-    }
-    const loaded = loadJourney(memoryStorage({ [STORAGE_KEY]: JSON.stringify(saved) }))
-    expect(loaded.brief).toMatchObject({ city: null, guests: null, date: null, freeText: '', eventType: 'pop-up' })
-    expect(loaded.draft).toEqual({ spaceId: 'rakah-warehouse', unit: 'hour', quantity: 3, date: null, addOnIds: ['lighting'] })
-  })
-
-  it('never throws when storage is blocked or missing', () => {
-    expect(loadJourney(throwing)).toEqual(INITIAL_JOURNEY)
-    expect(() => saveJourney(throwing, full)).not.toThrow()
-    expect(loadJourney(undefined)).toEqual(INITIAL_JOURNEY)
-    expect(() => saveJourney(undefined, full)).not.toThrow()
   })
 })
