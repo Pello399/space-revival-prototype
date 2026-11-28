@@ -1,14 +1,144 @@
-import StubPage from '../../components/StubPage'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CITIES, EVENT_TYPES, EVENT_TYPE_LABEL, type City, type EventType } from '../../config/business'
+import { EMPTY_BRIEF } from '../../lib/journey'
+import { formatSAR } from '../../lib/pricing'
+import { useJourney } from '../../state/JourneyContext'
 
-// TODO(prototype): replace this stub with the real screen. See PLAN.md.
+/**
+ * Renter step 1: describe the event. Design: docs/DESIGN.md → "Describe the event", option C
+ * (one question per screen, four steps, or one sentence instead).
+ */
+
+const STEPS = ['Event', 'Guests', 'Where and when', 'Budget'] as const
+const GUEST_PRESETS = [20, 50, 80, 150, 200]
+const BUDGET_PRESETS = [1500, 3000, 4000, 6000]
+
+const chip = (on: boolean) =>
+  `focus-ring rounded-full border px-4 py-2 text-[15px] transition ${on ? 'border-ink bg-ink/5 font-semibold' : 'border-line bg-white hover:border-ink/40'}`
+
 export default function DescribeEvent() {
+  const { state, dispatch } = useJourney()
+  const navigate = useNavigate()
+  const saved = state.brief ?? EMPTY_BRIEF
+  const savedAsText = saved.freeText !== '' && !saved.eventType && !saved.guests && !saved.city && !saved.budgetSAR
+
+  const [mode, setMode] = useState<'steps' | 'text'>(savedAsText ? 'text' : 'steps')
+  const [step, setStep] = useState(0)
+  const [eventType, setEventType] = useState<EventType | null>(saved.eventType)
+  const [guests, setGuests] = useState<number | null>(saved.guests)
+  const [city, setCity] = useState<City | null>(saved.city)
+  const [date, setDate] = useState(saved.date ?? '')
+  const [budget, setBudget] = useState<number | null>(saved.budgetSAR)
+  const [text, setText] = useState(saved.freeText)
+
+  // Each route submits only its own answers, so the brief always says what the renter last chose.
+  const findSpaces = () => {
+    dispatch({
+      type: 'setBrief',
+      brief:
+        mode === 'text'
+          ? { ...EMPTY_BRIEF, freeText: text.trim() }
+          : { ...EMPTY_BRIEF, eventType, guests, city, date: date || null, budgetSAR: budget },
+    })
+    navigate('/matches')
+  }
+
+  if (mode === 'text') {
+    return (
+      <section className="mx-auto max-w-3xl px-4 md:px-6 py-10 md:py-16">
+        <p className="label">Find a venue</p>
+        <h2 className="mt-2">Describe your event in one sentence</h2>
+        <p className="mt-1 text-muted">What it is, how many guests, which city and your budget in SAR.</p>
+        <label htmlFor="brief-text" className="sr-only">Your event in one sentence</label>
+        <textarea
+          id="brief-text"
+          rows={3}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Product launch for 80 guests in Khobar, Thursday evening, budget 4,000 SAR"
+          className="input mt-6 text-[19px] leading-relaxed"
+        />
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setMode('steps')} className="btn-ghost">Back to the questions</button>
+          <button type="button" onClick={findSpaces} className="btn-primary">Find my spaces</button>
+        </div>
+      </section>
+    )
+  }
+
+  const last = step === STEPS.length - 1
   return (
-    <StubPage
-      journey="Renter"
-      step={1}
-      title="Describe your event"
-      mustShow={["Event type, guest count, city, date and budget", "OR a free-text description (\"a product launch for 80 people in Khobar next month\")", "Coral button: Find my spaces (the one primary action)"]}
-      next={{ to: "/matches", label: "Find my spaces" }}
-    />
+    <section className="mx-auto max-w-3xl px-4 md:px-6 py-10 md:py-16">
+      <div className="flex gap-2" aria-hidden>
+        {STEPS.map((s, i) => <div key={s} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-ink' : 'bg-line'}`} />)}
+      </div>
+      <p className="label mt-4">Step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
+
+      {step === 0 && (
+        <>
+          <h2 className="mt-2">What are you planning?</h2>
+          <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {EVENT_TYPES.map((t) => (
+              <button key={t} type="button" aria-pressed={eventType === t} onClick={() => setEventType(t)}
+                className={`card focus-ring p-4 text-left font-semibold transition ${eventType === t ? 'border-ink! bg-ink/5' : 'hover:border-ink/40'}`}>
+                {EVENT_TYPE_LABEL[t]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {step === 1 && (
+        <>
+          <h2 className="mt-2">How many guests?</h2>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {GUEST_PRESETS.map((g) => (
+              <button key={g} type="button" aria-pressed={guests === g} onClick={() => setGuests(g)} className={chip(guests === g)}>
+                {g === 200 ? '200+' : `About ${g}`}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {step === 2 && (
+        <>
+          <h2 className="mt-2">Where and when?</h2>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {CITIES.map((c) => (
+              <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={chip(city === c)}>{c}</button>
+            ))}
+          </div>
+          <label className="block mt-5 max-w-xs">
+            <span className="label">Date</span>
+            <input className="input mt-1" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+        </>
+      )}
+      {step === 3 && (
+        <>
+          <h2 className="mt-2">What's your budget?</h2>
+          <p className="mt-1 text-muted">For the space, incl. VAT. Add-ons come later.</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {BUDGET_PRESETS.map((b) => (
+              <button key={b} type="button" aria-pressed={budget === b} onClick={() => setBudget(b)} className={chip(budget === b)}>
+                Up to {formatSAR(b)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="mt-10 flex flex-wrap items-center gap-3">
+        {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className="btn-ghost">Back</button>}
+        {last ? (
+          <button type="button" onClick={findSpaces} className="btn-primary">Find my spaces</button>
+        ) : (
+          <button type="button" onClick={() => setStep(step + 1)} className="btn-secondary">Next</button>
+        )}
+        <button type="button" onClick={() => setMode('text')} className="btn-ghost ml-auto text-muted">
+          Rather type it in one sentence?
+        </button>
+      </div>
+    </section>
   )
 }
