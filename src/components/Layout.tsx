@@ -1,9 +1,19 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useJourney } from '../state/JourneyContext'
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   `btn-ghost whitespace-nowrap px-2 md:px-3 ${isActive ? 'text-coral' : ''}`
 
 export default function Layout() {
+  const { dispatch } = useJourney()
+  const navigate = useNavigate()
+  /** Clears the brief, booking draft and confirmation so the next demo starts clean. */
+  const resetDemo = () => {
+    dispatch({ type: 'reset' })
+    navigate('/')
+    window.scrollTo(0, 0)
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <div className="bg-deep text-paper text-center text-[13px] py-1.5 px-4">
@@ -33,9 +43,14 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-4 md:px-6 py-6 caption flex flex-wrap justify-between gap-2">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-6 caption flex flex-wrap items-center justify-between gap-2">
           <span>Space Revival · Find. Fix. Fill. · Al Khobar · Dammam · Dhahran</span>
-          <span>BUS 200 · Team T4 · Alpha prototype with sample data</span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>BUS 200 · Team T4 · Alpha prototype with sample data</span>
+            <button type="button" onClick={resetDemo} className="btn-ghost -mx-1 px-1 py-0.5 text-[12.5px] underline underline-offset-2">
+              Reset demo
+            </button>
+          </span>
         </div>
       </footer>
     </div>

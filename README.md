@@ -45,13 +45,16 @@ Keep this table accurate as features land.
 | WhatsApp assistant | Planned: scripted chat mock |
 | Accounts, payments, permits, back office | Not built (out of scope for the alpha) |
 | Spaces, owners, reviews | Fictional sample data in `src/data/` |
+| Journey progress (event brief, booking draft, confirmed booking) | **Real** state in `src/lib/journey.ts`, unit-tested. Kept only in this browser tab's `sessionStorage`, so a refresh keeps it and a new tab starts clean. Nothing is sent anywhere. "Reset demo" in the footer clears it. Matches and prices are worked out from it, never stored. |
+| Booking reference and confirmation | Mocked: a random `SR-1234`-style reference; no booking is made |
 
 ## Project structure
 
 ```
 src/config/business.ts   business rules and test values (commission, margin, VAT, cities, types)
 src/data/                sample spaces and add-ons
-src/lib/                 pricing and other pure logic, with tests
+src/lib/                 pricing, journey state and other pure logic, with tests
+src/state/               JourneyContext: connects lib/journey.ts to React and sessionStorage
 src/pages/               renter/, owner/, Home, Assistant
 src/styles/tokens.css    brand tokens from the brand identity
 docs/handoff/            the prototype brief, canvases, brand sheets and earlier deliverables

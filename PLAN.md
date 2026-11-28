@@ -14,7 +14,7 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 ## M1 · Shared journey state
 
-- [ ] `src/state/JourneyContext.tsx`: event brief, matches, selected space, booking draft (unit, quantity, date, add-ons), confirmed booking. Persist to `sessionStorage` so a refresh mid-demo doesn't lose progress. Add a "Reset demo" link in the footer.
+- [x] `src/lib/journey.ts` (pure reducer + sessionStorage load/save, tested) and `src/state/JourneyContext.tsx` (`useJourney()`): event brief, booking draft (space, unit, quantity, date, add-ons), confirmed booking. Matches are **not stored**: work them out from the brief with `lib/match.ts`, so editing the brief can't leave stale results. Same for prices (`confirmedBreakdown`). "Reset demo" link in the footer.
 
 ## M2 · Renter journey (Must) — the core of the demo
 
