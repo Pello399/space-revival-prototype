@@ -25,7 +25,7 @@ export default function Home() {
           </div>
         </div>
         <div className="card-dark p-8">
-          <p className="label" style={{ color: 'var(--sr-peach)' }}>How it works</p>
+          <p className="label text-peach!">How it works</p>
           <ol className="mt-4 space-y-3">
             <li><strong>1. Describe</strong> the event in a sentence.</li>
             <li><strong>2. Match</strong> with three to five vetted spaces, each with a reason it fits.</li>
@@ -42,7 +42,7 @@ export default function Home() {
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {featured.map((s) => (
-            <Link key={s.id} to={`/space/${s.id}`} className="card overflow-hidden hover:shadow-md transition">
+            <Link key={s.id} to={`/space/${s.id}`} className="card focus-ring overflow-hidden hover:shadow-md transition">
               <SpacePhoto space={s} className="h-44 w-full" />
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2">

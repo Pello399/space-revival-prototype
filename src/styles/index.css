@@ -11,7 +11,21 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* `dark:` follows the brand's data-theme="dark" switch, not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Two theme-independent aliases the handoff tokens don't name directly.
+   Both reuse existing brand values (tokens.json: dark.paper, light.white), so no new colours.
+   paper     = light text on surfaces that stay dark in both themes (banner, card-dark)
+   on-accent = text on Coral (primary button, placeholder photos) */
+:root {
+  --sr-paper: #F2EDE4;
+  --sr-on-accent: #FFFFFF;
+}
+
 @theme inline {
+  --color-paper: var(--sr-paper);
+  --color-on-accent: var(--sr-on-accent);
   --color-ink: var(--sr-ink);
   --color-coral: var(--sr-coral);
   --color-sand: var(--sr-sand);
@@ -51,13 +65,15 @@
 /* Brand components as Tailwind v4 utilities (so they can be combined and @applied). */
 /* Brand card: white, 16px corners, 1px line border. Add card-stripe-<colour> (below) for the 6px colour stripe. */
 @utility card { @apply bg-white border border-line rounded-card;  }
-@utility card-dark { @apply bg-deep text-[#F2EDE4] rounded-card;  }
+@utility card-dark { @apply bg-deep text-paper rounded-card;  }
 @utility label { @apply font-body font-semibold uppercase text-[14px] tracking-[0.06em] text-muted;  }
 @utility caption { @apply text-[12.5px] leading-[17px] text-muted;  }
+/* Visible keyboard focus on every button-like element (accessibility rule in CLAUDE.md). */
+@utility focus-ring { @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal;  }
 /* Coral is the accent: at most ONE .btn-primary per screen. */
-@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-chip bg-coral px-5 py-3 font-semibold text-[#fff] transition hover:brightness-95 disabled:opacity-50;  }
-@utility btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-chip border border-ink px-5 py-3 font-semibold text-ink transition hover:bg-ink/5;  }
-@utility btn-ghost { @apply inline-flex items-center gap-2 rounded-chip px-3 py-2 font-medium text-ink hover:bg-ink/5;  }
+@utility btn-primary { @apply focus-ring inline-flex items-center justify-center gap-2 rounded-chip bg-coral px-5 py-3 font-semibold text-on-accent transition hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed;  }
+@utility btn-secondary { @apply focus-ring inline-flex items-center justify-center gap-2 rounded-chip border border-ink px-5 py-3 font-semibold text-ink transition hover:bg-ink/5;  }
+@utility btn-ghost { @apply focus-ring inline-flex items-center gap-2 rounded-chip px-3 py-2 font-medium text-ink hover:bg-ink/5;  }
 @utility badge { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-semibold;  }
 @utility badge-vetted { @apply badge bg-green-tint text-green;  }
 @utility badge-permit { @apply badge bg-plum-tint text-plum;  }
