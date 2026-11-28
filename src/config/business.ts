@@ -19,6 +19,9 @@ export const VAT_RATE = 0.15
 /** TEST value: optional one-off owner onboarding / activation fee. Listing and photos stay free. */
 export const OWNER_ACTIVATION_FEE = 0
 
+/** TEST value: hours an hourly add-on (e.g. security) is charged for on each full-day booking. */
+export const ADDON_HOURS_PER_DAY = 10
+
 /** Booking unit is decided: by the hour or by the day. */
 export type BookingUnit = 'hour' | 'day'
 

@@ -1,19 +1,18 @@
-import { ADDON_MARGIN, COMMISSION_RATE, VAT_RATE, type BookingUnit } from '../config/business'
+import { ADDON_HOURS_PER_DAY, ADDON_MARGIN, COMMISSION_RATE, VAT_RATE, type BookingUnit } from '../config/business'
 import { ADDONS } from '../data/addons'
 import type { AddOn, Space } from '../data/types'
-
-/** Hours counted for an hourly add-on (e.g. security) on a full-day booking. */
-export const HOURS_PER_DAY = 10
 
 export interface BookingInput {
   space: Space
   unit: BookingUnit
-  /** Hours when unit = 'hour', days when unit = 'day'. */
+  /** Whole hours when unit = 'hour', whole days when unit = 'day'. */
   quantity: number
   addOnIds: AddOn['id'][]
 }
 
 export interface PriceLine {
+  /** 'space' for the venue line, otherwise the add-on id. */
+  id: 'space' | AddOn['id']
   label: string
   amount: number
 }
@@ -31,13 +30,21 @@ export interface PriceBreakdown {
   platformRevenue: number
 }
 
+/** Why a booking can't be priced yet. The UI shows `message`; nothing throws during normal input. */
+export type BookingProblem =
+  | { kind: 'invalid-quantity'; message: string }
+  | { kind: 'below-minimum'; minHours: number; message: string }
+
 const round = (n: number) => Math.round(n * 100) / 100
+
+/** Hours an hourly add-on is charged for on this booking. */
+export function addOnHours(unit: BookingUnit, quantity: number): number {
+  return unit === 'hour' ? quantity : quantity * ADDON_HOURS_PER_DAY
+}
 
 /** What Space Revival pays the vendor for this add-on on this booking. */
 export function addOnVendorCost(addOn: AddOn, unit: BookingUnit, quantity: number): number {
-  if (addOn.unit === 'booking') return addOn.vendorCost
-  const hours = unit === 'hour' ? quantity : quantity * HOURS_PER_DAY
-  return addOn.vendorCost * hours
+  return addOn.unit === 'booking' ? addOn.vendorCost : addOn.vendorCost * addOnHours(unit, quantity)
 }
 
 /** What the renter pays for this add-on: vendor cost plus Space Revival's margin. */
@@ -45,23 +52,40 @@ export function addOnPrice(addOn: AddOn, unit: BookingUnit, quantity: number): n
   return round(addOnVendorCost(addOn, unit, quantity) * (1 + ADDON_MARGIN))
 }
 
-export function priceBooking({ space, unit, quantity, addOnIds }: BookingInput): PriceBreakdown {
-  if (quantity <= 0) throw new Error('quantity must be positive')
-  if (unit === 'hour' && quantity < space.minHours) {
-    throw new Error(`${space.name} has a ${space.minHours}-hour minimum`)
+/** Returns null when the booking is valid. Call this from the UI before `priceBooking`. */
+export function validateBooking(space: Space, unit: BookingUnit, quantity: number): BookingProblem | null {
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    return { kind: 'invalid-quantity', message: `Choose at least 1 ${unit}.` }
   }
+  if (unit === 'hour' && quantity < space.minHours) {
+    return {
+      kind: 'below-minimum',
+      minHours: space.minHours,
+      message: `${space.name} has a ${space.minHours}-hour minimum.`,
+    }
+  }
+  return null
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** Prices a valid booking. Throws only on programmer error (call `validateBooking` first). */
+export function priceBooking({ space, unit, quantity, addOnIds }: BookingInput): PriceBreakdown {
+  const problem = validateBooking(space, unit, quantity)
+  if (problem) throw new Error(problem.message)
 
   const rate = unit === 'hour' ? space.pricePerHour : space.pricePerDay
   const spaceAmount = round(rate * quantity)
-  const spaceLine: PriceLine = {
-    label: `${space.name} · ${quantity} ${unit === 'hour' ? 'hour' : 'day'}${quantity === 1 ? '' : 's'}`,
-    amount: spaceAmount,
-  }
+  const spaceLine: PriceLine = { id: 'space', label: `${space.name} · ${plural(quantity, unit)}`, amount: spaceAmount }
 
   const chosen = ADDONS.filter((a) => addOnIds.includes(a.id))
-  const addOnLines = chosen.map((a) => ({ label: a.name, amount: addOnPrice(a, unit, quantity) }))
+  const addOnLines: PriceLine[] = chosen.map((a) => ({
+    id: a.id,
+    label: a.unit === 'hour' ? `${a.name} · ${addOnHours(unit, quantity)} h` : a.name,
+    amount: addOnPrice(a, unit, quantity),
+  }))
   const addOnTotal = addOnLines.reduce((sum, l) => sum + l.amount, 0)
-  const addOnMargin = chosen.reduce((sum, a) => sum + addOnVendorCost(a, unit, quantity) * ADDON_MARGIN, 0)
+  const addOnVendorTotal = chosen.reduce((sum, a) => sum + addOnVendorCost(a, unit, quantity), 0)
 
   const subtotal = round(spaceAmount + addOnTotal)
   const vat = round(subtotal * VAT_RATE)
@@ -75,7 +99,8 @@ export function priceBooking({ space, unit, quantity, addOnIds }: BookingInput):
     total: round(subtotal + vat),
     ownerPayout: round(spaceAmount - commission),
     commission,
-    platformRevenue: round(commission + addOnMargin),
+    // Margin = what the renter pays for add-ons minus what vendors get, so the books balance to the halala.
+    platformRevenue: round(commission + addOnTotal - addOnVendorTotal),
   }
 }
 
