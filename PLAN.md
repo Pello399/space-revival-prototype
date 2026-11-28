@@ -18,12 +18,12 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 ## M2 · Renter journey (Must) — the core of the demo
 
-- [ ] **Describe the event** (`/find`): structured fields (event type, guests, city, date, budget in SAR, hours) AND a free-text box. Add 3 one-tap example briefs, e.g. "Product launch for 80 guests in Khobar, Thursday evening, budget 4,000 SAR". One coral button: *Find my spaces*.
-- [ ] **`lib/match.ts` + tests — venue matching (AI feature, Lead).** Alpha = transparent rule-based scorer, honestly described:
+- [x] **Describe the event** (`/find`): step by step (event, guests, where and when, budget) or one sentence instead, per `docs/DESIGN.md`. One coral button: *Find my spaces*. (Example briefs and an hours question were not in the picked design.)
+- [x] **`lib/match.ts` + tests — venue matching (AI feature, Lead).** Alpha = transparent rule-based scorer, honestly described:
   - parse free text: guest count, city (English and Arabic: الخبر، الدمام، الظهران), event keywords (launch, shoot, workshop, exhibition, pop-up, graduation, offsite …), budget, hours
   - score each space: event-type fit (`bestFor`), capacity fit (guests ≤ capacity and not lost in a huge space), city, budget fit (estimated cost via `priceBooking`), indoor/AC bonus for hot months
   - return top 3–5 with a score and a one-line **"why it fits"** built from `highlights` and the matched criteria ("Fits 80 guests with room to move · roller door for load-in · within budget at SAR 3,200/day")
-- [ ] **Matches** (`/matches`): ranked cards with photo, why-it-fits, price from, capacity, city, Vetted / Permit-ready / Example badges, a small "Smart match" tag. Show the brief at the top with an *Edit* link.
+- [x] **Matches** (`/matches`, ranked list per `docs/DESIGN.md`): ranked cards with photo, why-it-fits, price from, capacity, city, Vetted / Permit-ready / Example badges, a small "Smart match" tag. Show the brief at the top with an *Edit* link.
 - [ ] **Space page** (`/space/:id`): photo gallery, capacity, size, hourly + daily price, amenities, badges, sample rating labelled as example, **event preview** (see M3) labelled *Concept preview, not a photo*, "Likely permit steps" list with the disclaimer that the team confirms permits. One coral button: *Book this space*.
 - [ ] **Book** (`/book/:id`): date, hourly vs full day (respect `minHours`; nudge with `dayRateIsCheaper`), add-on toggles, live breakdown (space, each add-on, subtotal, VAT 15%, total), PDPL consent checkbox required to confirm.
 - [ ] **Confirmation** (`/confirmation`): booking reference (fake), summary + breakdown, next steps (permit check, setup visit, day-of), coordinator contact (`SAMPLE_COORDINATOR`), named coordinator when guests ≥ `COORDINATOR_GUEST_THRESHOLD`.
