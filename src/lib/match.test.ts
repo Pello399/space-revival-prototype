@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest'
+import { getSpace } from '../data/spaces'
+import { EMPTY_BRIEF, type EventBrief } from './journey'
+import { MAX_MATCHES, effectiveBrief, matchSpaces, parseBrief } from './match'
+import { priceBooking } from './pricing'
+
+const brief = (patch: Partial<EventBrief>): EventBrief => ({ ...EMPTY_BRIEF, ...patch })
+
+describe('parseBrief', () => {
+  it('reads the demo brief', () => {
+    expect(parseBrief('Product launch for 80 guests in Khobar, Thursday evening, budget 4,000 SAR')).toEqual({
+      eventType: 'brand-activation',
+      guests: 80,
+      city: 'Al Khobar',
+      budgetSAR: 4000,
+      hours: null,
+    })
+  })
+
+  it('reads hours, other event words and budget written before the number', () => {
+    expect(parseBrief('Pop-up for 30 people in Dammam, 5 hours, budget of 2500')).toMatchObject({
+      eventType: 'pop-up',
+      guests: 30,
+      city: 'Dammam',
+      budgetSAR: 2500,
+      hours: 5,
+    })
+    expect(parseBrief('fashion photo shoot').eventType).toBe('shoot')
+    expect(parseBrief('graduation party').eventType).toBe('private-gathering')
+  })
+
+  it('reads Arabic city names', () => {
+    expect(parseBrief('ورشة عمل في الظهران').city).toBe('Dhahran')
+    expect(parseBrief('حفلة في الخبر').city).toBe('Al Khobar')
+    expect(parseBrief('معرض في الدمام').city).toBe('Dammam')
+  })
+
+  it('leaves out what it cannot find', () => {
+    expect(parseBrief('something nice')).toEqual({ eventType: null, guests: null, city: null, budgetSAR: null, hours: null })
+  })
+})
+
+describe('effectiveBrief', () => {
+  it('lets chosen fields win over the free text', () => {
+    const b = effectiveBrief(brief({ guests: 40, freeText: 'launch for 80 guests in Dammam' }))
+    expect(b.guests).toBe(40)
+    expect(b.city).toBe('Dammam')
+    expect(b.eventType).toBe('brand-activation')
+  })
+})
+
+describe('matchSpaces', () => {
+  const demo = brief({ eventType: 'brand-activation', guests: 80, city: 'Al Khobar', budgetSAR: 4000, date: '2026-12-03' })
+
+  it('leaves out spaces too small for the guests', () => {
+    const matches = matchSpaces(demo)
+    expect(matches.length).toBeGreaterThan(0)
+    for (const m of matches) expect(m.space.capacity).toBeGreaterThanOrEqual(80)
+    expect(matches.map((m) => m.space.id)).not.toContain('aqrabiyah-shopfront') // holds 40
+  })
+
+  it('ranks spaces in the chosen city that suit the event first', () => {
+    const top2 = matchSpaces(demo).slice(0, 2)
+    for (const m of top2) {
+      expect(m.space.city).toBe('Al Khobar')
+      expect(m.space.bestFor).toContain('brand-activation')
+    }
+  })
+
+  it('prices the event with lib/pricing at the minimum hours when none are given', () => {
+    const m = matchSpaces(demo).find((x) => x.space.id === 'rakah-warehouse')!
+    const space = getSpace('rakah-warehouse')!
+    expect(m.unit).toBe('hour')
+    expect(m.quantity).toBe(space.minHours)
+    expect(m.total).toBe(priceBooking({ space, unit: 'hour', quantity: space.minHours, addOnIds: [] }).total)
+  })
+
+  it('switches to the day rate when it is cheaper than the hours asked for', () => {
+    const m = matchSpaces(brief({ hours: 9 })).find((x) => x.space.id === 'rakah-warehouse')!
+    expect(m.unit).toBe('day')
+    expect(m.reasons[3]).toContain('a full day')
+  })
+
+  it('explains the fit in four short reasons', () => {
+    const m = matchSpaces(demo)[0]
+    expect(m.reasons).toHaveLength(4)
+    expect(m.reasons[0]).toMatch(/^Fits 80 guests/)
+    expect(m.reasons[3]).toMatch(/^Within budget: SAR/)
+  })
+
+  it('flags spaces over budget and names another city', () => {
+    const m = matchSpaces(brief({ guests: 80, city: 'Al Khobar', budgetSAR: 1000 })).find((x) => x.space.id === 'dammam-industrial-loft')!
+    expect(m.withinBudget).toBe(false)
+    expect(m.reasons).toContain('In Dammam, not Khobar')
+    expect(m.reasons[3]).toMatch(/^Over budget by SAR/)
+  })
+
+  it('returns at most five spaces, even for an empty brief', () => {
+    expect(matchSpaces(EMPTY_BRIEF)).toHaveLength(MAX_MATCHES)
+  })
+
+  it('uses the free text when no fields were chosen', () => {
+    const matches = matchSpaces(brief({ freeText: 'Product launch for 80 guests in Khobar, budget 4,000 SAR' }))
+    expect(matches[0].space.city).toBe('Al Khobar')
+    for (const m of matches) expect(m.space.capacity).toBeGreaterThanOrEqual(80)
+  })
+})

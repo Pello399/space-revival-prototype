@@ -39,7 +39,7 @@ Keep this table accurate as features land.
 | Feature | Status in the alpha |
 |---|---|
 | Price breakdown (space, add-ons with margin, VAT, commission, owner payout) | **Real** calculation in `src/lib/pricing.ts`, unit-tested. Commission (12%) and add-on margin (25%) are test values until the financial brief. |
-| Venue matching ("describe your event") | Planned: rule-based scorer over the sample spaces, not an LLM |
+| Venue matching ("describe your event") | **Real** rule-based scorer in `src/lib/match.ts`, unit-tested, not an LLM. Reads a one-sentence brief (English; city names also in Arabic), leaves out spaces too small for the guests, ranks by event type, city, budget and capacity, and explains each match. Only searches the sample spaces. |
 | Event previews | Planned: pre-made concept images, labelled "Concept preview, not a photo" |
 | Owner price suggestions | Planned: rule-based (similar spaces, season, demand) |
 | WhatsApp assistant | Planned: scripted chat mock |
