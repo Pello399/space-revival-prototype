@@ -16,8 +16,9 @@ export default function Home() {
             Find. Fix. <span className="text-coral">Fill.</span>
           </h1>
           <p className="mt-4 max-w-xl text-muted">
-            Distinctive, permit-ready venues in the Eastern Province: warehouses, empty shops, rooftops,
-            farms and heritage houses, booked by the hour at a clear price, with one point of contact.
+            Distinctive, vetted venues in the Eastern Province: warehouses, empty shops, rooftops,
+            farms and heritage houses. Booked by the hour or the day at a clear price, with permit
+            know-how built in and one point of contact.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/find" className="btn-primary">Describe your event</Link>
