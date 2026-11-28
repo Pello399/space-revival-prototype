@@ -9,7 +9,7 @@ Continue the Space Revival build plan.
 1. Read `PLAN.md` and `CLAUDE.md`. If `$ARGUMENTS` names a task, take that one; otherwise take the first unchecked task (`- [ ]`) in the earliest unfinished milestone.
 2. Re-read the matching part of `docs/handoff/HANDOFF.md` and the stub page for that screen, if there is one.
 3. Before editing, tell me in a few lines: the task, the files you will touch, and how you'll verify it. If the task needs a decision from the team (see "Open questions" in PLAN.md), stop and ask.
-4. Build it. Pure logic goes in `src/lib/` with a Vitest test. Respect every rule in CLAUDE.md (example labels, one coral button, tokens only, numbers from `config/business.ts`, guardrail labels).
+4. If the task is a new screen or a visual change and `docs/DESIGN.md` has no decision for it, run `/design-options` first and wait for my pick. Then build it following DESIGN.md. Pure logic goes in `src/lib/`; tests only where CLAUDE.md "Alpha priorities" says. Respect every rule in CLAUDE.md (example labels, one coral button, tokens only, numbers from `config/business.ts`, guardrail labels).
 5. Verify: `npm run build` and `npm test` pass; then look at the screen (start `npm run preview` and take a screenshot with the screenshots script or Playwright) at 1920×1080 and at 390 px wide. Fix what looks off.
 6. If the feature is faked or mocked, update the "Real vs mocked" table in README.md.
 7. Tick the box in PLAN.md, then propose a conventional commit message and commit when I agree.

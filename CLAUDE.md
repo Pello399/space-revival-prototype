@@ -18,6 +18,13 @@ A two-sided marketplace that finds idle properties in the Eastern Province (ware
 
 Time is short. Prefer the smallest change that makes a journey step demo well over anything clever.
 
+## Alpha priorities
+
+- **Happy path first.** Build the demo journey end to end before anything else.
+- **Edge cases: only those a live demo could hit** (a refresh mid-journey, the back button, a tap below the minimum hours, an empty brief). Skip the rest.
+- **Unit tests only for pricing, matching and price suggestion** (`lib/pricing.ts`, `lib/match.ts`, `lib/priceSuggestion.ts`). No tests for other code.
+- The honesty rules below still hold everywhere: Example labels, "Concept preview, not a photo", the permit disclaimer, the PDPL consent line.
+
 ## Commands
 
 ```bash
@@ -44,6 +51,8 @@ src/
   pages/renter/        # Describe → Matches → SpacePage → Book → Confirmation
   pages/owner/         # ListSpace → PriceSuggestion → Availability → Earnings
   pages/Assistant.tsx  # WhatsApp assistant mock
+  pages/lab/           # hidden #/lab route: design options awaiting the user's pick (see Design ownership)
+  state/               # JourneyContext: useJourney() over lib/journey.ts
   styles/tokens.css    # brand tokens from the handoff. Do not edit values.
   styles/index.css     # Tailwind theme mapped to tokens + brand component utilities
 public/logos/          # official logo SVGs
@@ -73,9 +82,18 @@ Pages that still render `StubPage` are not built yet; each stub lists what its s
 
 **Voice:** clear, local, trustworthy, resourceful. Plain sentences. Name real places (Khobar, Dammam, Dhahran) and real SAR prices. Tagline: *Find. Fix. Fill.*
 
+## Design ownership
+
+**Design decisions belong to the user, not to Claude.**
+
+- **Fixed:** brand colours, fonts and logo (the Brand rules above). **Open, for the user to choose:** layout, components and flow.
+- **For any new screen or visual change**, first run `/design-options`: build 2–3 clearly different options on the hidden `#/lab` route using real sample data, show them, and **wait for the user's pick** before building the real screen.
+- `docs/DESIGN.md` records the user's decisions. Follow it on every screen. Update it **only after the user decides something**, never with Claude's own preferences.
+- Never invent visual style. If DESIGN.md doesn't cover a choice, ask or offer options.
+
 ## Coding conventions
 
-- TypeScript strict; no `any`. Keep logic in `src/lib/` as pure functions with a Vitest test next to it; components stay thin.
+- TypeScript strict; no `any`. Keep logic in `src/lib/` as pure functions; components stay thin. Tests only where "Alpha priorities" says.
 - Shared journey state (event brief, chosen space, booking draft) lives in one small React context; persisting to `sessionStorage` is fine. No state libraries.
 - Asset paths are relative (`./logos/...`) because `vite.config.ts` uses `base: './'`.
 - Accessible by default: real `<button>`/`<label>`, alt text on images, visible focus.
@@ -92,7 +110,7 @@ The main session runs on Opus (`.claude/settings.json`) and plans, reviews and c
 | `builder` | Sonnet | Implement one clearly specified task from an approved plan (a screen, or a lib function plus its test). Runs build and tests; never commits. |
 | `checker` | Haiku | Run `npm run build`, `npm test` and, if asked, screenshots. Returns ≤10 lines: pass/fail and exact errors. |
 
-Workflow: plan the task → delegate research to `scout` → delegate implementation to `builder` → have `checker` verify → review `builder`'s diff yourself against this file and `docs/handoff/HANDOFF.md` → fix anything wrong → commit. Do small edits of a few lines yourself instead of delegating.
+Workflow: plan the task → for a new screen or visual change, `/design-options` and wait for the user's pick → delegate research to `scout` → delegate implementation to `builder` → have `checker` verify → review `builder`'s diff yourself against this file and `docs/handoff/HANDOFF.md` → fix anything wrong → commit. Do small edits of a few lines yourself instead of delegating.
 
 ## Out of scope for the alpha
 
