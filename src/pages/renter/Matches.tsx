@@ -1,122 +1,268 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
-import SpacePhoto from '../../components/SpacePhoto'
-import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../../config/business'
-import type { Space } from '../../data/types'
+import SpaceImage from '../../components/SpaceImage'
+import { EVENT_TYPE_LABEL, type EventType } from '../../config/business'
 import type { EventBrief } from '../../lib/journey'
-import { effectiveBrief, matchSpaces } from '../../lib/match'
+import { effectiveBrief, matchSpaces, type Match } from '../../lib/match'
 import { formatSAR } from '../../lib/pricing'
 import { useJourney } from '../../state/JourneyContext'
 
 /**
- * Renter step 2: matched spaces. Design: docs/DESIGN.md → "Matched spaces", option A (ranked list).
- * Matches are worked out from the brief on every render, never stored.
+ * Renter step 2: matched spaces. Design: docs/DESIGN.md → direction E (full-screen photo slider,
+ * one slide per match). Matches are worked out from the brief on every render, never stored.
  */
 
-const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+const PREVIEW_AFTER_MS = 2000
+const LAYER_MS = 650
+const pad = (n: number) => String(n).padStart(2, '0')
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function briefChips(brief: EventBrief): string[] {
+interface Layer {
+  key: number
+  idx: number
+  clip?: string
+  opacity: number
+  /** Preview state frozen when the layer stops being the active one. */
+  frozenPreview?: boolean
+}
+
+function briefLine(brief: EventBrief): string {
   const b = effectiveBrief(brief)
-  return [
+  const parts = [
     b.eventType && EVENT_TYPE_LABEL[b.eventType],
     b.guests && `${b.guests} guests`,
     b.city,
-    b.date && formatDate(b.date),
-    b.hours && `${b.hours} hours`,
-    b.budgetSAR && `Budget ${formatSAR(b.budgetSAR)}`,
-  ].filter((c): c is string => Boolean(c))
+    b.budgetSAR && `up to ${formatSAR(b.budgetSAR)}`,
+  ].filter((p): p is string => Boolean(p))
+  return parts.length ? parts.join(' · ') : brief.freeText || 'No details yet'
 }
 
-const Badges = ({ space }: { space: Space }) => (
-  <div className="flex flex-wrap gap-2">
-    {space.vetted && <span className="badge-vetted">Vetted</span>}
-    {space.permitReady && <span className="badge-permit">Permit-ready</span>}
-    <ExampleBadge />
-  </div>
-)
+function SlideBackground({ match, preview, eventType }: { match: Match; preview: boolean; eventType: EventType | null }) {
+  return (
+    <>
+      <SpaceImage space={match.space} kind="empty" labelAt="right" className="absolute inset-0 h-full w-full" />
+      <div className={`e-crossfade absolute inset-0 ${preview ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!preview}>
+        <SpaceImage space={match.space} kind="preview" eventType={eventType} labelAt="right" className="absolute inset-0 h-full w-full" />
+      </div>
+    </>
+  )
+}
+
+function Card({ match, onSelect, size }: { match: Match; onSelect: (el: HTMLElement) => void; size: 'lg' | 'sm' }) {
+  return (
+    <button
+      type="button"
+      data-space={match.space.id}
+      onClick={(e) => onSelect(e.currentTarget)}
+      aria-label={`Show ${match.space.name}, ${match.space.city}`}
+      className={`group relative shrink-0 snap-start overflow-hidden rounded-[12px] text-left shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${size === 'lg' ? 'h-72 w-48 lg:h-80 lg:w-56' : 'h-56 w-40'}`}
+    >
+      <SpaceImage space={match.space} kind="empty" compact className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-deep/90 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 p-4">
+        <p className="e-eyebrow text-[11px] text-on-accent/75">{match.space.city}</p>
+        <p className="e-display mt-1 text-[20px] leading-none text-on-accent">{match.space.name}</p>
+      </div>
+    </button>
+  )
+}
 
 export default function Matches() {
-  const { state } = useJourney()
+  const { state, dispatch } = useJourney()
+  const navigate = useNavigate()
   const brief = state.brief
   const matches = useMemo(() => (brief ? matchSpaces(brief) : []), [brief])
+  const eventType = brief ? effectiveBrief(brief).eventType : null
+  const n = matches.length
+
+  const [active, setActive] = useState(0)
+  const [layers, setLayers] = useState<Layer[]>([{ key: 0, idx: 0, opacity: 1 }])
+  const [preview, setPreview] = useState(false)
+  const manual = useRef(false)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const nextKey = useRef(1)
+
+  // Each slide starts empty, then crossfades to its event preview after ~2 s unless toggled by hand.
+  useEffect(() => {
+    manual.current = false
+    setPreview(false)
+    const t = setTimeout(() => !manual.current && setPreview(true), PREVIEW_AFTER_MS)
+    return () => clearTimeout(t)
+  }, [active])
+
+  // Drop layers that are fully covered once the transition has finished.
+  useEffect(() => {
+    if (layers.length < 2) return
+    const t = setTimeout(() => setLayers((ls) => ls.slice(-1)), LAYER_MS + 50)
+    return () => clearTimeout(t)
+  }, [layers.length])
+
+  const go = useCallback(
+    (to: number, from?: HTMLElement | null) => {
+      if (to === active || n < 2) return
+      const stage = stageRef.current
+      let clip: string | undefined
+      if (from && stage && !reducedMotion()) {
+        const s = stage.getBoundingClientRect()
+        const c = from.getBoundingClientRect()
+        if (c.width > 0 && c.top >= s.top && c.bottom <= s.bottom) {
+          clip = `inset(${c.top - s.top}px ${s.right - c.right}px ${s.bottom - c.bottom}px ${c.left - s.left}px round 12px)`
+        }
+      }
+      const key = nextKey.current++
+      setLayers((ls) => [
+        ...ls.slice(-1).map((l) => ({ ...l, frozenPreview: preview })),
+        { key, idx: to, clip, opacity: clip || reducedMotion() ? 1 : 0 },
+      ])
+      // Next frame: grow the clip to the full stage (expand) or fade in.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          setLayers((ls) => ls.map((l) => (l.key === key ? { ...l, clip: clip ? 'inset(0px 0px 0px 0px round 0px)' : undefined, opacity: 1 } : l))),
+        ),
+      )
+      setActive(to)
+    },
+    [active, n, preview],
+  )
+
+  // Next expands from the next card (desktop); previous crossfades.
+  const next = useCallback(() => {
+    if (n < 2) return
+    const to = (active + 1) % n
+    go(to, stageRef.current?.querySelector<HTMLElement>(`[data-space="${matches[to].space.id}"]`))
+  }, [active, n, go, matches])
+  const prev = useCallback(() => n > 1 && go((active - 1 + n) % n), [active, n, go])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
+      if (e.key === 'ArrowRight') next()
+      if (e.key === 'ArrowLeft') prev()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [next, prev])
 
   if (!brief) {
     return (
-      <section className="mx-auto max-w-3xl px-4 md:px-6 py-16">
-        <h2>Tell us about your event first</h2>
-        <p className="mt-2 text-muted">Four quick questions, then we show the spaces that fit.</p>
-        <Link to="/find" className="btn-primary mt-6">Describe your event</Link>
+      <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
+        <p className="e-eyebrow text-muted">Find a venue</p>
+        <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">Tell us about your event first</h1>
+        <p className="mt-4 text-muted">Four quick questions, then we show the spaces that fit.</p>
+        <Link to="/find" className="btn-primary mt-8 h-12 px-6">Describe your event</Link>
       </section>
     )
   }
 
-  const chips = briefChips(brief)
-  const eventType = effectiveBrief(brief).eventType
-  const what = eventType ? EVENT_TYPE_LABEL[eventType].toLowerCase() : 'event'
+  if (n === 0) {
+    return (
+      <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
+        <p className="e-eyebrow text-muted">Your brief · {briefLine(brief)}</p>
+        <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">No example space fits yet</h1>
+        <p className="mt-4 text-muted">None of our example spaces holds that many guests.</p>
+        <Link to="/find" className="e-line-btn mt-8 text-ink">Change the guest count<span className="e-arrow" aria-hidden>→</span></Link>
+      </section>
+    )
+  }
+
+  const m = matches[Math.min(active, n - 1)]
+  const others = Array.from({ length: n - 1 }, (_, k) => (active + k + 1) % n)
+  const top = layers[layers.length - 1]
+  const duration = m.unit === 'day' ? '1 day' : `${m.quantity} hours`
+  const togglePreview = () => {
+    manual.current = true
+    setPreview((p) => !p)
+  }
+  const book = () => {
+    dispatch({ type: 'selectSpace', spaceId: m.space.id })
+    navigate(`/book/${m.space.id}`)
+  }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 md:px-6 py-8 md:py-12">
-      <div className="card p-4 md:p-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="label">Your brief</span>
-        <div className="flex flex-wrap gap-2">
-          {chips.length > 0
-            ? chips.map((c) => <span key={c} className="badge bg-sand text-ink border border-line">{c}</span>)
-            : <span className="text-muted">{brief.freeText ? `“${brief.freeText}”` : 'No details yet'}</span>}
-        </div>
-        <Link to="/find" className="btn-ghost ml-auto">Edit</Link>
-      </div>
+    <section aria-roledescription="carousel" aria-label="Spaces that fit your brief">
+      <div ref={stageRef} className="relative h-[calc(100svh-var(--e-chrome,104px))] min-h-[620px] overflow-hidden bg-deep text-on-accent">
+        {layers.map((l) => (
+          <div key={l.key} className="e-layer" style={{ clipPath: l.clip, opacity: l.opacity }}>
+            <SlideBackground match={matches[Math.min(l.idx, n - 1)]} eventType={eventType} preview={l.key === top.key ? preview : !!l.frozenPreview} />
+          </div>
+        ))}
 
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-2">
-        <h2>
-          {matches.length === 0
-            ? `No sample space fits your ${what} yet`
-            : `${matches.length} ${matches.length === 1 ? 'space fits' : 'spaces fit'} your ${what}`}
-        </h2>
-        <p className="caption">Smart match: sample spaces ranked by fit to your guests, event type, city and budget.</p>
-      </div>
+        {/* Legibility: dark fade on the left and along the bottom */}
+        <div aria-hidden className="absolute inset-0 bg-linear-to-r from-deep/90 via-deep/45 to-transparent" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-deep/85 to-transparent" />
 
-      {matches.length === 0 && (
-        <p className="mt-4 text-muted">
-          None of our example spaces holds that many guests. <Link to="/find" className="underline">Change the guest count</Link> to see options.
-        </p>
-      )}
+        {preview && (
+          <span className="badge absolute right-12 top-8 z-20 hidden bg-white text-ink md:inline-flex">Concept preview, not a photo</span>
+        )}
 
-      <ol className="mt-5 space-y-4">
-        {matches.map((m, i) => (
-          <li key={m.space.id} className={`card overflow-hidden grid md:grid-cols-[260px_1fr_230px] ${i === 0 ? 'card-stripe-coral' : ''}`}>
-            <SpacePhoto space={m.space} className="h-40 md:h-full w-full" />
-            <div className="p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-display font-semibold text-muted">#{i + 1}</span>
-                {i === 0 && <span className="badge bg-coral-tint text-coral">Best match</span>}
-                <span className="label">{SPACE_TYPE_LABEL[m.space.type]} · {m.space.city}</span>
+        <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col px-5 pt-6 pb-6 md:px-12 md:pt-8 md:pb-8">
+          <p className="e-eyebrow text-on-accent/65">
+            Your brief<span className="hidden md:inline"> · {briefLine(brief)}</span> ·{' '}
+            <Link to="/find" className="underline underline-offset-4 hover:text-on-accent">Edit</Link>
+          </p>
+
+          <div className="grid flex-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+            <div key={active} className="max-w-2xl" aria-live="polite">
+              <div className="e-rise flex flex-wrap items-center gap-3">
+                <span className="e-eyebrow text-on-accent/80">{m.space.district} · {m.space.city}</span>
+                <ExampleBadge />
+                {preview && <span className="badge bg-white text-ink md:hidden">Concept preview, not a photo</span>}
               </div>
-              <h3 className="mt-1">{m.space.name}</h3>
-              <ul className="mt-3 space-y-1.5">
-                {m.reasons.map((r) => (
-                  <li key={r} className="flex gap-2">
-                    <span aria-hidden className={r.startsWith('Over budget') ? 'text-amber' : 'text-green'}>{r.startsWith('Over budget') ? '!' : '✓'}</span>
-                    <span>{r}</span>
-                  </li>
+              <h1 className="e-display e-rise mt-4 text-[clamp(44px,6vw,104px)] text-on-accent">
+                <Link to={`/space/${m.space.id}`} className="decoration-2 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-teal" title="See the space details">
+                  {m.space.name}
+                </Link>
+              </h1>
+              <ul className="e-rise-2 mt-6 space-y-2 text-[17px]">
+                {[m.reasons[0], m.space.highlights[0], m.space.highlights[1]].filter(Boolean).map((r) => (
+                  <li key={r} className="flex gap-3"><span aria-hidden className="text-coral">✓</span><span className="first-letter:uppercase">{r}</span></li>
                 ))}
               </ul>
-              <div className="mt-4"><Badges space={m.space} /></div>
-            </div>
-            <div className="p-5 md:border-l border-t md:border-t-0 border-line flex flex-col justify-between gap-4">
-              <div>
-                <p className="label">For your event</p>
-                <p className="mt-1 font-display text-[24px] font-semibold">{formatSAR(m.total)}</p>
-                <p className="caption">
-                  {m.unit === 'day' ? '1 day' : `${m.quantity} hours`} incl. VAT · from {formatSAR(m.space.pricePerHour)}/hour
-                </p>
+              <p className="e-rise-2 mt-6">
+                <span className="e-display text-[32px]">{formatSAR(m.total)}</span>
+                <span className="ml-3 text-on-accent/75">
+                  {duration} incl. VAT{m.withinBudget === true ? ' · within your budget' : m.withinBudget === false ? ' · over your budget' : ''}
+                </span>
+              </p>
+              <div className="e-rise-2 mt-8 flex flex-wrap gap-3">
+                <button type="button" onClick={book} className="btn-primary h-12 px-6">Book this space</button>
+                <button type="button" onClick={togglePreview} aria-pressed={preview} className="e-line-btn text-on-accent">
+                  {preview ? 'See the empty space' : 'See it set up'}
+                  <span className="e-arrow" aria-hidden>→</span>
+                </button>
               </div>
-              <Link to={`/space/${m.space.id}`} className="btn-secondary w-full">View space</Link>
             </div>
-          </li>
-        ))}
-      </ol>
+
+            {others.length > 0 && (
+              <div key={`cards-${active}`} className="e-slide hidden gap-4 self-end pb-6 md:flex">
+                {others.map((idx) => <Card key={matches[idx].space.id} match={matches[idx]} size="lg" onSelect={(el) => go(idx, el)} />)}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-6 flex items-center gap-4 md:gap-6">
+            <button type="button" className="e-round disabled:opacity-40" aria-label="Previous space" onClick={prev} disabled={n < 2}>←</button>
+            <button type="button" className="e-round disabled:opacity-40" aria-label="Next space" onClick={next} disabled={n < 2}>→</button>
+            <div className="relative h-px flex-1 bg-on-accent/30">
+              <div className="absolute inset-0 origin-left bg-coral transition-transform duration-500" style={{ transform: `scaleX(${(active + 1) / n})` }} />
+            </div>
+            <p className="e-display text-[40px] tabular-nums md:text-[56px]">
+              {pad(active + 1)}<span className="ml-2 text-[0.45em] text-on-accent/55">/ {pad(n)}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Phone: the other matches as a swipeable row under the photo */}
+      {others.length > 0 && (
+        <div className="bg-deep px-5 pt-4 pb-6 md:hidden">
+          <p className="e-eyebrow text-[11px] text-on-accent/60">More matches</p>
+          <div key={`row-${active}`} className="e-slide mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+            {others.map((idx) => <Card key={matches[idx].space.id} match={matches[idx]} size="sm" onSelect={() => go(idx)} />)}
+          </div>
+        </div>
+      )}
     </section>
   )
 }
