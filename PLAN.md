@@ -25,8 +25,8 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
   - return top 3–5 with a score and a one-line **"why it fits"** built from `highlights` and the matched criteria ("Fits 80 guests with room to move · roller door for load-in · within budget at SAR 3,200/day")
 - [x] **Matches** (`/matches`, full-screen photo slider per `docs/DESIGN.md` direction E; earlier version was a ranked list): ranked cards with photo, why-it-fits, price from, capacity, city, Vetted / Permit-ready / Example badges, a small "Smart match" tag. Show the brief at the top with an *Edit* link.
 - [x] **Space page** (`/space/:id`, option A layout in direction E style; previews are labelled placeholders until M3 images are added): photo gallery, capacity, size, hourly + daily price, amenities, badges, sample rating labelled as example, **event preview** (see M3) labelled *Concept preview, not a photo*, "Likely permit steps" list with the disclaimer that the team confirms permits. One coral button: *Book this space*.
-- [ ] **Book** (`/book/:id`): date, hourly vs full day (respect `minHours`; nudge with `dayRateIsCheaper`), add-on toggles, live breakdown (space, each add-on, subtotal, VAT 15%, total), PDPL consent checkbox required to confirm.
-- [ ] **Confirmation** (`/confirmation`): booking reference (fake), summary + breakdown, next steps (permit check, setup visit, day-of), coordinator contact (`SAMPLE_COORDINATOR`), named coordinator when guests ≥ `COORDINATOR_GUEST_THRESHOLD`.
+- [x] **Book** (`/book/:id`, direction E style): date, hourly vs full day (respect `minHours`; nudge with `dayRateIsCheaper`), add-on toggles, live breakdown (space, each add-on, subtotal, VAT 15%, total), PDPL consent checkbox required to confirm.
+- [x] **Confirmation** (`/confirmation`, direction E style): booking reference (fake), summary + breakdown, next steps (permit check, setup visit, day-of), coordinator contact (`SAMPLE_COORDINATOR`), named coordinator when guests ≥ `COORDINATOR_GUEST_THRESHOLD`.
 
 ## M3 · Photos and event previews (Lead feature)
 

@@ -44,10 +44,11 @@ Keep this table accurate as features land.
 | Likely permit steps | Rule-based checklist in `src/lib/permits.ts` from the Deliverable 2 permit notes (GEA, Ministry of Interior, municipality, typical timing). Always shown with "not final advice, the team confirms permits". The small-event cut-off (100 guests) is a TEST value. |
 | Owner price suggestions | Planned: rule-based (similar spaces, season, demand) |
 | WhatsApp assistant | Planned: scripted chat mock |
-| Accounts, payments, permits, back office | Not built (out of scope for the alpha) |
+| Accounts, payments, permit filing, back office | Not built (out of scope for the alpha) |
 | Spaces, owners, reviews | Fictional sample data in `src/data/` |
 | Journey progress (event brief, booking draft, confirmed booking) | **Real** state in `src/lib/journey.ts`, unit-tested. Kept only in this browser tab's `sessionStorage`, so a refresh keeps it and a new tab starts clean. Nothing is sent anywhere. "Reset demo" in the footer clears it. Matches and prices are worked out from it, never stored. |
-| Booking reference and confirmation | Mocked: a random `SR-1234`-style reference; no booking is made |
+| Booking (`/book/:id`) | **Real** live pricing from `src/lib/pricing.ts` (minimum hours, full-day nudge, add-ons, VAT). The PDPL consent checkbox is required to confirm. **Mocked:** no payment is taken, no account, nothing is sent. |
+| Confirmation (`/confirmation`) | Mocked: a random `SR-1234`-style reference; the coordinator contact is a sample with a placeholder number; no booking is made. |
 
 ## Project structure
 

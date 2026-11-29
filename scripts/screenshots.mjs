@@ -15,6 +15,7 @@ const SHOTS = [
   { name: '02b-matching-results-preview', path: '#/matches', waitMs: 2800 },
   { name: '03-space-page-with-preview', path: '#/space/rakah-warehouse' },
   { name: '04-booking-summary', path: '#/book/rakah-warehouse' },
+  { name: '04b-confirmation', path: '#/confirmation' },
   { name: '05-owner-price-suggestion', path: '#/owner/price' },
 ]
 
@@ -22,12 +23,16 @@ await mkdir('screenshots', { recursive: true })
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })
 // Seed the scripted demo brief (src/data/demo.ts) so Matches and the space page show real results.
-const DEMO_BRIEF = { eventType: 'brand-activation', guests: 80, city: 'Al Khobar', date: null, budgetSAR: 4000, hours: null, freeText: 'Product launch for 80 guests in Khobar, budget 4,000 SAR' }
-await page.addInitScript((brief) => sessionStorage.setItem('sr-journey-v1', JSON.stringify({ brief, draft: null, confirmed: null })), DEMO_BRIEF)
+const DEMO_BRIEF = { eventType: 'product-launch', guests: 80, city: 'Al Khobar', date: '2026-12-10', budgetSAR: 4000, hours: null, freeText: 'Product launch for 80 guests in Khobar, budget 4,000 SAR' }
+// A sample booking (4 hours with furniture, lighting and AV) so Book and Confirmation have content.
+const DEMO_DRAFT = { spaceId: 'rakah-warehouse', unit: 'hour', quantity: 4, date: '2026-12-10', addOnIds: ['furniture', 'lighting', 'av'] }
+const DEMO_CONFIRMED = { ...DEMO_DRAFT, reference: 'SR-4821', guests: 80, confirmedAt: '2026-11-30T12:00:00.000Z' }
+await page.addInitScript((state) => sessionStorage.setItem('sr-journey-v1', JSON.stringify(state)), { brief: DEMO_BRIEF, draft: DEMO_DRAFT, confirmed: DEMO_CONFIRMED })
 for (const s of SHOTS) {
   await page.goto(BASE + s.path, { waitUntil: 'networkidle' })
   await page.evaluate(() => document.fonts.ready)
-  if (s.waitMs) await page.waitForTimeout(s.waitMs)
+  // Let entrance animations (~600 ms) finish; some shots wait longer (e.g. the Matches preview crossfade).
+  await page.waitForTimeout(s.waitMs ?? 900)
   await page.screenshot({ path: `screenshots/${s.name}.png` })
   console.log('saved', `screenshots/${s.name}.png`)
 }
