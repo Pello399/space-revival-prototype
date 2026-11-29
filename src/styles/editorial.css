@@ -1,0 +1,91 @@
+/* Direction E (docs/DESIGN.md): full-screen photo slider + Céragrès-style sections.
+   Brand tokens only. Poppins Bold caps for headlines (until a narrow display font is confirmed),
+   Inter for body, coral for the single main button and small accents. */
+
+.e-display {
+  font-family: var(--sr-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+}
+.e-eyebrow {
+  font-family: var(--sr-font-body);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Céragrès-style thin outline button with a boxed arrow */
+.e-line-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid currentColor;
+  padding: 0 0 0 18px;
+  height: 48px;
+  font-weight: 500;
+  font-size: 15px;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.e-line-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.e-line-btn:focus-visible { outline: 2px solid var(--sr-teal); outline-offset: 2px; }
+.e-line-btn .e-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  border-left: 1px solid currentColor;
+}
+
+/* Round slider arrows */
+.e-round {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sr-on-accent) 55%, transparent);
+  color: var(--sr-on-accent);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.e-round:hover { background: color-mix(in srgb, var(--sr-on-accent) 14%, transparent); }
+.e-round:focus-visible { outline: 2px solid var(--sr-teal); outline-offset: 2px; }
+
+/* Slide background layers: next slide expands from its card (clip-path) or fades in */
+.e-layer {
+  position: absolute;
+  inset: 0;
+  transition: clip-path 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path, opacity;
+}
+.e-crossfade { transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Text and card row entrances */
+@keyframes e-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes e-slide { from { opacity: 0.3; transform: translateX(64px); } to { opacity: 1; transform: none; } }
+.e-rise { animation: e-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.e-rise-2 { animation: e-rise 600ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.e-slide { animation: e-slide 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Placeholders until real photos exist: clearly labelled, brand tokens only */
+.e-ph-empty {
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--sr-on-accent) 5%, transparent) 0 1px, transparent 1px 18px),
+    linear-gradient(160deg, color-mix(in srgb, var(--sr-deep) 75%, var(--sr-muted)), var(--sr-deep));
+}
+.e-ph-preview {
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--sr-on-accent) 6%, transparent) 0 1px, transparent 1px 18px),
+    linear-gradient(150deg, color-mix(in srgb, var(--sr-coral) 70%, var(--sr-deep)), color-mix(in srgb, var(--sr-plum) 55%, var(--sr-deep)));
+}
+
+/* Thin rules for the Céragrès sections */
+.e-rule { border-top: 1px solid color-mix(in srgb, var(--sr-ink) 14%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .e-rise, .e-rise-2, .e-slide { animation: none; }
+  .e-layer, .e-crossfade { transition: none; }
+}
