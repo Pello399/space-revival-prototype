@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { getSpace } from '../data/spaces'
 import { EMPTY_BRIEF, type EventBrief } from './journey'
-import { MAX_MATCHES, effectiveBrief, matchSpaces, parseBrief } from './match'
+import { DEMO_BRIEF, DEMO_SPACE_IDS } from '../data/demo'
+import { MAX_MATCHES, MAX_SCORE_GAP, effectiveBrief, matchSpaces, parseBrief } from './match'
 import { priceBooking } from './pricing'
 
 const brief = (patch: Partial<EventBrief>): EventBrief => ({ ...EMPTY_BRIEF, ...patch })
@@ -93,6 +94,17 @@ describe('matchSpaces', () => {
     expect(m.withinBudget).toBe(false)
     expect(m.reasons).toContain('In Dammam, not Khobar')
     expect(m.reasons[3]).toMatch(/^Over budget by SAR/)
+  })
+
+  it('returns exactly the three demo spaces for the scripted demo brief', () => {
+    const ids = matchSpaces(DEMO_BRIEF).map((m) => m.space.id)
+    expect([...ids].sort()).toEqual([...DEMO_SPACE_IDS].sort())
+  })
+
+  it('leaves out weak matches far behind the best one', () => {
+    const matches = matchSpaces(demo)
+    for (const m of matches) expect(m.score).toBeGreaterThanOrEqual(matches[0].score - MAX_SCORE_GAP)
+    expect(matches.map((m) => m.space.id)).not.toContain('dhahran-palm-istiraha')
   })
 
   it('returns at most five spaces, even for an empty brief', () => {

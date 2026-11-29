@@ -80,6 +80,8 @@ export interface Match {
 }
 
 export const MAX_MATCHES = 5
+/** Matches scoring more than this far below the best one are not worth showing. */
+export const MAX_SCORE_GAP = 4
 /** A space more than this many times the guest count feels empty. */
 const ROOMY_FACTOR = 3
 /** Months (1-12) when indoor, air-conditioned spaces get a bonus. */
@@ -127,13 +129,15 @@ function scoreSpace(space: Space, b: ReturnType<typeof effectiveBrief>): Match |
 
 /**
  * Best spaces for a brief, best first (up to MAX_MATCHES). Spaces too small for the guests
- * are left out. Ties go to featured spaces, then the lower price.
+ * are left out, and so are weak matches more than MAX_SCORE_GAP points behind the best one.
+ * Ties go to featured spaces, then the lower price.
  */
 export function matchSpaces(brief: EventBrief, spaces: Space[] = SPACES): Match[] {
   const b = effectiveBrief(brief)
-  return spaces
+  const ranked = spaces
     .map((s) => scoreSpace(s, b))
     .filter((m): m is Match => m !== null)
     .sort((x, y) => y.score - x.score || Number(!!y.space.featured) - Number(!!x.space.featured) || x.total - y.total)
-    .slice(0, MAX_MATCHES)
+  const best = ranked[0]?.score ?? 0
+  return ranked.filter((m) => m.score >= best - MAX_SCORE_GAP).slice(0, MAX_MATCHES)
 }
