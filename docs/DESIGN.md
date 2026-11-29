@@ -5,11 +5,38 @@ Claude adds an entry only after the user picks something (usually after `/design
 
 ## Fixed by the brand (not open)
 
-Brand colours, fonts and logo, as set in `CLAUDE.md` → "Brand" and `docs/handoff/brand/`. Layout, components and flow are open and decided below.
+Brand colours, fonts and logo, as set in `CLAUDE.md` → "Brand" and `docs/handoff/brand/`. Layout, spacing, components, hierarchy, flow and motion are open and decided below.
 
 ## Decisions
 
-### 2026-11-28 · Matched spaces (`/matches`)
+### 2026-11-30 · Direction E: photo slider + Céragrès sections (Home, Matches, Space page)
+- **Picked:** direction E, the user's own brief (references: a full-screen travel slider and ceragres.ca), approved in the lab ("Yes, build E"). Replaces lab looks A–D and the Matches "Ranked list" below.
+- **Matches (the showpiece):**
+  - Full-screen photo slider, one slide per matched space. Background is the space's empty photo with a dark fade on the left; after ~2 s, or on *See it set up*, it crossfades to the event preview with the "Concept preview, not a photo" tag visible.
+  - Left: small-caps eyebrow (district · city) + Example tag, huge all-caps headline (space name), 3 "why it fits" lines, price for the event incl. VAT, coral *Book this space* and a thin-outline *See it set up →*.
+  - Right: tall portrait cards for the other matches (name and city at the bottom). Next: the next card expands into the background (clip-path, ~600 ms), the cards slide left and the headline changes. Previous: crossfade.
+  - Bottom: round previous/next arrows, a thin progress bar, a big slide number ("01 / 03"). Keyboard arrows work.
+  - Phone: full-screen photo with the text on top; the other matches become a swipeable row under it.
+- **Home:** the same slider, lighter (no cards, no preview), cycling featured example spaces every 5 s, "FIND. FIX. FILL." with *Describe your event* as the coral button. Below the first screen: Céragrès-style sections (big statement, How it works 01–04, example-space photo grid with a thin facts row under each photo).
+- **Space page:** keeps the option A layout (photo on top, details left, sticky booking card right) in the Céragrès style: photo hero with the name in caps, a facts row, an "empty vs set up" photo pair, thin-rule lists, an outline booking card.
+- **Type and components:** headlines Poppins Bold, all caps, tight tracking (until the team confirms a narrow display font); Inter body; small-caps labels with wide tracking; thin-outline buttons with a boxed arrow; square-cornered photos; generous spacing; muted colours. Coral only for the one main button and small accents.
+- **Images:** `public/spaces/<id>/empty.jpg` and `public/previews/<id>-launch.jpg`, clearly labelled placeholders until they exist.
+- **Demo:** the scripted brief "Product launch, 80 guests, Al Khobar, up to SAR 4,000" always returns The Rakah Warehouse, Corniche View Rooftop and Second Industrial Loft; the matcher really runs.
+- **Applies to:** Home, Matches, Space page. Describe (option C) keeps its own decision until the user asks to restyle it.
+- **Not chosen:** looks A Night, B Bold blocks, C Soft glow, D Spec sheet (unslop).
+
+### 2026-11-28 · Space page (`/space/:id`)
+- **Picked:** option A, "Listing with booking card" ("option A")
+- **What that means:**
+  - Wide photo on top.
+  - Below, two columns. Left: type · district, city label; name; Vetted / Permit-ready / Example badges; summary; a "Why it fits your …" card (✓ list, shown when there is a brief); "See it set up for your event" concept preview (labelled "Concept preview, not a photo"); "What's there" amenity chips; "Likely permit steps" numbered list with the team-confirms disclaimer.
+  - Right: a sticky card with the hourly price, "or … / day · minimum N hours", "For your event" total incl. VAT, the one coral *Book this space* button, and the sample rating labelled as example data.
+  - On a phone everything stacks, with the booking card last.
+- **Applies to:** this screen only.
+- **Not chosen:** B "Preview first", C "One-screen fact sheet".
+- **Note from the user:** likes the features; wants the overall look of the site to be "more cool". The look was then decided as direction E (above); this layout stays.
+
+### 2026-11-28 · Matched spaces (`/matches`) · superseded by direction E (2026-11-30)
 - **Picked:** option A, "Ranked list" ("Matches: A.")
 - **What that means:**
   - Top: a white "Your brief" bar with the brief as chips and an *Edit* link back to `/find`.

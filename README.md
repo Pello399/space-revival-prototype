@@ -39,8 +39,9 @@ Keep this table accurate as features land.
 | Feature | Status in the alpha |
 |---|---|
 | Price breakdown (space, add-ons with margin, VAT, commission, owner payout) | **Real** calculation in `src/lib/pricing.ts`, unit-tested. Commission (12%) and add-on margin (25%) are test values until the financial brief. |
-| Venue matching ("describe your event") | **Real** rule-based scorer in `src/lib/match.ts`, unit-tested, not an LLM. Reads a one-sentence brief (English; city names also in Arabic), leaves out spaces too small for the guests, ranks by event type, city, budget and capacity, and explains each match. Only searches the sample spaces. |
-| Event previews | Planned: pre-made concept images, labelled "Concept preview, not a photo" |
+| Venue matching ("describe your event") | **Real** rule-based scorer in `src/lib/match.ts`, unit-tested, not an LLM. Reads a one-sentence brief (English; city names also in Arabic), leaves out spaces too small for the guests, ranks by event type, city, budget and capacity, drops weak matches far behind the best one, and explains each match. Only searches the sample spaces. The scripted demo brief (`src/data/demo.ts`, "Product launch, 80 guests, Al Khobar, up to SAR 4,000") is tested to always return The Rakah Warehouse, Corniche View Rooftop and Second Industrial Loft. |
+| Event previews | **Mocked:** images prepared ahead of time, not generated live: `public/spaces/<id>/empty.jpg` and `public/previews/<id>-launch.jpg`, always labelled "Concept preview, not a photo". Until a file exists the screen shows a labelled placeholder. |
+| Likely permit steps | Rule-based checklist in `src/lib/permits.ts` from the Deliverable 2 permit notes (GEA, Ministry of Interior, municipality, typical timing). Always shown with "not final advice, the team confirms permits". The small-event cut-off (100 guests) is a TEST value. |
 | Owner price suggestions | Planned: rule-based (similar spaces, season, demand) |
 | WhatsApp assistant | Planned: scripted chat mock |
 | Accounts, payments, permits, back office | Not built (out of scope for the alpha) |
