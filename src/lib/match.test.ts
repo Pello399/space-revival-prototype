@@ -10,7 +10,7 @@ const brief = (patch: Partial<EventBrief>): EventBrief => ({ ...EMPTY_BRIEF, ...
 describe('parseBrief', () => {
   it('reads the demo brief', () => {
     expect(parseBrief('Product launch for 80 guests in Khobar, Thursday evening, budget 4,000 SAR')).toEqual({
-      eventType: 'brand-activation',
+      eventType: 'product-launch',
       guests: 80,
       city: 'Al Khobar',
       budgetSAR: 4000,
@@ -46,7 +46,8 @@ describe('effectiveBrief', () => {
     const b = effectiveBrief(brief({ guests: 40, freeText: 'launch for 80 guests in Dammam' }))
     expect(b.guests).toBe(40)
     expect(b.city).toBe('Dammam')
-    expect(b.eventType).toBe('brand-activation')
+    expect(b.eventType).toBe('product-launch')
+    expect(parseBrief('brand activation in Khobar').eventType).toBe('brand-activation')
   })
 })
 

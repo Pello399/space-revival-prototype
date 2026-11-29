@@ -24,7 +24,8 @@ const CITY_WORDS: [RegExp, City][] = [
 /** Checked in order: the first keyword found decides the event type. */
 const EVENT_WORDS: [RegExp, EventType][] = [
   [/\bpop[\s-]?up\b/i, 'pop-up'],
-  [/\b(?:launch|activation|brand event|reveal)\b/i, 'brand-activation'],
+  [/\b(?:launch|reveal|unveiling)\b/i, 'product-launch'],
+  [/\b(?:activation|brand event)\b/i, 'brand-activation'],
   [/\b(?:shoot|photo|photoshoot|video|filming|film)\b/i, 'shoot'],
   [/\b(?:workshop|class|course|training|masterclass)\b/i, 'workshop'],
   [/\b(?:exhibition|expo|gallery|art show|showcase)\b/i, 'exhibition'],

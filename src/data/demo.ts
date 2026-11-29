@@ -6,10 +6,11 @@ import type { EventBrief } from '../lib/journey'
  * DEMO_SPACE_IDS. Fictional example, like all sample data.
  */
 export const DEMO_BRIEF: EventBrief = {
-  eventType: 'brand-activation',
+  eventType: 'product-launch',
   guests: 80,
   city: 'Al Khobar',
-  date: null,
+  /** A Thursday, after the expo, so Book can pre-fill a plausible date. */
+  date: '2026-12-10',
   budgetSAR: 4000,
   hours: null,
   freeText: 'Product launch for 80 guests in Khobar, budget 4,000 SAR',

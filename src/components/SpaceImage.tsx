@@ -9,9 +9,9 @@ import type { Space } from '../data/types'
  * Paths are relative because the build uses base './' (offline and GitHub Pages).
  */
 
-/** Preview file key per event type. Product launches use "launch" (the scripted demo). */
+/** Preview file key per event type: product launches (the scripted demo) use "launch". */
 export function previewKey(eventType: EventType | null | undefined): string {
-  return !eventType || eventType === 'brand-activation' ? 'launch' : eventType
+  return !eventType || eventType === 'product-launch' ? 'launch' : eventType
 }
 
 export const imagePath = (space: Space, kind: 'empty' | 'preview', eventType?: EventType | null) =>
