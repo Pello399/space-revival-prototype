@@ -25,6 +25,12 @@ export const ADDON_HOURS_PER_DAY = 10
 /** Booking unit is decided: by the hour or by the day. */
 export type BookingUnit = 'hour' | 'day'
 
+/**
+ * TEST value: largest guest count we call a "small" event when showing likely permit timing
+ * (Deliverable 2: small indoor events ~2–3 weeks, larger events 4–6+ weeks). Team to confirm.
+ */
+export const SMALL_EVENT_MAX_GUESTS = 100
+
 /** Bookings this many guests or larger get a named event coordinator (BMC: "Event coordinator for larger bookings"). */
 export const COORDINATOR_GUEST_THRESHOLD = 80
 
