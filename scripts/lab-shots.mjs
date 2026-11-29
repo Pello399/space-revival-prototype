@@ -8,6 +8,10 @@ import { mkdir } from 'node:fs/promises'
 const BASE = process.env.BASE_URL ?? 'http://localhost:4173/'
 // Keep in step with SCREENS in src/pages/lab/Lab.tsx, e.g. { space: ['a', 'b', 'c'] }.
 const OPTIONS = {}
+// Pages whose desktop capture should be the full page ("screen/option").
+const FULL_PAGE_DESKTOP = new Set([])
+// Pages that change after a delay get a second capture ("-later") after this many ms.
+const LATER_MS = {}
 const screens = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(OPTIONS)
 const SIZES = [
   { tag: 'desktop', viewport: { width: 1920, height: 1080 }, fullPage: false },
@@ -24,8 +28,15 @@ for (const size of SIZES) {
       await page.evaluate(() => document.fonts.ready)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       const file = `screenshots/lab/${screen}-${opt}-${size.tag}.png`
-      await page.screenshot({ path: file, fullPage: size.fullPage })
+      const id = `${screen}/${opt}`
+      await page.screenshot({ path: file, fullPage: size.fullPage || FULL_PAGE_DESKTOP.has(id) })
       console.log('saved', file, overflow > 0 ? `WARNING: ${overflow}px horizontal overflow` : '')
+      if (LATER_MS[id]) {
+        await page.waitForTimeout(LATER_MS[id])
+        const later = file.replace('.png', '-later.png')
+        await page.screenshot({ path: later, fullPage: size.fullPage })
+        console.log('saved', later)
+      }
     }
   }
   await page.close()

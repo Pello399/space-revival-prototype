@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
 import { Link, NavLink, Navigate, useParams } from 'react-router-dom'
 
 /**
@@ -69,7 +69,10 @@ export function LabOption() {
           </nav>
         </div>
       </div>
-      <o.Component />
+      {/* Full-screen pages size themselves below the banner and header; the lab bar adds ~49px. */}
+      <div style={{ '--e-chrome': '153px' } as CSSProperties}>
+        <o.Component />
+      </div>
     </>
   )
 }
