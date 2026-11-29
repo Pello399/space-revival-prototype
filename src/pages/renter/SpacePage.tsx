@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
+import LookAround from '../../components/LookAround'
 import SpaceImage from '../../components/SpaceImage'
 import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../../config/business'
 import { getSpace } from '../../data/spaces'
@@ -103,6 +104,13 @@ export default function SpacePage() {
                   <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-muted">Set up for a {event} · concept preview</figcaption>
                 </figure>
               </div>
+            </section>
+
+            <section className="mt-20">
+              <p className="e-eyebrow text-muted">Look around</p>
+              <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">Step inside in 360°</h2>
+              <p className="mt-3 text-muted">Drag to look around. This is an example view to show the idea, not this space.</p>
+              <div className="mt-8"><LookAround space={space} /></div>
             </section>
 
             <section className="mt-20 grid gap-12 md:grid-cols-2">
