@@ -86,10 +86,17 @@ Pages that still render `StubPage` are not built yet; each stub lists what its s
 
 **Design decisions belong to the user, not to Claude.**
 
-- **Fixed:** brand colours, fonts and logo (the Brand rules above). **Open, for the user to choose:** layout, components and flow.
+- **Fixed:** brand colours, fonts and logo (`src/styles/tokens.css` and the Brand rules above). **Open, for the user to choose:** layout, spacing, components, hierarchy, flow and motion.
 - **For any new screen or visual change**, first run `/design-options`: build 2–3 clearly different options on the hidden `#/lab` route using real sample data, show them, and **wait for the user's pick** before building the real screen.
 - `docs/DESIGN.md` records the user's decisions. Follow it on every screen. Update it **only after the user decides something**, never with Claude's own preferences.
 - Never invent visual style. If DESIGN.md doesn't cover a choice, ask or offer options.
+- **Honesty labels stay visible in every option and every direction:** the Example badge, "Concept preview, not a photo", the permit disclaimer and the PDPL consent line.
+
+**Using the unslop plugin** (`unslop@heydamir`, enabled for this project in `.claude/settings.json`):
+- **It proposes, the user chooses.** Show its audit and its visual direction(s) as options on `#/lab`, then wait for the user's pick before changing any real screen. Record the pick in `docs/DESIGN.md`.
+- Its own "set the direction and stop" step is where the lab options go; never skip that wait, even if unslop would allow it.
+- Where unslop's rules clash with the fixed brand, the brand wins: keep the token colours (Coral accent, Sand, Ink…), Poppins and Inter, and the official logo files. Its spacing, layout, component, hierarchy and motion fixes are fair game, as options.
+- Never let it remove or hide an honesty label, even when it calls a badge or a caption clutter.
 
 ## Coding conventions
 
