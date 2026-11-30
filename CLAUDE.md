@@ -47,7 +47,7 @@ src/
   config/business.ts   # ALL business numbers (commission, margin, VAT, cities, types). Single source.
   data/                # sample spaces + add-ons (fictional examples) and types
   lib/                 # pure logic: pricing.ts (done), match.ts, priceSuggestion.ts, ... with *.test.ts
-  components/          # Layout, SpacePhoto, ExampleBadge, StubPage, ...
+  components/          # Layout, SpaceImage, SpaceGallery, ExampleBadge, StubPage, ...
   pages/renter/        # Describe → Matches → SpacePage → Book → Confirmation
   pages/owner/         # ListSpace → PriceSuggestion → Availability → Earnings
   pages/Assistant.tsx  # WhatsApp assistant mock

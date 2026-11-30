@@ -29,12 +29,32 @@ export interface Space {
   sampleRating: number
   sampleReviewCount: number
   /**
-   * Relative paths, e.g. './spaces/rakah-warehouse/1.jpg' (files live in public/spaces/<id>/).
-   * Never start with '/': the build uses base './' so it works offline and on GitHub Pages.
-   * Empty = branded placeholder.
+   * Prepared example images, one entry per camera angle. Empty = labelled placeholder.
+   * AI-generated concept images, not photos of a real place.
    */
-  photos: string[]
+  photos: SpaceAngle[]
+  /** Angle used on Home, the Matches slider and the space page hero (default 1). */
+  heroAngle?: AngleNumber
   featured?: boolean
+}
+
+/** 1 = outside, 2 = main area, 3 = secondary area, 4 = smaller room or detail. */
+export type AngleNumber = 1 | 2 | 3 | 4
+
+/**
+ * One camera angle of a space.
+ *   empty photo  → public/spaces/<id>/empty-<n>.jpg
+ *   event preview → public/previews/<id>-<event>-<n>.jpg (same angle, set up for that event)
+ * Paths are built in lib/photos.ts and stay relative (the build uses base './').
+ */
+export interface SpaceAngle {
+  n: AngleNumber
+  /** Short name of the angle, e.g. "Pool deck". */
+  name: string
+  /** Alt text for the empty photo. */
+  alt: string
+  /** Alt text of each concept preview of this angle, by event type. */
+  previews: Partial<Record<EventType, string>>
 }
 
 export interface AddOn {

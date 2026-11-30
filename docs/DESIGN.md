@@ -9,6 +9,14 @@ Brand colours, fonts and logo, as set in `CLAUDE.md` → "Brand" and `docs/hando
 
 ## Decisions
 
+### 2026-11-30 · Example photos and the Space page gallery
+- **Picked:** the user's own brief (photo integration request), built directly in the direction E style.
+- **Images:** AI-generated example images per space, four camera angles: 1 outside, 2 main area, 3 secondary area, 4 smaller room or detail. `public/spaces/<id>/empty-<n>.jpg` and `public/previews/<id>-<event>-<n>.jpg` (the preview is the same angle set up for an event). Max 1920 px wide, JPEG ~82. Alt text for every image lives in `src/data/spaces.ts`.
+- **Space page gallery** (replaces the "empty vs set up" photo pair): a large 16:9 image of one angle, an *Empty / Set up* toggle (ink segmented control, not coral) that switches that angle between the empty photo and its concept preview, and a row of four angle thumbnails under it. The "Concept preview, not a photo" tag sits on the image whenever a preview shows; the caption names the angle and the event.
+- **Event chips:** when a space has previews for more than one event (the beach villa: Birthday party, Pool party, Engagement, Team retreat), chips switch the event and jump to the angle that has it. Only events with an image get a chip. Default: the brief's event, else the first one the space has.
+- **Hero angle** (Home, Matches slider and cards, Space page hero): Rakah, Corniche and the office floor use angle 2 (the main area); the villa uses angle 1 (from the beach). Matches leads with the angle that has a preview of the brief's event; if the space has none, it shows its first preview and the button says which event ("See it set up for a product launch").
+- **Long names** (over 24 characters) get a smaller headline on Matches and the Space page hero, and desktop Matches shows at most three side cards.
+
 ### 2026-11-30 · Direction E: photo slider + Céragrès sections (Home, Matches, Space page)
 - **Picked:** direction E, the user's own brief (references: a full-screen travel slider and ceragres.ca), approved in the lab ("Yes, build E"). Replaces lab looks A–D and the Matches "Ranked list" below.
 - **Matches (the showpiece):**
@@ -20,8 +28,8 @@ Brand colours, fonts and logo, as set in `CLAUDE.md` → "Brand" and `docs/hando
 - **Home:** the same slider, lighter (no cards, no preview), cycling featured example spaces every 5 s, "FIND. FIX. FILL." with *Describe your event* as the coral button. Below the first screen: Céragrès-style sections (big statement, How it works 01–04, example-space photo grid with a thin facts row under each photo).
 - **Space page:** keeps the option A layout (photo on top, details left, sticky booking card right) in the Céragrès style: photo hero with the name in caps, a facts row, an "empty vs set up" photo pair, thin-rule lists, an outline booking card.
 - **Type and components:** headlines Poppins Bold, all caps, tight tracking (until the team confirms a narrow display font); Inter body; small-caps labels with wide tracking; thin-outline buttons with a boxed arrow; square-cornered photos; generous spacing; muted colours. Coral only for the one main button and small accents.
-- **Images:** `public/spaces/<id>/empty.jpg` and `public/previews/<id>-launch.jpg`, clearly labelled placeholders until they exist.
-- **Demo:** the scripted brief "Product launch, 80 guests, Al Khobar, up to SAR 4,000" always returns The Rakah Warehouse, Corniche View Rooftop and Second Industrial Loft; the matcher really runs.
+- **Images:** see "Example photos and the Space page gallery" above; spaces without images show clearly labelled placeholders.
+- **Demo:** the scripted brief "Product launch, 80 guests, Al Khobar, up to SAR 4,000" always returns The Rakah Warehouse, Corniche View Rooftop and King Fahd Road Office Floor (was Second Industrial Loft until it has photos); the matcher really runs.
 - **Applies to:** Home, Matches, Space page. Describe (option C) keeps its own decision until the user asks to restyle it.
 - **Not chosen:** looks A Night, B Bold blocks, C Soft glow, D Spec sheet (unslop).
 

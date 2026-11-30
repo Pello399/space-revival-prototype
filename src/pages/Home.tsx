@@ -5,6 +5,7 @@ import { SPACE_TYPE_LABEL } from '../config/business'
 import { SPACES } from '../data/spaces'
 import { formatSAR } from '../lib/pricing'
 import SpaceImage from '../components/SpaceImage'
+import { hasPhotos } from '../lib/photos'
 
 /**
  * Home, direction E (docs/DESIGN.md): a light full-screen slider cycling featured example spaces,
@@ -22,8 +23,10 @@ const STEPS = [
 ] as const
 
 export default function Home() {
-  const slides = useMemo(() => SPACES.filter((s) => s.featured).concat(SPACES.filter((s) => !s.featured)).slice(0, 4), [])
-  const grid = useMemo(() => SPACES.slice(0, 6), [])
+  // Spaces with example images first, so the slider and the grid lead with them.
+  const byPhotos = useMemo(() => SPACES.filter(hasPhotos).concat(SPACES.filter((s) => !hasPhotos(s))), [])
+  const slides = byPhotos.slice(0, 4)
+  const grid = byPhotos.slice(0, 6)
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const n = slides.length
@@ -125,7 +128,7 @@ export default function Home() {
           {grid.map((sp) => (
             <Link key={sp.id} to={`/space/${sp.id}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal">
               <div className="overflow-hidden">
-                <SpaceImage space={sp} kind="empty" compact className="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-[1.02]" />
+                <SpaceImage space={sp} kind="empty" compact lazy className="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-[1.02]" />
               </div>
               <div className="e-rule mt-4 flex items-center justify-between gap-3 pt-3">
                 <span className="e-eyebrow text-[12px] text-muted">{SPACE_TYPE_LABEL[sp.type]} · {sp.sizeSqm} m² · {sp.city}</span>

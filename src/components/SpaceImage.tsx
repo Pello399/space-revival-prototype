@@ -1,49 +1,60 @@
 import { useState } from 'react'
-import { SPACE_TYPE_LABEL, type EventType } from '../config/business'
-import type { Space } from '../data/types'
+import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL, type EventType } from '../config/business'
+import type { AngleNumber, Space } from '../data/types'
+import { emptyPhotoPath, getAngle, previewPath } from '../lib/photos'
 
 /**
- * A prepared image of a space, or a clearly labelled placeholder until the file exists:
- *   empty   → public/spaces/<id>/empty.jpg
- *   preview → public/previews/<id>-<event>.jpg   (concept preview, never presented as a photo)
- * Paths are relative because the build uses base './' (offline and GitHub Pages).
+ * One prepared image of a space at one camera angle, or a clearly labelled placeholder when the
+ * space has no image for it yet (see lib/photos.ts for the file names).
+ *   empty   → the space as it is today (AI-generated example image)
+ *   preview → the same angle set up for an event: a concept preview, never presented as a photo.
+ *             The caller shows the "Concept preview, not a photo" tag.
  */
-
-/** Preview file key per event type: product launches (the scripted demo) use "launch". */
-export function previewKey(eventType: EventType | null | undefined): string {
-  return !eventType || eventType === 'product-launch' ? 'launch' : eventType
-}
-
-export const imagePath = (space: Space, kind: 'empty' | 'preview', eventType?: EventType | null) =>
-  kind === 'empty' ? `./spaces/${space.id}/empty.jpg` : `./previews/${space.id}-${previewKey(eventType)}.jpg`
-
 export default function SpaceImage({
   space,
   kind,
-  eventType,
+  angle,
+  event = null,
   className = '',
   compact = false,
   labelAt = 'center',
+  lazy = false,
 }: {
   space: Space
   kind: 'empty' | 'preview'
+  /** Camera angle (1–4); defaults to the space's hero angle. */
+  angle?: AngleNumber
   /** For previews: which event the space is set up for. */
-  eventType?: EventType | null
+  event?: EventType | null
   className?: string
   /** Small label for cards and thumbnails. */
   compact?: boolean
   /** Where the placeholder label sits, so it doesn't collide with text laid over the image. */
   labelAt?: 'center' | 'right'
+  lazy?: boolean
 }) {
-  const src = imagePath(space, kind, eventType)
-  const [missingSrc, setMissingSrc] = useState<string | null>(null)
+  const n = angle ?? space.heroAngle ?? 1
+  const a = getAngle(space, n)
+  const previewAlt = event ? a?.previews[event] : undefined
+  const src = kind === 'empty' ? emptyPhotoPath(space, n) : previewPath(space, event, n)
   const alt =
     kind === 'empty'
-      ? `${space.name}, the empty ${SPACE_TYPE_LABEL[space.type].toLowerCase()} (example space)`
-      : `Concept preview of ${space.name} set up for an event, not a photo`
+      ? (a?.alt ?? `${space.name}, the empty ${SPACE_TYPE_LABEL[space.type].toLowerCase()} (example space)`)
+      : (previewAlt ?? `Concept preview of ${space.name} set up for ${event ? `a ${EVENT_TYPE_LABEL[event].toLowerCase()}` : 'an event'}, not a photo`)
+  const declared = kind === 'empty' ? Boolean(a) : Boolean(previewAlt)
+  const [missingSrc, setMissingSrc] = useState<string | null>(null)
 
-  if (missingSrc !== src) {
-    return <img src={src} alt={alt} onError={() => setMissingSrc(src)} className={`object-cover ${className}`} />
+  if (declared && missingSrc !== src) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        loading={lazy ? 'lazy' : 'eager'}
+        decoding="async"
+        onError={() => setMissingSrc(src)}
+        className={`object-cover ${className}`}
+      />
+    )
   }
 
   return (

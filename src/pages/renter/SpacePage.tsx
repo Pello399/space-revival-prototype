@@ -2,10 +2,12 @@ import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import LookAround from '../../components/LookAround'
+import SpaceGallery from '../../components/SpaceGallery'
 import SpaceImage from '../../components/SpaceImage'
 import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../../config/business'
 import { getSpace } from '../../data/spaces'
 import { effectiveBrief, matchSpaces } from '../../lib/match'
+import { heroShot } from '../../lib/photos'
 import { PERMIT_DISCLAIMER, likelyPermitSteps } from '../../lib/permits'
 import { formatSAR } from '../../lib/pricing'
 import { useJourney } from '../../state/JourneyContext'
@@ -49,7 +51,7 @@ export default function SpacePage() {
   return (
     <>
       <section className="relative h-[72svh] min-h-[520px] overflow-hidden bg-deep text-on-accent">
-        <SpaceImage space={space} kind="empty" labelAt="right" className="absolute inset-0 h-full w-full" />
+        <SpaceImage space={space} kind="empty" angle={heroShot(space, b?.eventType).angle} labelAt="right" className="absolute inset-0 h-full w-full" />
         <div aria-hidden className="absolute inset-0 bg-linear-to-r from-deep/80 via-deep/30 to-transparent" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-64 bg-linear-to-t from-deep/85 to-transparent" />
         <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-10 md:px-12 md:pb-14">
@@ -59,7 +61,7 @@ export default function SpacePage() {
             {space.vetted && <span className="badge-vetted">Vetted</span>}
             {space.permitReady && <span className="badge-permit">Permit-ready</span>}
           </div>
-          <h1 className="e-display mt-4 text-[clamp(44px,8vw,136px)] text-on-accent">{space.name}</h1>
+          <h1 className={`e-display mt-4 text-on-accent ${space.name.length > 24 ? 'text-[clamp(40px,6vw,104px)]' : 'text-[clamp(44px,8vw,136px)]'}`}>{space.name}</h1>
         </div>
       </section>
 
@@ -90,20 +92,9 @@ export default function SpacePage() {
 
             <section className="mt-20">
               <p className="e-eyebrow text-muted">See it set up</p>
-              <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">From empty to your {event}</h2>
-              <div className="mt-10 grid gap-6 md:grid-cols-2">
-                <figure>
-                  <SpaceImage space={space} kind="empty" compact className="aspect-[4/3] w-full" />
-                  <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-muted">Empty · as it is today</figcaption>
-                </figure>
-                <figure>
-                  <div className="relative">
-                    <SpaceImage space={space} kind="preview" eventType={b?.eventType} compact className="aspect-[4/3] w-full" />
-                    <span className="badge absolute left-3 top-3 bg-white text-ink">Concept preview, not a photo</span>
-                  </div>
-                  <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-muted">Set up for a {event} · concept preview</figcaption>
-                </figure>
-              </div>
+              <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">From empty to event-ready</h2>
+              <p className="mt-3 text-muted">Example images made with AI to show the idea, not photos of a real place.</p>
+              <div className="mt-8"><SpaceGallery key={space.id} space={space} wanted={b?.eventType ?? null} /></div>
             </section>
 
             <section className="mt-20">

@@ -5,6 +5,7 @@ import SpaceImage from '../../components/SpaceImage'
 import { EVENT_TYPE_LABEL, type EventType } from '../../config/business'
 import type { EventBrief } from '../../lib/journey'
 import { effectiveBrief, matchSpaces, type Match } from '../../lib/match'
+import { heroShot, withArticle } from '../../lib/photos'
 import { formatSAR } from '../../lib/pricing'
 import { useJourney } from '../../state/JourneyContext'
 
@@ -39,17 +40,18 @@ function briefLine(brief: EventBrief): string {
 }
 
 function SlideBackground({ match, preview, eventType }: { match: Match; preview: boolean; eventType: EventType | null }) {
+  const shot = heroShot(match.space, eventType)
   return (
     <>
-      <SpaceImage space={match.space} kind="empty" labelAt="right" className="absolute inset-0 h-full w-full" />
+      <SpaceImage space={match.space} kind="empty" angle={shot.angle} labelAt="right" className="absolute inset-0 h-full w-full" />
       <div className={`e-crossfade absolute inset-0 ${preview ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!preview}>
-        <SpaceImage space={match.space} kind="preview" eventType={eventType} labelAt="right" className="absolute inset-0 h-full w-full" />
+        <SpaceImage space={match.space} kind="preview" angle={shot.angle} event={shot.event} labelAt="right" className="absolute inset-0 h-full w-full" />
       </div>
     </>
   )
 }
 
-function Card({ match, onSelect, size }: { match: Match; onSelect: (el: HTMLElement) => void; size: 'lg' | 'sm' }) {
+function Card({ match, eventType, onSelect, size }: { match: Match; eventType: EventType | null; onSelect: (el: HTMLElement) => void; size: 'lg' | 'sm' }) {
   return (
     <button
       type="button"
@@ -58,7 +60,7 @@ function Card({ match, onSelect, size }: { match: Match; onSelect: (el: HTMLElem
       aria-label={`Show ${match.space.name}, ${match.space.city}`}
       className={`group relative shrink-0 snap-start overflow-hidden rounded-[12px] text-left shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${size === 'lg' ? 'h-72 w-48 lg:h-80 lg:w-56' : 'h-56 w-40'}`}
     >
-      <SpaceImage space={match.space} kind="empty" compact className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+      <SpaceImage space={match.space} kind="empty" angle={heroShot(match.space, eventType).angle} compact className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-deep/90 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-4">
         <p className="e-eyebrow text-[11px] text-on-accent/75">{match.space.city}</p>
@@ -170,6 +172,9 @@ export default function Matches() {
   const others = Array.from({ length: n - 1 }, (_, k) => (active + k + 1) % n)
   const top = layers[layers.length - 1]
   const duration = m.unit === 'day' ? '1 day' : `${m.quantity} hours`
+  // When this space has no preview of the brief's event, say which event the preview shows.
+  const shown = heroShot(m.space, eventType).event
+  const setUpFor = shown && eventType && shown !== eventType ? ` for ${withArticle(EVENT_TYPE_LABEL[shown].toLowerCase())}` : ''
   const togglePreview = () => {
     manual.current = true
     setPreview((p) => !p)
@@ -209,7 +214,7 @@ export default function Matches() {
                 <ExampleBadge />
                 {preview && <span className="badge bg-white text-ink md:hidden">Concept preview, not a photo</span>}
               </div>
-              <h1 className="e-display e-rise mt-4 text-[clamp(44px,6vw,104px)] text-on-accent">
+              <h1 className={`e-display e-rise mt-4 text-on-accent ${m.space.name.length > 24 ? 'text-[clamp(40px,4.4vw,80px)]' : 'text-[clamp(44px,6vw,104px)]'}`}>
                 <Link to={`/space/${m.space.id}`} className="decoration-2 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-teal" title="See the space details">
                   {m.space.name}
                 </Link>
@@ -228,7 +233,7 @@ export default function Matches() {
               <div className="e-rise-2 mt-8 flex flex-wrap gap-3">
                 <button type="button" onClick={book} className="btn-primary h-12 px-6">Book this space</button>
                 <button type="button" onClick={togglePreview} aria-pressed={preview} className="e-line-btn text-on-accent">
-                  {preview ? 'See the empty space' : 'See it set up'}
+                  {preview ? 'See the empty space' : `See it set up${setUpFor}`}
                   <span className="e-arrow" aria-hidden>→</span>
                 </button>
               </div>
@@ -236,7 +241,7 @@ export default function Matches() {
 
             {others.length > 0 && (
               <div key={`cards-${active}`} className="e-slide hidden gap-4 self-end pb-6 md:flex">
-                {others.map((idx) => <Card key={matches[idx].space.id} match={matches[idx]} size="lg" onSelect={(el) => go(idx, el)} />)}
+                {others.slice(0, 3).map((idx) => <Card key={matches[idx].space.id} match={matches[idx]} eventType={eventType} size="lg" onSelect={(el) => go(idx, el)} />)}
               </div>
             )}
           </div>
@@ -259,7 +264,7 @@ export default function Matches() {
         <div className="bg-deep px-5 pt-4 pb-6 md:hidden">
           <p className="e-eyebrow text-[11px] text-on-accent/60">More matches</p>
           <div key={`row-${active}`} className="e-slide mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
-            {others.map((idx) => <Card key={matches[idx].space.id} match={matches[idx]} size="sm" onSelect={() => go(idx)} />)}
+            {others.map((idx) => <Card key={matches[idx].space.id} match={matches[idx]} eventType={eventType} size="sm" onSelect={() => go(idx)} />)}
           </div>
         </div>
       )}
