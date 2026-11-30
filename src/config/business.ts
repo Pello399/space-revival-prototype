@@ -31,6 +31,24 @@ export type BookingUnit = 'hour' | 'day'
  */
 export const SMALL_EVENT_MAX_GUESTS = 100
 
+// --- Owner price suggestions (lib/priceSuggestion.ts). All TEST values until the team sets them.
+
+/** Months (1–12) when events bunch up: the cooler season, October to April. */
+export const BUSY_MONTHS = [10, 11, 12, 1, 2, 3, 4]
+/** TEST value: suggested price multiplier in the busy and the quiet (summer) season. */
+export const SEASON_FACTOR = { busy: 1.1, quiet: 0.85 } as const
+/** TEST value: extra suggested for Thursday to Saturday evenings, when demand peaks. */
+export const PEAK_UPLIFT = 0.15
+/** TEST value: a suggested day rate is about this many hours at the hourly rate. */
+export const DAY_RATE_HOURS = 7
+/** TEST value: never suggest less than this per hour. */
+export const MIN_SUGGESTED_HOURLY = 100
+/** TEST value: minimum booking length for a newly listed space. */
+export const OWNER_MIN_HOURS = 2
+
+/** 2025 law: the government can charge long-vacant buildings a fee of up to this share of rental value. */
+export const VACANCY_FEE_MAX = 0.05
+
 /** Bookings this many guests or larger get a named event coordinator (BMC: "Event coordinator for larger bookings"). */
 export const COORDINATOR_GUEST_THRESHOLD = 80
 
