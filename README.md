@@ -29,6 +29,11 @@ Tests: `npm test`. With `npm run preview` running, in a second terminal:
 
 First time: `npx playwright install chromium`, or set `CHROME_PATH` to an installed Chrome.
 
+## Live demo
+
+GitHub Pages, published by `.github/workflows/deploy.yml` on every push to `main` (tests and build run first):
+https://pello399.github.io/space-revival-prototype/ (works once Pages is turned on: Settings → Pages → Source: GitHub Actions; a private repo needs a paid GitHub plan for Pages, or the repo made public).
+
 ## What it shows
 
 | Journey | Screens | Priority |
