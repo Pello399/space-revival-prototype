@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import AiTag from '../../components/AiTag'
 import ExampleBadge from '../../components/ExampleBadge'
 import OwnerSteps from '../../components/OwnerSteps'
 import { COMMISSION_RATE, OWNER_MIN_HOURS, SPACE_TYPE_LABEL } from '../../config/business'
@@ -102,7 +103,7 @@ function Suggested({ listing }: { listing: OwnerListing }) {
         <div>
           <div className="flex flex-wrap items-end gap-x-14 gap-y-8">
             <div>
-              <p className="e-eyebrow text-[12px] text-slate">Per hour</p>
+              <AiTag><span className="e-eyebrow text-[12px] text-slate">Suggested per hour</span></AiTag>
               <p className="e-display mt-2 text-[clamp(64px,8vw,128px)] leading-[0.9] text-ink tabular-nums">{formatSAR(suggestion.hourly)}</p>
             </div>
             <div className="pb-2">
@@ -126,7 +127,7 @@ function Suggested({ listing }: { listing: OwnerListing }) {
               ))}
             </ol>
             <p className="mt-4 text-[14px] text-slate">
-              Smart suggestion: a rule-based estimate from our example spaces, not a valuation. The season and demand factors are
+              AI price suggestion: in this prototype a rule-based estimate from our example spaces, not a valuation. The season and demand factors are
               test values. The team reviews every price with you before the space goes live.
             </p>
           </section>

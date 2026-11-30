@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import AiTag from '../../components/AiTag'
 import { CITIES, EVENT_TYPES, EVENT_TYPE_LABEL, type City, type EventType } from '../../config/business'
 import { EMPTY_BRIEF } from '../../lib/journey'
 import { formatSAR } from '../../lib/pricing'
@@ -50,6 +51,7 @@ export default function DescribeEvent() {
         <h1 className="sr-only">Describe your event</h1>
         <p className="label">Find a venue</p>
         <h2 className="mt-2">Describe your event in one sentence</h2>
+        <AiTag className="mt-3"><span className="text-[14px] text-slate">We read your sentence and match it to licensed spaces that fit.</span></AiTag>
         <p className="mt-1 text-slate">What it is, how many guests, which city and your budget in SAR.</p>
         <label htmlFor="brief-text" className="sr-only">Your event in one sentence</label>
         <textarea
@@ -80,6 +82,7 @@ export default function DescribeEvent() {
       {step === 0 && (
         <>
           <h2 className="mt-2">What are you planning?</h2>
+          <AiTag className="mt-3"><span className="text-[14px] text-slate">Your answers drive AI matching: only licensed spaces that fit.</span></AiTag>
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
             {EVENT_TYPES.map((t) => (
               <button key={t} type="button" aria-pressed={eventType === t} onClick={() => setEventType(t)}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import AiTag from '../components/AiTag'
 import ExampleBadge from '../components/ExampleBadge'
 import { COORDINATOR_GUEST_THRESHOLD, SAMPLE_COORDINATOR } from '../config/business'
 import { QUICK_REPLIES, assistantReply, isArabic, welcome, type AssistantReply } from '../lib/assistant'
@@ -80,7 +81,7 @@ export default function Assistant() {
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
       <div className="grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16 lg:py-16">
         <section>
-          <p className="e-eyebrow text-slate">WhatsApp assistant · scripted demo</p>
+          <AiTag><span className="e-eyebrow text-slate">WhatsApp assistant · scripted demo</span></AiTag>
           <h1 className="e-display mt-6 text-[clamp(40px,6vw,96px)] text-ink">Ask us on WhatsApp</h1>
           <p className="mt-6 max-w-xl text-[18px] leading-[28px] text-slate">
             Renters and owners already use WhatsApp, so that's where our assistant answers the quick questions and hands
@@ -102,7 +103,7 @@ export default function Assistant() {
             <img src="./logos/masa7a-app-icon.svg" alt="" className="size-10 shrink-0" />
             <span className="min-w-0">
               <span className="block font-semibold">Masa7a</span>
-              <span className="block truncate text-[13px] text-on-accent/70">{handedOff ? `${SAMPLE_COORDINATOR.name} · sample contact` : 'Assistant · scripted demo'}</span>
+              <span className="block truncate text-[13px] text-on-accent/70">{handedOff ? `${SAMPLE_COORDINATOR.name} · sample contact` : 'AI assistant · scripted demo'}</span>
             </span>
           </header>
 

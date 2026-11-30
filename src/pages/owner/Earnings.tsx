@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import OwnerSteps from '../../components/OwnerSteps'
-import { COMMISSION_RATE, EVENT_TYPE_LABEL, SPACE_TYPE_LABEL, VACANCY_FEE_MAX } from '../../config/business'
+import { COMMISSION_RATE, EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../../config/business'
 import { EXAMPLE_LISTING } from '../../data/owner'
 import { listingSpace, ownerEarnings } from '../../lib/owner'
 import { suggestPrice } from '../../lib/priceSuggestion'
@@ -127,12 +127,12 @@ export default function Earnings() {
             <p className="mt-2 text-[14px] text-slate">{pct}% of each booking's space price. No booking, no charge.</p>
           </div>
           <div className="e-rule pt-6">
-            <p className="e-eyebrow text-slate">The vacancy fee</p>
+            <p className="e-eyebrow text-slate">New income, no long lease</p>
             <p className="mt-2 text-[14px]">
-              Since 2025, long-vacant buildings can be charged a fee of up to {Math.round(VACANCY_FEE_MAX * 100)}% of their rental value. A space that is
-              booked is not sitting empty, and this month's payout of <strong className="tabular-nums">{formatSAR(e.payout)}</strong> helps cover costs like it.
+              This month's payout of <strong className="tabular-nums">{formatSAR(e.payout)}</strong> is new income from space that would
+              otherwise sit idle, booked by the hour or the day, with no long lease.
             </p>
-            <p className="mt-2 text-[13px] text-slate">Not legal advice: the team checks how the fee applies to your building.</p>
+            <p className="mt-2 text-[13px] text-slate">Payouts come from our SAMA-licensed payment partner after each event, minus the commission.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link to="/owner/price" className="e-line-btn text-ink">Change my price<span className="e-arrow" aria-hidden>→</span></Link>

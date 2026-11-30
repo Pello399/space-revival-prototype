@@ -13,8 +13,10 @@ export interface Space {
   pricePerHour: number
   pricePerDay: number
   minHours: number
-  vetted: boolean
-  permitReady: boolean
+  /** Licences we have checked. Only spaces with both can be listed and matched (legal check). */
+  licences: { municipal: boolean; civilDefense: boolean }
+  /** REGA ad licence number shown on the listing (placeholder); null until the listing can go live. */
+  regaAdLicence: string | null
   /** Event types this space suits best; drives matching and "why it fits". */
   bestFor: EventType[]
   amenities: string[]

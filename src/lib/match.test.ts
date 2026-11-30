@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getSpace } from '../data/spaces'
+import { SPACES, getSpace } from '../data/spaces'
 import { EMPTY_BRIEF, type EventBrief } from './journey'
 import { DEMO_BRIEF, DEMO_BRIEFS, DEMO_SPACE_IDS } from '../data/demo'
 import { MAX_MATCHES, MAX_SCORE_GAP, effectiveBrief, matchSpaces, parseBrief } from './match'
@@ -109,6 +109,24 @@ describe('matchSpaces', () => {
     // The same brief picked step by step on Describe gives the same top match.
     const p = parseBrief(text)
     expect(matchSpaces(brief({ ...p, freeText: '' }))[0].space.id).toBe(first)
+  })
+
+  it('only matches licensed spaces (municipal licence and Civil Defense)', () => {
+    const ids = matchSpaces(EMPTY_BRIEF).map((m) => m.space.id)
+    for (const id of ['dhahran-palm-istiraha', 'old-dammam-heritage', 'dhahran-rooftop-studio']) expect(ids).not.toContain(id)
+    const all = matchSpaces(brief({ guests: 20 }), SPACES).map((m) => m.space.id)
+    expect(all).not.toContain('dhahran-rooftop-studio') // waiting on Civil Defense
+  })
+
+  it('gives a match score out of the points the brief makes possible', () => {
+    const [first, ...rest] = matchSpaces(DEMO_BRIEF)
+    expect(first.matchPercent).toBe(100) // 10 of 10: guests, event, city, budget
+    for (const m of rest) expect(m.matchPercent).toBeLessThanOrEqual(100)
+    expect(matchSpaces(brief({ city: 'Dammam' }))[0].matchPercent).toBe(100)
+    expect(matchSpaces(EMPTY_BRIEF)[0].matchPercent).toBeNull()
+    const over = matchSpaces(brief({ guests: 80, city: 'Al Khobar', budgetSAR: 500 }))[0]
+    expect(over.matchPercent).toBeGreaterThanOrEqual(0)
+    expect(over.matchPercent).toBeLessThan(100)
   })
 
   it('reads the typed demo briefs as the events they name', () => {

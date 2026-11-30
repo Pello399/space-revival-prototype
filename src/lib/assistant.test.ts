@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { assistantReply, QUICK_REPLIES } from './assistant'
+import { assistantReply, QUICK_REPLIES, welcome } from './assistant'
 import { PERMIT_DISCLAIMER } from './permits'
 
 /** Guardrails from the handoff: no final permit advice, big bookings go to a person, Arabic in Arabic. */
 describe('assistantReply', () => {
+  it('says it is AI in its first message, in English and Arabic', () => {
+    expect(welcome('en').text[0]).toMatch(/AI assistant/)
+    expect(welcome('ar').text[0]).toContain('الذكاء الاصطناعي')
+    for (const t of [...welcome('en').text, ...welcome('ar').text]) expect(t).not.toContain('!')
+  })
+
   it('never gives final permit advice, in English or Arabic', () => {
     const en = assistantReply('Is the space licensed?')
     expect(en.text).toContain(PERMIT_DISCLAIMER)

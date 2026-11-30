@@ -49,11 +49,11 @@ const GREETING = /^\s*(hi|hello|hey|salam|good (morning|evening)|السلام|م
 /** The first message in the chat. */
 export function welcome(lang: Lang = 'en'): AssistantReply {
   return lang === 'ar'
-    ? { lang, text: ['أهلاً! أنا مساعد Masa7a (نسخة تجريبية بردود جاهزة).', 'أقدر أعرض لك مساحات نموذجية، وأشرح الأسعار وخطوات التصاريح المحتملة، أو أحوّلك لمنسق من الفريق.'] }
+    ? { lang, text: ['أهلاً، أنا مساعد Masa7a بالذكاء الاصطناعي. في هذه النسخة التجريبية ردودي جاهزة مسبقاً.', 'أقدر أعرض لك مساحات نموذجية، وأشرح الأسعار وخطوات التصاريح المحتملة، أو أحوّلك لمنسق من الفريق.'] }
     : {
         lang,
         text: [
-          "Hi, I'm the Masa7a assistant. This is a scripted demo, not a live chat.",
+          "Hi, I'm Masa7a's AI assistant. In this demo my replies are scripted, not live.",
           'I can show example spaces, explain prices and likely permit steps, or pass you to a coordinator.',
         ],
       }
@@ -86,8 +86,8 @@ function permits(lang: Lang): AssistantReply {
     return {
       lang,
       text: [
-        'فريقنا يفحص كل مساحة قبل نشرها: الملكية والتصاريح والسلامة. بعض المساحات النموذجية عليها شارة "Permit-ready".',
-        'الخطوات المحتملة لفعاليتك: ترخيص من الهيئة العامة للترفيه إذا كانت عامة أو بتذاكر، وخطة سلامة عبر وزارة الداخلية، وموافقة البلدية على المكان.',
+        'فريقنا يفحص كل مساحة قبل نشرها: الملكية والتراخيص والسلامة. لا نعرض إلا المساحات التي تحققنا من رخصة البلدية وموافقة الدفاع المدني الخاصة بها.',
+        'الخطوات المحتملة لفعاليتك: تصريح من الهيئة العامة للترفيه إذا كانت عامة أو بتذاكر (حوالي 30 يوم عمل)، وخطة سلامة عبر وزارة الداخلية.',
         'هذه خطوات محتملة فقط وليست استشارة نهائية. فريق Masa7a يؤكد التصاريح لفعاليتك.',
       ],
     }
@@ -95,8 +95,8 @@ function permits(lang: Lang): AssistantReply {
   return {
     lang,
     text: [
-      'Our team checks every space before it goes live: ownership, permits and safety. Example spaces marked "Permit-ready" already have municipality approval for the venue.',
-      'Likely steps for your event: a General Entertainment Authority licence if it is public or ticketed, a safety plan through the Ministry of Interior, and the municipality venue approval. Small indoor events usually take 2–3 weeks, larger ones 4–6 weeks or more.',
+      'Our team checks every space before it goes live: ownership, licences and safety. We only list spaces whose municipal licence and Civil Defense approval we have checked.',
+      'Likely steps for your event: a General Entertainment Authority permit if it is public or ticketed (about 30 working days, applied for by a registered organiser) and a safety plan through the Ministry of Interior. Private events not open to the public usually need no GEA permit.',
       PERMIT_DISCLAIMER,
     ],
   }

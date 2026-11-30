@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
+import AiTag, { PreviewBadge } from '../../components/AiTag'
 import SpaceImage from '../../components/SpaceImage'
 import { EVENT_TYPE_LABEL, type EventType } from '../../config/business'
 import type { EventBrief } from '../../lib/journey'
@@ -198,7 +199,7 @@ export default function Matches() {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-deep/85 to-transparent" />
 
         {preview && (
-          <span className="badge absolute right-12 top-8 z-20 hidden bg-white text-ink md:inline-flex">Concept preview, not a photo</span>
+          <PreviewBadge className="absolute right-12 top-8 z-20 hidden md:inline-flex" />
         )}
 
         <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col px-5 pt-6 pb-6 md:px-12 md:pt-8 md:pb-8">
@@ -211,8 +212,11 @@ export default function Matches() {
             <div key={active} className="max-w-2xl" aria-live="polite">
               <div className="e-rise flex flex-wrap items-center gap-3">
                 <span className="e-eyebrow text-on-accent/80">{m.space.district} · {m.space.city}</span>
+                {m.matchPercent !== null && (
+                  <AiTag><span className="text-[14px] font-semibold text-on-accent">{m.matchPercent}% match</span></AiTag>
+                )}
                 <ExampleBadge />
-                {preview && <span className="badge bg-white text-ink md:hidden">Concept preview, not a photo</span>}
+                {preview && <PreviewBadge className="md:hidden" />}
               </div>
               <h1 className={`e-display e-rise mt-4 text-on-accent ${m.space.name.length > 24 ? 'text-[clamp(40px,4.4vw,80px)]' : 'text-[clamp(44px,6vw,104px)]'}`}>
                 <Link to={`/space/${m.space.id}`} className="decoration-2 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-focus" title="See the space details">

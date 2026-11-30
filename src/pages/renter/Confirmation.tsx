@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import PriceSummary from '../../components/PriceSummary'
 import { ADDONS } from '../../data/addons'
-import { COORDINATOR_GUEST_THRESHOLD, SAMPLE_COORDINATOR } from '../../config/business'
+import { CANCELLATION_TERMS, COORDINATOR_GUEST_THRESHOLD, SAMPLE_COORDINATOR } from '../../config/business'
 import { getSpace } from '../../data/spaces'
 import { confirmedBreakdown } from '../../lib/journey'
 import { useJourney } from '../../state/JourneyContext'
@@ -54,7 +54,10 @@ export default function Confirmation() {
         <p className="mt-4 text-[20px]">
           <strong>{space.name}</strong> · {space.district}, {space.city} · {date} · {duration}
         </p>
-        <p className="mt-2 text-[14px] text-slate">Prototype: this is an example booking. Nothing was sent and no payment was taken.</p>
+        <p className="mt-2 text-[14px] text-slate">
+          Payment goes through a SAMA-licensed payment provider, which pays the owner directly. Prototype: this is an example
+          booking. Nothing was sent and no payment was taken.
+        </p>
       </header>
 
       <div className="grid gap-16 py-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:py-16">
@@ -98,6 +101,10 @@ export default function Confirmation() {
           </dl>
           <div className="mt-4">
             <PriceSummary breakdown={breakdown} />
+            <p className="e-eyebrow mt-6 text-[12px] text-slate">Cancellation</p>
+            <ul className="mt-1 text-[13px] leading-5 text-slate">
+              {CANCELLATION_TERMS.map((t) => <li key={t}>{t}</li>)}
+            </ul>
           </div>
         </aside>
       </div>

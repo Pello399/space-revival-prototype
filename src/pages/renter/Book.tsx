@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import PriceSummary from '../../components/PriceSummary'
-import { SPACE_TYPE_LABEL } from '../../config/business'
+import { CANCELLATION_TERMS, GEA_PERMIT_WORKING_DAYS, SPACE_TYPE_LABEL } from '../../config/business'
 import { ADDONS } from '../../data/addons'
 import { getSpace } from '../../data/spaces'
 import type { AddOn } from '../../data/types'
 import { makeReference, type BookingDraft } from '../../lib/journey'
+import { isLicensed } from '../../lib/licences'
+import { earliestPublicEventDate, tooSoonForPermit } from '../../lib/permits'
 import { addOnHours, addOnPrice, dayRateIsCheaper, formatSAR, priceBooking, validateBooking } from '../../lib/pricing'
 import { useJourney } from '../../state/JourneyContext'
 
@@ -25,6 +27,8 @@ export default function Book() {
   const space = getSpace(id)
   const draft = state.draft?.spaceId === id ? state.draft : null
   const [consent, setConsent] = useState(false)
+  // Legal check: ask every booking whether it is public; public events need a GEA permit.
+  const [isPublic, setIsPublic] = useState<boolean | null>(null)
 
   // Arriving from a link or the slider: start (or keep) the draft for this space.
   useEffect(() => {
@@ -50,7 +54,23 @@ export default function Book() {
   const hourlyTotal = space.pricePerHour * quantity
   const min = unit === 'hour' ? space.minHours : 1
   const max = unit === 'hour' ? MAX_HOURS : MAX_DAYS
-  const canConfirm = Boolean(breakdown && draft.date && consent)
+  const today = new Date().toISOString().slice(0, 10)
+  const earliest = earliestPublicEventDate(today)
+  const tooSoon = Boolean(isPublic && draft.date && tooSoonForPermit(draft.date, today))
+  const licensed = isLicensed(space)
+  const canConfirm = Boolean(licensed && breakdown && draft.date && isPublic !== null && !tooSoon && consent)
+  const waitingOn = !licensed
+    ? 'This space is not bookable yet'
+    : !draft.date
+      ? 'Choose a date to confirm'
+      : isPublic === null
+        ? 'Say whether the event is public to confirm'
+        : tooSoon
+          ? 'Choose a later date to confirm'
+          : problem
+            ? 'Fix the booking length to confirm'
+            : 'Tick the consent box to confirm'
+  const longDate = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   const toggleAddOn = (a: AddOn['id']) =>
     update({ addOnIds: addOnIds.includes(a) ? addOnIds.filter((x) => x !== a) : [...addOnIds, a] })
   const setUnit = (u: 'hour' | 'day') => u !== unit && update({ unit: u, quantity: u === 'hour' ? space.minHours : 1 })
@@ -78,9 +98,46 @@ export default function Book() {
               id="book-date"
               type="date"
               value={draft.date ?? ''}
+              min={isPublic ? earliest : today}
               onChange={(e) => update({ date: e.target.value || null })}
               className="input mt-3 max-w-xs rounded-none"
             />
+            {tooSoon && (
+              <p className="mt-2 text-[14px] text-violet" role="alert">Too soon for a GEA permit. Choose {longDate(earliest)} or later.</p>
+            )}
+            <p className="mt-3 text-[14px] text-slate">Daytime and evening only: no overnight stays.</p>
+          </section>
+
+          <section>
+            <p className="e-eyebrow text-slate">Open to the public or ticketed?</p>
+            <div role="group" aria-label="Is the event open to the public or ticketed?" className="mt-3 inline-flex border border-ink">
+              {([[false, 'No, private'], [true, 'Yes, public']] as const).map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={isPublic === value}
+                  onClick={() => setIsPublic(value)}
+                  className={`h-12 px-5 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus ${isPublic === value ? 'bg-ink text-cloud' : 'text-ink hover:bg-ink/5'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {isPublic === false && (
+              <p className="mt-3 text-[14px] text-slate">A private gathering, invitation only and no tickets: no GEA permit needed.</p>
+            )}
+            {isPublic && (
+              <div className="mt-4 max-w-2xl border-l-2 border-violet bg-white px-5 py-4 text-[15px]">
+                <p>
+                  <strong>Public events need a GEA permit.</strong> A GEA-registered organiser applies, and it takes about{' '}
+                  {GEA_PERMIT_WORKING_DAYS} working days. The earliest date you can book is <strong>{longDate(earliest)}</strong>.
+                </p>
+                <p className="mt-2 text-[14px] text-slate">
+                  Public events are booked by a business with a Commercial Registration. We give permit guidance and paperwork
+                  support; the authorities decide on the permit.
+                </p>
+              </div>
+            )}
           </section>
 
           <section>
@@ -158,21 +215,27 @@ export default function Book() {
             {breakdown ? <PriceSummary breakdown={breakdown} /> : <p className="text-slate">Fix the booking length to see the price.</p>}
           </div>
 
+          <div className="mt-5">
+            <p className="e-eyebrow text-[12px] text-slate">Cancellation</p>
+            <ul className="mt-1 text-[13px] leading-5 text-slate">
+              {CANCELLATION_TERMS.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+          </div>
+
           <label className="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-[20px]">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--sr-ink)]" required />
             <span>
               I agree that Masa7a processes my booking details to arrange this booking, under Saudi Arabia's
-              Personal Data Protection Law (PDPL).
+              Personal Data Protection Law (PDPL). <Link to="/privacy" className="underline underline-offset-2 hover:text-violet">Privacy notice</Link>
             </span>
           </label>
 
           <button type="button" onClick={confirm} disabled={!canConfirm} className="btn-primary mt-6 h-12 w-full">Confirm booking</button>
-          {!canConfirm && (
-            <p className="mt-2 text-[13px] text-slate">
-              {!draft.date ? 'Choose a date' : problem ? 'Fix the booking length' : 'Tick the consent box'} to confirm.
-            </p>
-          )}
-          <p className="mt-4 text-[13px] text-slate">Prototype: no payment is taken and nothing is sent. Prices are examples.</p>
+          {!canConfirm && <p className="mt-2 text-[13px] text-slate">{waitingOn}.</p>}
+          <p className="mt-4 text-[13px] text-slate">
+            Payment goes through a SAMA-licensed payment provider, which pays the owner directly; Masa7a never holds your money.
+            Prototype: no payment is taken and nothing is sent. Prices are examples.
+          </p>
         </aside>
       </div>
     </div>

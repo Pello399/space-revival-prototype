@@ -49,7 +49,7 @@ describe('example images', () => {
       expect(a.alt.length).toBeGreaterThan(20)
       expect(files).toContain(emptyPhotoPath(s, a.n))
       for (const [e, alt] of Object.entries(a.previews)) {
-        expect(alt).toMatch(/^Concept preview/)
+        expect(alt).toMatch(/^AI set-up preview/)
         expect(files).toContain(previewPath(s, e as EventType, a.n))
       }
     }

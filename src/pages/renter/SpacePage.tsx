@@ -3,10 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import LookAround from '../../components/LookAround'
 import SpaceGallery from '../../components/SpaceGallery'
+import AiTag from '../../components/AiTag'
 import SpaceImage from '../../components/SpaceImage'
 import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../../config/business'
 import { getSpace } from '../../data/spaces'
 import { effectiveBrief, matchSpaces } from '../../lib/match'
+import { isLicensed, licenceChips } from '../../lib/licences'
 import { heroShot } from '../../lib/photos'
 import { PERMIT_DISCLAIMER, likelyPermitSteps } from '../../lib/permits'
 import { formatSAR } from '../../lib/pricing'
@@ -43,6 +45,7 @@ export default function SpacePage() {
     ['Per day', formatSAR(space.pricePerDay)],
     ['Minimum', `${space.minHours} hours`],
   ] as const
+  const licensed = isLicensed(space)
   const book = () => {
     dispatch({ type: 'selectSpace', spaceId: space.id })
     navigate(`/book/${space.id}`)
@@ -58,8 +61,9 @@ export default function SpacePage() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="e-eyebrow text-on-accent/80">{SPACE_TYPE_LABEL[space.type]} · {space.district} · {space.city}</span>
             <ExampleBadge />
-            {space.vetted && <span className="badge-vetted">Vetted</span>}
-            {space.permitReady && <span className="badge-permit">Permit-ready</span>}
+            {licenceChips(space).map((c) => (
+              <span key={c.label} className={c.ok ? 'badge-vetted' : 'badge bg-white/85 text-ink'}>{c.label}</span>
+            ))}
           </div>
           <h1 className={`e-display mt-4 text-on-accent ${space.name.length > 24 ? 'text-[clamp(40px,6vw,104px)]' : 'text-[clamp(44px,8vw,136px)]'}`}>{space.name}</h1>
         </div>
@@ -81,7 +85,10 @@ export default function SpacePage() {
 
             {match && (
               <section className="mt-16">
-                <p className="e-eyebrow text-slate">Why it fits your {event}</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="e-eyebrow text-slate">Why it fits your {event}</p>
+                  {match.matchPercent !== null && <AiTag><span className="text-[14px] font-semibold">{match.matchPercent}% match</span></AiTag>}
+                </div>
                 <ul className="mt-4">
                   {match.reasons.map((r) => (
                     <li key={r} className="e-rule flex gap-3 py-4 text-[17px]"><span aria-hidden className="text-violet">✓</span>{r}</li>
@@ -91,7 +98,7 @@ export default function SpacePage() {
             )}
 
             <section className="mt-20">
-              <p className="e-eyebrow text-slate">See it set up</p>
+              <AiTag><span className="e-eyebrow text-slate">See it set up</span></AiTag>
               <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">From empty to event-ready</h2>
               <p className="mt-3 text-slate">Example images made with AI to show the idea, not photos of a real place.</p>
               <div className="mt-8"><SpaceGallery key={space.id} space={space} wanted={b?.eventType ?? null} /></div>
@@ -109,6 +116,7 @@ export default function SpacePage() {
                 <p className="e-eyebrow text-slate">What's there</p>
                 <ul className="mt-4">
                   {space.amenities.map((a) => <li key={a} className="e-rule py-3">{a}</li>)}
+                  <li className="e-rule py-3 text-slate">Not allowed: overnight stays · fireworks · open flames indoors</li>
                 </ul>
               </div>
               <div>
@@ -136,7 +144,16 @@ export default function SpacePage() {
                 </p>
               </div>
             )}
-            <button type="button" onClick={book} className="btn-primary mt-6 h-12 w-full">Book this space</button>
+            {licensed ? (
+              <button type="button" onClick={book} className="btn-primary mt-6 h-12 w-full">Book this space</button>
+            ) : (
+              <p className="mt-6 border-l-2 border-violet bg-violet-tint px-4 py-3 text-[14px]">
+                Not bookable yet: we list a space only once its municipal licence and Civil Defense approval are checked.
+              </p>
+            )}
+            <p className="mt-3 text-[13px] text-slate">
+              {space.regaAdLicence ? `REGA ad licence no. ${space.regaAdLicence} (placeholder)` : 'REGA ad licence: issued when the listing goes live'}
+            </p>
             <p className="mt-4 text-[13px] text-slate">★ {space.sampleRating} · {space.sampleReviewCount} example reviews (sample data, not real)</p>
           </aside>
         </div>

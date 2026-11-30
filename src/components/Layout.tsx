@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { REGA_FAL_LICENCE } from '../config/business'
 import { useJourney } from '../state/JourneyContext'
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
@@ -51,7 +52,13 @@ export default function Layout() {
       </main>
       <footer className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-6 caption flex flex-wrap items-center justify-between gap-2">
-          <span>Masa7a · Idle space, revived. · Al Khobar · Dammam · Dhahran</span>
+          <span className="flex flex-col gap-1">
+            <span>Masa7a · Idle space, revived. · Al Khobar · Dammam · Dhahran</span>
+            <span>
+              Licensed by REGA (FAL), licence no. {REGA_FAL_LICENCE} ·{' '}
+              <NavLink to="/privacy" className="underline underline-offset-2 hover:text-violet">Privacy notice</NavLink>
+            </span>
+          </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>BUS 200 · Team T4 · Alpha prototype with sample data</span>
             <button type="button" onClick={resetDemo} className="btn-ghost -mx-1 px-1 py-0.5 text-[12.5px] underline underline-offset-2">

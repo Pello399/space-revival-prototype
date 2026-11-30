@@ -7,8 +7,8 @@ import { emptyPhotoPath, getAngle, previewPath } from '../lib/photos'
  * One prepared image of a space at one camera angle, or a clearly labelled placeholder when the
  * space has no image for it yet (see lib/photos.ts for the file names).
  *   empty   → the space as it is today (AI-generated example image)
- *   preview → the same angle set up for an event: a concept preview, never presented as a photo.
- *             The caller shows the "Concept preview, not a photo" tag.
+ *   preview → the same angle set up for an event: an AI set-up preview, never presented as a photo.
+ *             The image always carries an "AI preview" watermark; the caller adds the AI tag label.
  */
 export default function SpaceImage({
   space,
@@ -40,20 +40,23 @@ export default function SpaceImage({
   const alt =
     kind === 'empty'
       ? (a?.alt ?? `${space.name}, the empty ${SPACE_TYPE_LABEL[space.type].toLowerCase()} (example space)`)
-      : (previewAlt ?? `Concept preview of ${space.name} set up for ${event ? `a ${EVENT_TYPE_LABEL[event].toLowerCase()}` : 'an event'}, not a photo`)
+      : (previewAlt ?? `AI set-up preview of ${space.name} set up for ${event ? `a ${EVENT_TYPE_LABEL[event].toLowerCase()}` : 'an event'}, not a photo`)
   const declared = kind === 'empty' ? Boolean(a) : Boolean(previewAlt)
   const [missingSrc, setMissingSrc] = useState<string | null>(null)
 
   if (declared && missingSrc !== src) {
+    const img = (cls: string) => (
+      <img src={src} alt={alt} loading={lazy ? 'lazy' : 'eager'} decoding="async" onError={() => setMissingSrc(src)} className={`object-cover ${cls}`} />
+    )
+    if (kind === 'empty') return img(className)
+    // Every generated preview carries a visible "AI preview" watermark (legal check, SDAIA guidance).
     return (
-      <img
-        src={src}
-        alt={alt}
-        loading={lazy ? 'lazy' : 'eager'}
-        decoding="async"
-        onError={() => setMissingSrc(src)}
-        className={`object-cover ${className}`}
-      />
+      <div className={`relative overflow-hidden ${className}`}>
+        {img('h-full w-full')}
+        <span aria-hidden className={`pointer-events-none absolute bottom-2 right-2 rounded-full bg-deep/65 font-semibold uppercase tracking-[0.08em] text-paper backdrop-blur-sm ${compact ? 'px-2 py-0.5 text-[10px]' : 'px-3 py-1 text-[11px] md:bottom-4 md:right-4'}`}>
+          AI preview
+        </span>
+      </div>
     )
   }
 

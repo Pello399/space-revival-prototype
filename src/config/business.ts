@@ -46,8 +46,23 @@ export const MIN_SUGGESTED_HOURLY = 100
 /** TEST value: minimum booking length for a newly listed space. */
 export const OWNER_MIN_HOURS = 2
 
-/** 2025 law: the government can charge long-vacant buildings a fee of up to this share of rental value. */
-export const VACANCY_FEE_MAX = 0.05
+// --- Legal rules (docs/handoff/masa7a/05_Research/masa7a-legal-check.html). Research, not legal advice.
+
+/** Platform licence shown in the footer. PLACEHOLDER until REGA issues the FAL e-platform licence. */
+export const REGA_FAL_LICENCE = '1100 0000 00 (placeholder)'
+
+/** Working days a GEA permit for a public event usually takes (legal check: about 30 working days). */
+export const GEA_PERMIT_WORKING_DAYS = 30
+
+/** Saudi weekend (0 = Sunday … 6 = Saturday): Friday and Saturday. */
+export const WEEKEND_DAYS = [5, 6]
+
+/** TEST values: cancellation and refund terms shown on every booking (journeys demo, clause "Cancellation"). */
+export const CANCELLATION_TERMS = [
+  'Full refund up to 7 days before',
+  '50% back up to 48 hours before',
+  'After that, no refund of the space fee',
+] as const
 
 /** Bookings this many guests or larger get a named event coordinator (BMC: "Event coordinator for larger bookings"). */
 export const COORDINATOR_GUEST_THRESHOLD = 80

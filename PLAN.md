@@ -6,23 +6,23 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 ## Masa7a gap audit (30 Nov 2026)
 
-The app as it stands after the Masa7a rebrand, checked against `docs/handoff/masa7a/README.md`, the journeys demo (`04_Journeys/masa7a-journeys.html`) and the research (`05_Research/`). **Done** = the handoff's step works as described. **Partial** = something exists but is missing pieces or says it differently. **Missing** = not built. Nothing below has been built yet; this is the to-do list. The milestones further down (M0–M7) are the Space Revival history.
+The app as it stands (updated after the legal and AI labels work), checked against `docs/handoff/masa7a/README.md`, the journeys demo (`04_Journeys/masa7a-journeys.html`) and the research (`05_Research/`). **Done** = the handoff's step works as described. **Partial** = something exists but is missing pieces or says it differently. **Missing** = not built. Rows marked Partial or Missing are the to-do list. The milestones further down (M0–M7) are the Space Revival history.
 
-Summary: 2 done, 27 partial, 24 missing (53 items).
+Summary: 12 done, 22 partial, 19 missing (53 items).
 
 ### Personal renter
 
 | # | Step (handoff) | Status | What exists now / what's missing |
 |---|---|---|---|
 | 1 | Describe the event in plain words, or pick filters (city, date, guests) | Done | `/find`: four steps or one sentence, parsed by `lib/match.ts`. Missing only the AI tag and the new event list (see Events). |
-| 2 | Pick a space; only spaces with verified licences | Partial | `/matches` slider with "why it fits" and price. Missing: match score (%), AI tag, filtering to spaces with verified municipal licence and Civil Defense approval. |
-| 3 | Space details: licence chips, capacity, house rules, AI set-up preview | Partial | `/space/:id`: capacity, size, prices, amenities, set-up preview gallery, likely permit steps. Missing: "Municipal licence ✓" and "Civil Defense ✓" chips (shows "Vetted" and "Permit-ready"), house rules, "Not allowed" list, REGA ad licence number, "AI preview" watermark. |
+| 2 | Pick a space; only spaces with verified licences | Done | `/matches` slider with "why it fits", price, AI tag with match score; only licensed spaces are matched. |
+| 3 | Space details: licence chips, capacity, house rules, AI set-up preview | Partial | `/space/:id`: licence chips, capacity, AI set-up preview gallery (watermarked, AI tag), "Not allowed" line, REGA ad licence number (placeholder), likely permit steps; unlicensed spaces not bookable. Missing: house rules. |
 | 4 | Date, hours, add-ons; calendar and lead-time check | Partial | `/book/:id`: date, hour or day, minimum hours, add-ons, live price. Missing: clash check against the owner's calendar, lead-time check, allowed-hours check. |
 | 5 | Individual or business? (the tracks split) | Missing | No track choice; everyone books the same way. |
 | 6 | Sign in with Nafath (consent screen first) | Missing | No sign-in. PDPL consent is a checkbox at the end of Book. |
-| 7 | Tell us about the event: type, guests, public or private | Partial | The brief has type and guests. Missing: the "public or ticketed?" question and the auto-switch to Professional (public, ticketed or over 150 guests). |
+| 7 | Tell us about the event: type, guests, public or private | Partial | The brief has type and guests; Book asks "open to the public or ticketed?" and explains the GEA permit. Missing: the auto-switch to Professional (public, ticketed or over 150 guests). |
 | 8 | House rules: tick each one | Missing | Includes "No overnight stays". |
-| 9 | Pay: breakdown, service fee, VAT, refundable deposit hold | Partial | Breakdown with add-ons and VAT 15% on the whole subtotal. Missing: service fee line with VAT on the fee, deposit hold, Mada / Apple Pay / STC Pay, "handled by a licensed payment provider", cancellation and refund terms. |
+| 9 | Pay: breakdown, service fee, VAT, refundable deposit hold | Partial | Breakdown with add-ons and VAT 15% on the whole subtotal, cancellation terms, SAMA-licensed payment provider note. Missing: service fee line with VAT on the fee, deposit hold, Mada / Apple Pay / STC Pay. |
 | 10 | Agreement and waiver: clause cards, signed with an OTP | Missing | |
 | 11 | Confirmed: QR access pass; then check-out photos and a review | Partial | `/confirmation`: reference, summary, next steps, coordinator. Missing: QR pass, address shared 24 h before, assistant greeting (as AI), check-out photos, deposit release, review. |
 
@@ -33,7 +33,7 @@ Summary: 2 done, 27 partial, 24 missing (53 items).
 | 1–4 | Describe, pick, space details, date/hours/add-ons | Partial | Shared with Personal (see above). For public events, step 4 must warn about the GEA lead time. |
 | 5 | Individual or business? | Missing | |
 | 6 | Verify the business: CR number, VAT number, signatory through Nafath | Missing | |
-| 7 | Event and permits: public? GEA steps, who applies | Partial | Space page lists likely permit steps (`lib/permits.ts`) with the disclaimer. Missing: the public question, GEA lead time (about 30 working days) with too-soon dates blocked, choice of who applies (own permit, GEA-registered organiser, Masa7a paperwork support add-on). |
+| 7 | Event and permits: public? GEA steps, who applies | Partial | Book asks whether the event is public; if yes it shows the GEA permit (about 30 working days) and blocks too-soon dates. Missing: choice of who applies (own permit, GEA-registered organiser, Masa7a paperwork support add-on), Civil Defense items for stages and food trucks. |
 | 8 | Upload documents: insurance, operating plan, vendor list; some by a deadline | Missing | |
 | 9 | Quote and payment: tax invoice, deposit or bank guarantee | Missing | No quote download, tax invoice, bank transfer / SADAD or bank guarantee. |
 | 10 | Contract and waiver, signed by the signatory; booking depends on the permit | Missing | |
@@ -43,12 +43,12 @@ Summary: 2 done, 27 partial, 24 missing (53 items).
 
 | # | Step (handoff) | Status | What exists now / what's missing |
 |---|---|---|---|
-| 1 | List your space: type, location, size | Partial | `/owner/list`: type, city, district, size, guests, events, photos, PDPL consent. Missing: owner type (myself / a company / I manage it). Also shows the vacancy-fee line (see Legal). |
+| 1 | List your space: type, location, size | Partial | `/owner/list`: type, city, district, size, guests, events, photos, PDPL consent with privacy link. Missing: owner type (myself / a company / I manage it). |
 | 2 | Identity and company: Nafath, CR if a company | Missing | |
 | 3 | Right to rent: title deed, or Ejar lease + landlord's written consent | Missing | |
 | 4 | Space licences: municipal licence and Civil Defense approval | Missing | |
 | 5 | Visit and photos by our team | Partial | Copy says our team takes the listing photos for free. Missing: booking the visit. |
-| 6 | Price and calendar: AI price suggestion, open dates, allowed event types, house rules | Partial | `/owner/price` (rule-based suggestion with reasons, accept or adjust) and `/owner/availability` (calendar, close dates). Allowed event types are picked on List. Missing: AI tag, house rules. |
+| 6 | Price and calendar: AI price suggestion, open dates, allowed event types, house rules | Partial | `/owner/price` (AI-tagged suggestion with reasons, accept or adjust) and `/owner/availability` (calendar, close dates). Allowed event types are picked on List. Missing: house rules. |
 | 7 | Payouts: IBAN and VAT number, through the payment partner | Missing | `/owner/earnings` shows payouts per sample booking, but there is no payout set-up. |
 | 8 | Owner agreement and waiver: commission 12% (test value) | Missing | |
 | 9 | Listing goes live, with its REGA ad licence number; first request to review | Missing | |
@@ -59,25 +59,25 @@ Summary: 2 done, 27 partial, 24 missing (53 items).
 
 | Feature | Status | What exists now / what's missing |
 |---|---|---|
-| Venue matching | Partial | Rule-based scorer with "why it fits", tested on the demo briefs. Missing: match score (%) and the AI tag. |
-| Set-up previews | Partial | Prepared AI images, same angle as the empty photo, event chips for the villa, labelled "Concept preview, not a photo". Missing: a visible "AI preview" watermark on each image and the AI tag. |
-| Owner price suggestions | Partial | Rule-based (similar spaces, season, demand), with reasons. Missing: the AI tag. |
-| WhatsApp assistant | Partial | Scripted chat in English and Arabic; hands 80+ guests or "person" to a coordinator; never gives final permit advice. Missing: saying it is AI in its first message (it says "scripted demo"), the AI tag, the after-booking appearance. |
-| AI tag (Lime Pulse pill, Deep Ink "AI") | Missing | The `ai-tag` utility exists in `src/styles/index.css` but no screen uses it yet. |
+| Venue matching | Done | Rule-based scorer with "why it fits" and a match score, AI tag on Describe, Matches and the Space page; tested. |
+| Set-up previews | Done | Prepared AI images with a visible "AI preview" watermark and the "AI · Set-up preview, not a photo" label, same angle as the empty photo, event chips for the villa. |
+| Owner price suggestions | Done | Rule-based (similar spaces, season, demand), with reasons and the AI tag. |
+| WhatsApp assistant | Partial | Scripted chat in English and Arabic with the AI tag; says it is AI in its first message; hands 80+ guests or "person" to a coordinator; never gives final permit advice. Missing: the after-booking appearance (Confirmation). |
+| AI tag (Lime Pulse pill, Deep Ink "AI") | Done | `components/AiTag.tsx` on all four AI features. |
 
 ### Legal rules
 
 | Rule | Status | What exists now / what's missing |
 |---|---|---|
-| REGA FAL licence: "Licensed by REGA (FAL)" + ad licence number per listing | Missing | Neither the footer line nor the listing numbers. |
-| SAMA-licensed payment partner; Masa7a invoices only its fee; deposit is a hold | Missing | Checkout only says "no payment is taken". |
-| No overnight stays at launch | Missing | No house rules; day bookings can run up to 7 days in a row. |
-| Only licensed spaces (municipal licence + Civil Defense; chips on listings) | Partial | `vetted` and `permitReady` flags with "Vetted" and "Permit-ready" badges. Missing: licence data per space, the two chips, filtering matches, owner uploads. Sample data still has a farm (Palm Grove Istiraha) and a heritage house (Old Dammam Courtyard House), which the legal check says come later. |
-| Permit guidance, not guarantees ("public or private?", GEA lead time, block too-soon dates) | Partial | Likely steps with "not final advice, the team confirms permits" everywhere. No "guaranteed" wording found. Missing: the public/private question, lead time and date blocking. |
-| AI labels (watermark, assistant disclosure, AI tag) | Partial | Previews labelled "Concept preview, not a photo". Missing: the "AI preview" watermark, the assistant saying it is AI, AI tags. |
-| PDPL consent screen before sign-in or data collection, with a privacy notice link | Partial | Consent checkbox before confirming a booking and before listing a space. Missing: a consent screen before sign-in, a privacy notice page. |
-| Vacancy fee: no savings promises | Partial | Must fix: Earnings says the payout "helps cover costs like" the vacancy fee, and List mentions the fee next to the commission. Say "new income from idle space, with no long lease" instead. |
-| Cancellation and refund terms on each booking | Missing | |
+| REGA FAL licence: "Licensed by REGA (FAL)" + ad licence number per listing | Done | Footer line and an ad licence number on each listing, both placeholders. |
+| SAMA-licensed payment partner; Masa7a invoices only its fee; deposit is a hold | Partial | Book and Confirmation say payment goes through a SAMA-licensed provider that pays the owner directly; Earnings says payouts come from the partner. Missing: fee-only invoice and the deposit hold (with the Pay step). |
+| No overnight stays at launch | Partial | Book says "Daytime and evening only: no overnight stays"; the Space page lists overnight stays under "Not allowed". Missing: the house-rules step; multi-day bookings are still allowed. |
+| Only licensed spaces (municipal licence + Civil Defense; chips on listings) | Partial | Licence data per space, "Municipal licence ✓" and "Civil Defense ✓" chips, matches and bookings only for licensed spaces (farm, heritage house and Doha rooftop studio excluded). Missing: owner uploads (owner step 4). |
+| Permit guidance, not guarantees ("public or private?", GEA lead time, block too-soon dates) | Done | Book asks public or private; public shows the GEA steps and lead time and blocks too-soon dates; likely steps always say "not final advice"; no "guaranteed" wording (tested). |
+| AI labels (watermark, assistant disclosure, AI tag) | Done | "AI preview" watermark on every preview, the assistant says it is AI, AI tags on all AI features. |
+| PDPL consent screen before sign-in or data collection, with a privacy notice link | Partial | Consent checkbox before confirming a booking and before listing a space, linking to a placeholder privacy notice (`/privacy`, also in the footer). Missing: a consent screen before sign-in (comes with the Nafath step). |
+| Vacancy fee: no savings promises | Done | List and Earnings now say "new income from idle space, with no long lease"; no vacancy-fee claims. |
+| Cancellation and refund terms on each booking | Done | On Book and Confirmation (`CANCELLATION_TERMS`, test values). |
 | VAT shown on the service fee | Partial | VAT 15% is shown, but on the whole booking; there is no service fee line. |
 
 ### Events

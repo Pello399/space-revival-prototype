@@ -3,12 +3,13 @@ import { EVENT_TYPE_LABEL, type EventType } from '../config/business'
 import type { AngleNumber, Space } from '../data/types'
 import { angleWithPreview, getAngle, hasPhotos, heroShot, previewEvents, previewEventFor, withArticle } from '../lib/photos'
 import SpaceImage from './SpaceImage'
+import { PreviewBadge } from './AiTag'
 
 /**
  * Space page gallery (docs/DESIGN.md → Space page gallery): one large image per camera angle,
  * an Empty / Set up toggle that switches the angle between the empty photo and its concept
  * preview, event chips when the space has previews for more than one event, and thumbnails
- * to pick the angle. Every preview carries "Concept preview, not a photo".
+ * to pick the angle. Every preview carries the AI tag label and an "AI preview" watermark.
  */
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -47,7 +48,7 @@ export default function SpaceGallery({ space, wanted }: { space: Space; wanted: 
   const caption = !setUp
     ? 'Empty · as it is today'
     : hasPreview
-      ? `Set up for ${withArticle(eventLabel)} · concept preview`
+      ? `Set up for ${withArticle(eventLabel)} · AI set-up preview`
       : `No ${eventLabel} preview of this view yet · shown empty`
 
   return (
@@ -76,7 +77,7 @@ export default function SpaceGallery({ space, wanted }: { space: Space; wanted: 
               <SpaceImage space={space} kind="preview" angle={angle} event={event} className="h-full w-full" />
             </div>
           )}
-          {showPreview && <span className="badge absolute left-3 top-3 bg-white text-ink">Concept preview, not a photo</span>}
+          {showPreview && <PreviewBadge className="absolute left-3 top-3" />}
         </div>
         <figcaption className="e-rule mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 pt-3 text-[12px] text-slate">
           <span className="e-eyebrow">{pad(angle)} · {a.name}</span>
@@ -120,9 +121,9 @@ function Placeholders({ space, event }: { space: Space; event: EventType | null 
       <figure>
         <div className="relative">
           <SpaceImage space={space} kind="preview" event={event} compact className="aspect-[4/3] w-full" />
-          <span className="badge absolute left-3 top-3 bg-white text-ink">Concept preview, not a photo</span>
+          <PreviewBadge className="absolute left-3 top-3" />
         </div>
-        <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-slate">Set up for {withArticle(label)} · concept preview</figcaption>
+        <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-slate">Set up for {withArticle(label)} · AI set-up preview</figcaption>
       </figure>
     </div>
   )

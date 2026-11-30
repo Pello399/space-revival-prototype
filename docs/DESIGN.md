@@ -11,6 +11,14 @@ The Masa7a Fresh Signal brand, as set in `CLAUDE.md` → "Brand" and `docs/hando
 
 ## Decisions
 
+### 2026-11-30 · Legal and AI labels
+- **Picked:** "Legal and AI labels" first; built straight into the existing screens, since the handoff and brandbook fix how the labels look.
+- **AI tag** (`components/AiTag.tsx`): the Lime Pulse "AI" pill before the label it marks: the match score on Matches ("AI 100% match", next to the district) and in "Why it fits" on the Space page; "See it set up"; "Suggested per hour" on the price page; the assistant's eyebrow; a one-line note under the first question on Describe.
+- **Set-up previews:** a small "AI preview" watermark in the image's bottom-right corner (dark pill), and the white badge "AI · Set-up preview, not a photo" where the old "Concept preview" tag was.
+- **Licences:** "Municipal licence ✓" and "Civil Defense ✓" mint chips replace "Vetted" and "Permit-ready" in the Space page hero; unlicensed spaces show a violet-tint note instead of the *Book* button. REGA ad licence number in small slate text under the booking button; REGA FAL licence and a privacy link in the footer.
+- **Book:** an "Open to the public or ticketed?" ink segmented control (No, private · Yes, public) after the date; "Yes" opens a white note with a violet left rule (GEA permit, earliest date). "Daytime and evening only: no overnight stays" under the date; cancellation terms under the price summary; payment-partner line at the bottom of the card.
+- **Privacy notice** (`/privacy`): one reading column, eyebrow, big headline, placeholder note, a thin-rule list of sections.
+
 ### 2026-11-30 · WhatsApp assistant (`/assistant`)
 - **Picked:** "Build directly in E" (no lab options); the user reviews the result.
 - **Layout:** left: eyebrow "WhatsApp assistant · scripted demo", big all-caps headline "Ask us on WhatsApp", a short paragraph, the four things it does as thin-rule ✓ lines, and the prototype note. Right: a phone-style chat card (28px radius, ink header with the white icon on a coral circle, sand chat area).

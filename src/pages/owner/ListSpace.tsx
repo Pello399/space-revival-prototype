@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import OwnerSteps from '../../components/OwnerSteps'
 import {
   CITIES,
@@ -8,7 +8,6 @@ import {
   EVENT_TYPE_LABEL,
   SPACE_TYPES,
   SPACE_TYPE_LABEL,
-  VACANCY_FEE_MAX,
   type City,
   type EventType,
   type SpaceType,
@@ -188,15 +187,14 @@ export default function ListSpace() {
             <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Vetting, setup, renters</span><span>We handle it</span></li>
           </ul>
           <p className="mt-3 text-[13px] text-slate">
-            *Test value until our financial brief sets it. Long-vacant buildings can face a fee of up to {Math.round(VACANCY_FEE_MAX * 100)}% of rental value;
-            bookings put the space to work.
+            *Test value until our financial brief sets it. New income from idle space, with no long lease.
           </p>
 
           <label className="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-[20px]">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--sr-ink)]" required />
             <span>
               I agree that Masa7a processes these details to list and manage my space, under Saudi Arabia's Personal Data
-              Protection Law (PDPL).
+              Protection Law (PDPL). <Link to="/privacy" className="underline underline-offset-2 hover:text-violet">Privacy notice</Link>
             </span>
           </label>
           <button type="button" onClick={submit} disabled={missing.length > 0} className="btn-primary mt-6 h-12 w-full">Get my suggested price</button>

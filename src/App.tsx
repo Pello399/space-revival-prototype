@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Assistant from './pages/Assistant'
+import Privacy from './pages/Privacy'
 import Home from './pages/Home'
 import { LabIndex, LabOption } from './pages/lab/Lab'
 import Availability from './pages/owner/Availability'
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="owner/availability" element={<Availability />} />
         <Route path="owner/earnings" element={<Earnings />} />
         <Route path="assistant" element={<Assistant />} />
+        <Route path="privacy" element={<Privacy />} />
         {/* Hidden design lab: options awaiting the user's pick. Never linked from the app. */}
         <Route path="lab" element={<LabIndex />} />
         <Route path="lab/:screen/:option" element={<LabOption />} />

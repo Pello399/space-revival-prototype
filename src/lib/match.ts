@@ -2,6 +2,7 @@ import type { City, EventType } from '../config/business'
 import { SPACES } from '../data/spaces'
 import type { Space } from '../data/types'
 import type { EventBrief } from './journey'
+import { isLicensed } from './licences'
 import { dayRateIsCheaper, formatSAR, priceBooking } from './pricing'
 
 /**
@@ -84,6 +85,8 @@ export interface Match {
   /** Renter total incl. VAT, from lib/pricing.ts. */
   total: number
   withinBudget: boolean | null
+  /** Match score shown with the AI tag: points scored out of the points the brief makes possible. Null for an empty brief. */
+  matchPercent: number | null
   /** "Why it fits": guests, a highlight, location, price. */
   reasons: string[]
 }
@@ -117,7 +120,10 @@ function scoreSpace(space: Space, b: ReturnType<typeof effectiveBrief>): Match |
   if (b.city && space.city === b.city) score += 2
   if (withinBudget === true) score += 2
   if (withinBudget === false) score -= 2
-  if (month && HOT_MONTHS.includes(month) && space.indoor && space.airConditioned) score += 1
+  const hotMonth = month !== null && HOT_MONTHS.includes(month)
+  if (hotMonth && space.indoor && space.airConditioned) score += 1
+  const possible = (b.guests !== null ? 3 : 0) + (b.eventType ? 3 : 0) + (b.city ? 2 : 0) + (b.budgetSAR !== null ? 2 : 0) + (hotMonth ? 1 : 0)
+  const matchPercent = possible === 0 ? null : Math.max(0, Math.min(100, Math.round((score / possible) * 100)))
 
   const duration = byDay ? 'a full day' : plural(hours, 'hour')
   const reasons = [
@@ -133,17 +139,19 @@ function scoreSpace(space: Space, b: ReturnType<typeof effectiveBrief>): Match |
         : `Over budget by ${formatSAR(total - b.budgetSAR!)}`,
   ]
 
-  return { space, score, unit, quantity, total, withinBudget, reasons }
+  return { space, score, unit, quantity, total, withinBudget, matchPercent, reasons }
 }
 
 /**
- * Best spaces for a brief, best first (up to MAX_MATCHES). Spaces too small for the guests
- * are left out, and so are weak matches more than MAX_SCORE_GAP points behind the best one.
+ * Best spaces for a brief, best first (up to MAX_MATCHES). Only licensed spaces are matched
+ * (municipal licence + Civil Defense, legal check). Spaces too small for the guests are left out,
+ * and so are weak matches more than MAX_SCORE_GAP points behind the best one.
  * Ties go to featured spaces, then the roomier space, then the lower price.
  */
 export function matchSpaces(brief: EventBrief, spaces: Space[] = SPACES): Match[] {
   const b = effectiveBrief(brief)
   const ranked = spaces
+    .filter(isLicensed)
     .map((s) => scoreSpace(s, b))
     .filter((m): m is Match => m !== null)
     .sort(

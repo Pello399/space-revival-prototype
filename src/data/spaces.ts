@@ -7,6 +7,9 @@ import type { Space } from './types'
  * the README says so too. Never present them as real listings or real owners.
  *
  * Coverage: 3 cities (Al Khobar, Dammam, Dhahran) and every space type.
+ * Licences (legal check): only spaces with both a municipal licence and Civil Defense approval can
+ * be listed and matched. The farm and the heritage house come later (case by case), and the Doha
+ * rooftop studio is still waiting on Civil Defense. REGA ad licence numbers are placeholders.
  * Photos are AI-generated concept images, not photos of a real place (paths: lib/photos.ts).
  */
 export const SPACES: Space[] = [
@@ -21,8 +24,8 @@ export const SPACES: Space[] = [
     pricePerHour: 450,
     pricePerDay: 3200,
     minHours: 3,
-    vetted: true,
-    permitReady: true,
+    licences: { municipal: true, civilDefense: true },
+    regaAdLicence: '7200 1001',
     bestFor: ['exhibition', 'pop-up', 'product-launch', 'shoot', 'brand-activation'],
     amenities: ['Roller door for load-in', 'Three-phase power', 'Air-conditioned', '2 washrooms', 'Parking for 25'],
     summary: 'A steel-frame warehouse with 7 m ceilings and roller doors, cleaned up, lit and safety-checked for events.',
@@ -34,13 +37,13 @@ export const SPACES: Space[] = [
     sampleReviewCount: 23,
     photos: [
       { n: 1, name: 'Outside', alt: 'The Rakah Warehouse from the yard at dusk: white steel shed with three roller doors and palm trees', previews: {
-        'product-launch': 'Concept preview: the warehouse entrance at dusk with a lit patterned arch, lanterns and guests arriving',
+        'product-launch': 'AI set-up preview: the warehouse entrance at dusk with a lit patterned arch, lanterns and guests arriving',
       } },
       { n: 2, name: 'Main hall', alt: 'Inside the empty warehouse: long open hall with a polished white floor, blue steel frame and roller doors', previews: {
-        'product-launch': 'Concept preview: the main hall set up for a product launch with a stage screen, spotlit plinth and cocktail tables',
+        'product-launch': 'AI set-up preview: the main hall set up for a product launch with a stage screen, spotlit plinth and cocktail tables',
       } },
       { n: 3, name: 'Side view', alt: 'The empty hall seen from beside the roller doors, polished floor and racks on the back wall', previews: {
-        'product-launch': 'Concept preview: the hall from the side with a majlis seating corner and coffee table in front, stage at the back',
+        'product-launch': 'AI set-up preview: the hall from the side with a majlis seating corner and coffee table in front, stage at the back',
       } },
       { n: 4, name: 'Roof and lighting', alt: 'Looking up at the warehouse roof: steel trusses, skylights and rows of ceiling lights', previews: {} },
     ],
@@ -58,8 +61,8 @@ export const SPACES: Space[] = [
     pricePerHour: 180,
     pricePerDay: 1200,
     minHours: 2,
-    vetted: true,
-    permitReady: true,
+    licences: { municipal: true, civilDefense: true },
+    regaAdLicence: '7200 1002',
     bestFor: ['pop-up', 'product-launch', 'brand-activation', 'workshop'],
     amenities: ['Street-facing glass front', 'Air-conditioned', '1 washroom', 'Street parking'],
     summary: 'An empty corner shop on a busy street, with a full glass front that pulls in passers-by.',
@@ -82,8 +85,8 @@ export const SPACES: Space[] = [
     pricePerHour: 380,
     pricePerDay: 2600,
     minHours: 3,
-    vetted: true,
-    permitReady: true,
+    licences: { municipal: true, civilDefense: true },
+    regaAdLicence: '7200 1003',
     bestFor: ['private-gathering', 'product-launch', 'brand-activation', 'shoot', 'sunset-dinner', 'graduation'],
     amenities: ['Sea view', 'Lift access', 'Shade sails', 'Power points along parapet', 'Building parking'],
     summary: 'An open rooftop with a view of the Gulf, best after sunset and in the cooler months.',
@@ -95,16 +98,16 @@ export const SPACES: Space[] = [
     sampleReviewCount: 31,
     photos: [
       { n: 1, name: 'The building', alt: 'The building on a palm-lined Khobar avenue in daylight, with the rooftop on top', previews: {
-        'product-launch': 'Concept preview: the building at dusk with the rooftop lit up and guests arriving at the entrance',
+        'product-launch': 'AI set-up preview: the building at dusk with the rooftop lit up and guests arriving at the entrance',
       } },
       { n: 2, name: 'Shaded terrace', alt: 'The empty rooftop terrace at sunset: stone floor, glass balustrade and shade sails over the Khobar skyline', previews: {
-        'product-launch': 'Concept preview: the terrace at dusk with guests mingling under lit shade sails and cocktail tables',
+        'product-launch': 'AI set-up preview: the terrace at dusk with guests mingling under lit shade sails and cocktail tables',
       } },
       { n: 3, name: 'Lounge corner', alt: 'The empty shaded corner of the rooftop with olive trees in planters and a white wall', previews: {
-        'product-launch': 'Concept preview: the shaded corner as a majlis lounge with rugs, floor seating, lanterns and an Arabic coffee table',
+        'product-launch': 'AI set-up preview: the shaded corner as a majlis lounge with rugs, floor seating, lanterns and an Arabic coffee table',
       } },
       { n: 4, name: 'Avenue edge', alt: 'The rooftop edge next to the glass tower, looking down the avenue toward the sea', previews: {
-        'product-launch': 'Concept preview: the rooftop edge at night with guests at a drinks table and string lights',
+        'product-launch': 'AI set-up preview: the rooftop edge at night with guests at a drinks table and string lights',
       } },
     ],
     heroAngle: 2,
@@ -121,8 +124,8 @@ export const SPACES: Space[] = [
     pricePerHour: 600,
     pricePerDay: 4200,
     minHours: 4,
-    vetted: true,
-    permitReady: true,
+    licences: { municipal: true, civilDefense: true },
+    regaAdLicence: '7200 1004',
     bestFor: ['exhibition', 'corporate-offsite', 'brand-activation'],
     amenities: ['Clear span, no columns', 'Truck access', 'Air-conditioned', '4 washrooms', 'Parking for 60'],
     summary: 'A large clear-span warehouse with truck access, sized for trade-style exhibitions and big company days.',
@@ -145,8 +148,8 @@ export const SPACES: Space[] = [
     pricePerHour: 350,
     pricePerDay: 2400,
     minHours: 3,
-    vetted: true,
-    permitReady: false,
+    licences: { municipal: false, civilDefense: false },
+    regaAdLicence: null,
     bestFor: ['shoot', 'workshop', 'private-gathering'],
     amenities: ['Open courtyard', 'Carved wooden doors', 'Majlis room', '2 washrooms', 'Street parking'],
     summary: 'A restored courtyard house with coral-stone walls and a majlis room. Character you cannot fake in a studio.',
@@ -169,8 +172,8 @@ export const SPACES: Space[] = [
     pricePerHour: 200,
     pricePerDay: 1400,
     minHours: 2,
-    vetted: true,
-    permitReady: true,
+    licences: { municipal: true, civilDefense: true },
+    regaAdLicence: '7200 1005',
     bestFor: ['workshop', 'pop-up', 'shoot'],
     amenities: ['White walls', 'Large worktable', 'Air-conditioned', 'Kitchenette', 'Parking for 8'],
     summary: 'A former boutique with white walls and good daylight, set up for workshops and small pop-ups.',
@@ -193,8 +196,8 @@ export const SPACES: Space[] = [
     pricePerHour: 300,
     pricePerDay: 2200,
     minHours: 4,
-    vetted: true,
-    permitReady: true,
+    licences: { municipal: false, civilDefense: false },
+    regaAdLicence: null,
     bestFor: ['private-gathering', 'corporate-offsite', 'workshop', 'team-retreat', 'graduation'],
     amenities: ['Palm grove', 'Lawn', 'Majlis tent', 'Outdoor kitchen', 'Parking for 50'],
     summary: 'A palm-grove istiraha with a lawn and majlis tent, made for graduations and team days outdoors.',
@@ -217,8 +220,8 @@ export const SPACES: Space[] = [
     pricePerHour: 280,
     pricePerDay: 1900,
     minHours: 2,
-    vetted: true,
-    permitReady: false,
+    licences: { municipal: true, civilDefense: false },
+    regaAdLicence: null,
     bestFor: ['shoot', 'workshop', 'private-gathering'],
     amenities: ['Glass studio room + open deck', 'Lift access', 'Air-conditioned studio', 'Building parking'],
     summary: 'A small rooftop with a glass studio room and an open deck, so a shoot can move inside when it gets hot.',
@@ -241,8 +244,8 @@ export const SPACES: Space[] = [
     pricePerHour: 300,
     pricePerDay: 2000,
     minHours: 2,
-    vetted: true,
-    permitReady: true,
+    licences: { municipal: true, civilDefense: true },
+    regaAdLicence: '7200 1006',
     bestFor: ['conference', 'business-meeting', 'workshop', 'product-launch', 'corporate-offsite'],
     amenities: ['Floor-to-ceiling windows', 'Glass meeting room', 'Air-conditioned', 'Lift access', '4 washrooms', 'Building parking'],
     summary: 'A vacant office floor between tenants, with city views and a glass meeting room, ready for conferences and company days.',
@@ -254,16 +257,16 @@ export const SPACES: Space[] = [
     sampleReviewCount: 12,
     photos: [
       { n: 1, name: 'The building', alt: 'The glass office tower on King Fahd Road at sunset, palm trees along the street', previews: {
-        conference: 'Concept preview: the tower in the evening with the floor lit and guests arriving on foot',
+        conference: 'AI set-up preview: the tower in the evening with the floor lit and guests arriving on foot',
       } },
       { n: 2, name: 'Open floor', alt: 'The empty office floor: long open space with a white tiled floor, a sand-dune mural and windows on the right', previews: {
-        conference: 'Concept preview: the open floor set up for a conference with rows of chairs, a stage screen and a registration desk',
+        conference: 'AI set-up preview: the open floor set up for a conference with rows of chairs, a stage screen and a registration desk',
       } },
       { n: 3, name: 'Window side', alt: 'The empty floor at dusk along the windows, with views over the city', previews: {
-        conference: 'Concept preview: the window side as a networking break with standing tables and an Arabic coffee and dates buffet',
+        conference: 'AI set-up preview: the window side as a networking break with standing tables and an Arabic coffee and dates buffet',
       } },
       { n: 4, name: 'Meeting room', alt: 'The empty glass-walled meeting room with frosted glass and a city view', previews: {
-        conference: 'Concept preview: the glass room as a breakout meeting room with a long table, chairs and a screen',
+        conference: 'AI set-up preview: the glass room as a breakout meeting room with a long table, chairs and a screen',
       } },
     ],
     heroAngle: 2,
@@ -279,8 +282,8 @@ export const SPACES: Space[] = [
     pricePerHour: 700,
     pricePerDay: 4500,
     minHours: 4,
-    vetted: true,
-    permitReady: false,
+    licences: { municipal: true, civilDefense: true },
+    regaAdLicence: '7200 1007',
     bestFor: ['birthday-party', 'pool-party', 'engagement', 'team-retreat', 'private-gathering', 'sunset-dinner', 'shoot'],
     amenities: ['Private beach', 'Pool with lit steps', 'Fire pit', 'Upper terrace', 'Living room for 30', 'Kitchen', 'Parking for 15'],
     summary: 'A two-storey villa right on the sand at Half Moon Bay, with a pool, a fire pit and a terrace over the water.',
@@ -292,16 +295,16 @@ export const SPACES: Space[] = [
     sampleReviewCount: 16,
     photos: [
       { n: 1, name: 'From the beach', alt: 'The two-storey white villa seen from the beach at golden hour, with the pool, kayaks and a small boat', previews: {
-        'birthday-party': 'Concept preview: the villa from the beach set up for a birthday party with balloon arches, bean bags and a long dessert table',
+        'birthday-party': 'AI set-up preview: the villa from the beach set up for a birthday party with balloon arches, bean bags and a long dessert table',
       } },
       { n: 2, name: 'Pool deck', alt: 'The empty pool deck at dusk: lit pool, sun loungers, a fire pit on the sand and the sea behind', previews: {
-        'pool-party': 'Concept preview: the pool deck as a pool party with floats, a DJ under the pergola and guests around the fire pit',
+        'pool-party': 'AI set-up preview: the pool deck as a pool party with floats, a DJ under the pergola and guests around the fire pit',
       } },
       { n: 3, name: 'Upper terrace', alt: 'The empty upper terrace with a white railing above the pool and the sea', previews: {
-        engagement: 'Concept preview: the view from the terrace onto an engagement dinner by the sea, with a flower arch, long table and string lights',
+        engagement: 'AI set-up preview: the view from the terrace onto an engagement dinner by the sea, with a flower arch, long table and string lights',
       } },
       { n: 4, name: 'Living room', alt: 'The empty living room with sofas and sliding doors open onto the pool and the sea', previews: {
-        'team-retreat': 'Concept preview: the living room as a team retreat workshop with groups at round tables and a flip chart',
+        'team-retreat': 'AI set-up preview: the living room as a team retreat workshop with groups at round tables and a flip chart',
       } },
     ],
     heroAngle: 1,
