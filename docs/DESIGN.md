@@ -9,6 +9,11 @@ Brand colours, fonts and logo, as set in `CLAUDE.md` → "Brand" and `docs/hando
 
 ## Decisions
 
+### 2026-11-30 · WhatsApp assistant (`/assistant`)
+- **Picked:** "Build directly in E" (no lab options); the user reviews the result.
+- **Layout:** left: eyebrow "WhatsApp assistant · scripted demo", big all-caps headline "Ask us on WhatsApp", a short paragraph, the four things it does as thin-rule ✓ lines, and the prototype note. Right: a phone-style chat card (28px radius, ink header with the white icon on a coral circle, sand chat area).
+- **Chat:** assistant bubbles white on the left, yours green-tint on the right, Arabic bubbles right-to-left; example spaces as small outlined cards with the Example badge; a centred grey note when the chat passes to the sample coordinator; a typing indicator; quick-question chips above an input with an ink round send button (no coral button on this screen).
+
 ### 2026-11-30 · Owner journey (List → Price → Availability → Earnings)
 - **Picked:** "Build directly in E" (no lab options); the user reviews the result.
 - **All four screens:** a thin numbered step row (01 List · 02 Price · 03 Availability · 04 Earnings, coral underline on the current step), a big all-caps headline, content left and an outline card right (sticky on desktop) holding the one coral button.

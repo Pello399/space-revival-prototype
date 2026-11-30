@@ -43,7 +43,7 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 ## M5 · WhatsApp assistant (Supporting)
 
-- [ ] `/assistant`: WhatsApp-style chat mock, scripted replies in English and Arabic (RTL bubbles), quick-reply chips ("Spaces in Khobar this weekend?", "هل المكان مرخص؟"), hands large bookings to a human coordinator, refuses to give final permit advice.
+- [x] `/assistant` (direction E page, built directly): WhatsApp-style chat mock, scripted replies in English and Arabic (RTL bubbles), quick-reply chips ("Spaces in Khobar this weekend?", "هل المكان مرخص؟"), hands large bookings to a human coordinator, refuses to give final permit advice.
 
 ## M6 · Polish for the deck and the expo
 
