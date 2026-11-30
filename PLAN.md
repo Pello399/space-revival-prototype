@@ -55,7 +55,7 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 ## M7 · Ship
 
 - [x] README: run steps, "Real vs mocked" table accurate, sample-data disclaimer
-- [ ] Deploy (GitHub Pages, Netlify or Vercel) and add the live link to the README (workflow added: `.github/workflows/deploy.yml`; waiting on Pages being turned on in the repo settings)
+- [ ] Deploy (GitHub Pages, Netlify or Vercel) and add the live link to the README
 - [x] `npm run screenshots` → 1920×1080 (9 shots incl. the gallery set up and owner earnings; PNGs not committed): matching results, space page with preview, booking summary, owner price suggestion (+ home)
 - [x] Offline rehearsal: `npm run rehearse` passes (both journeys + assistant, no external requests, fonts bundled). Still do one run on the expo laptop with Wi-Fi off. `npm run build && npm run preview` with Wi-Fi off; both journeys work end to end
 - [ ] Push to GitHub, add Baraa as collaborator if private, send the repo + live link + screenshots
