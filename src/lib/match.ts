@@ -26,11 +26,19 @@ const EVENT_WORDS: [RegExp, EventType][] = [
   [/\bpop[\s-]?up\b/i, 'pop-up'],
   [/\b(?:launch|reveal|unveiling)\b/i, 'product-launch'],
   [/\b(?:activation|brand event)\b/i, 'brand-activation'],
+  [/\b(?:conference|summit|forum|seminar|symposium)\b/i, 'conference'],
+  [/\bpool[\s-]?party\b/i, 'pool-party'],
+  [/\bbirthday\b/i, 'birthday-party'],
+  [/\b(?:engagement|malka|milcha)\b/i, 'engagement'],
+  [/\bgraduation\b/i, 'graduation'],
+  [/\bsunset\b/i, 'sunset-dinner'],
+  [/\b(?:retreat|team[\s-]?building|team day)\b/i, 'team-retreat'],
+  [/\bmeeting\b/i, 'business-meeting'],
   [/\b(?:shoot|photo|photoshoot|video|filming|film)\b/i, 'shoot'],
   [/\b(?:workshop|class|course|training|masterclass)\b/i, 'workshop'],
   [/\b(?:exhibition|expo|gallery|art show|showcase)\b/i, 'exhibition'],
-  [/\b(?:offsite|off-site|retreat|team day|corporate)\b/i, 'corporate-offsite'],
-  [/\b(?:graduation|birthday|wedding|engagement|party|gathering|dinner|reunion)\b/i, 'private-gathering'],
+  [/\b(?:offsite|off-site|corporate)\b/i, 'corporate-offsite'],
+  [/\b(?:wedding|party|gathering|dinner|reunion)\b/i, 'private-gathering'],
 ]
 
 const num = (s: string) => Number(s.replace(/,/g, ''))
@@ -131,14 +139,20 @@ function scoreSpace(space: Space, b: ReturnType<typeof effectiveBrief>): Match |
 /**
  * Best spaces for a brief, best first (up to MAX_MATCHES). Spaces too small for the guests
  * are left out, and so are weak matches more than MAX_SCORE_GAP points behind the best one.
- * Ties go to featured spaces, then the lower price.
+ * Ties go to featured spaces, then the roomier space, then the lower price.
  */
 export function matchSpaces(brief: EventBrief, spaces: Space[] = SPACES): Match[] {
   const b = effectiveBrief(brief)
   const ranked = spaces
     .map((s) => scoreSpace(s, b))
     .filter((m): m is Match => m !== null)
-    .sort((x, y) => y.score - x.score || Number(!!y.space.featured) - Number(!!x.space.featured) || x.total - y.total)
+    .sort(
+      (x, y) =>
+        y.score - x.score ||
+        Number(!!y.space.featured) - Number(!!x.space.featured) ||
+        y.space.capacity - x.space.capacity ||
+        x.total - y.total,
+    )
   const best = ranked[0]?.score ?? 0
   return ranked.filter((m) => m.score >= best - MAX_SCORE_GAP).slice(0, MAX_MATCHES)
 }

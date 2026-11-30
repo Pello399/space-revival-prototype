@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getSpace } from '../data/spaces'
 import { EMPTY_BRIEF, type EventBrief } from './journey'
-import { DEMO_BRIEF, DEMO_SPACE_IDS } from '../data/demo'
+import { DEMO_BRIEF, DEMO_BRIEFS, DEMO_SPACE_IDS } from '../data/demo'
 import { MAX_MATCHES, MAX_SCORE_GAP, effectiveBrief, matchSpaces, parseBrief } from './match'
 import { priceBooking } from './pricing'
 
@@ -27,7 +27,9 @@ describe('parseBrief', () => {
       hours: 5,
     })
     expect(parseBrief('fashion photo shoot').eventType).toBe('shoot')
-    expect(parseBrief('graduation party').eventType).toBe('private-gathering')
+    expect(parseBrief('graduation party').eventType).toBe('graduation')
+    expect(parseBrief('birthday pool party').eventType).toBe('pool-party')
+    expect(parseBrief('family dinner').eventType).toBe('private-gathering')
   })
 
   it('reads Arabic city names', () => {
@@ -91,15 +93,26 @@ describe('matchSpaces', () => {
   })
 
   it('flags spaces over budget and names another city', () => {
-    const m = matchSpaces(brief({ guests: 80, city: 'Al Khobar', budgetSAR: 1000 })).find((x) => x.space.id === 'dammam-industrial-loft')!
+    const m = matchSpaces(brief({ guests: 80, city: 'Al Khobar', budgetSAR: 1000 }), [getSpace('dammam-industrial-loft')!])[0]
     expect(m.withinBudget).toBe(false)
     expect(m.reasons).toContain('In Dammam, not Khobar')
     expect(m.reasons[3]).toMatch(/^Over budget by SAR/)
   })
 
-  it('returns exactly the three demo spaces for the scripted demo brief', () => {
-    const ids = matchSpaces(DEMO_BRIEF).map((m) => m.space.id)
-    expect([...ids].sort()).toEqual([...DEMO_SPACE_IDS].sort())
+  it('returns exactly the three demo spaces, in order, for the scripted demo brief', () => {
+    expect(matchSpaces(DEMO_BRIEF).map((m) => m.space.id)).toEqual([...DEMO_SPACE_IDS])
+  })
+
+  it.each(DEMO_BRIEFS)('puts $first first for "$text"', ({ text, first }) => {
+    const typed = matchSpaces(brief({ freeText: text }))
+    expect(typed[0].space.id).toBe(first)
+    // The same brief picked step by step on Describe gives the same top match.
+    const p = parseBrief(text)
+    expect(matchSpaces(brief({ ...p, freeText: '' }))[0].space.id).toBe(first)
+  })
+
+  it('reads the typed demo briefs as the events they name', () => {
+    expect(DEMO_BRIEFS.map((d) => parseBrief(d.text).eventType)).toEqual(['product-launch', 'conference', 'birthday-party'])
   })
 
   it('leaves out weak matches far behind the best one', () => {

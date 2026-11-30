@@ -11,7 +11,7 @@ import { useJourney } from '../../state/JourneyContext'
  */
 
 const STEPS = ['Event', 'Guests', 'Where and when', 'Budget'] as const
-const GUEST_PRESETS = [20, 50, 80, 150, 200]
+const GUEST_PRESETS = [20, 40, 60, 80, 150, 200]
 const BUDGET_PRESETS = [1500, 3000, 4000, 6000]
 
 const chip = (on: boolean) =>

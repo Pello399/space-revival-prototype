@@ -37,7 +37,7 @@ export const COORDINATOR_GUEST_THRESHOLD = 80
 export const CITIES = ['Al Khobar', 'Dammam', 'Dhahran'] as const
 export type City = (typeof CITIES)[number]
 
-export const SPACE_TYPES = ['warehouse', 'shop', 'rooftop', 'farm', 'heritage'] as const
+export const SPACE_TYPES = ['warehouse', 'shop', 'rooftop', 'farm', 'heritage', 'office', 'beach-house'] as const
 export type SpaceType = (typeof SPACE_TYPES)[number]
 
 export const SPACE_TYPE_LABEL: Record<SpaceType, string> = {
@@ -46,9 +46,14 @@ export const SPACE_TYPE_LABEL: Record<SpaceType, string> = {
   rooftop: 'Rooftop',
   farm: 'Farm / istiraha',
   heritage: 'Heritage house',
+  office: 'Office (vacant floor)',
+  'beach-house': 'Beach house',
 }
 
-/** First uses (decided): shoots, workshops, exhibitions, pop-ups. Plus private and corporate segments. */
+/**
+ * First uses (decided): shoots, workshops, exhibitions, pop-ups. Plus private and corporate segments.
+ * "Photo / video shoot" also covers photoshoots.
+ */
 export const EVENT_TYPES = [
   'shoot',
   'workshop',
@@ -56,8 +61,16 @@ export const EVENT_TYPES = [
   'pop-up',
   'product-launch',
   'brand-activation',
-  'private-gathering',
+  'conference',
+  'business-meeting',
   'corporate-offsite',
+  'team-retreat',
+  'private-gathering',
+  'birthday-party',
+  'pool-party',
+  'engagement',
+  'graduation',
+  'sunset-dinner',
 ] as const
 export type EventType = (typeof EVENT_TYPES)[number]
 
@@ -68,8 +81,16 @@ export const EVENT_TYPE_LABEL: Record<EventType, string> = {
   'pop-up': 'Pop-up shop',
   'product-launch': 'Product launch',
   'brand-activation': 'Brand activation',
-  'private-gathering': 'Private gathering',
+  conference: 'Conference',
+  'business-meeting': 'Business meeting',
   'corporate-offsite': 'Corporate offsite',
+  'team-retreat': 'Team retreat',
+  'private-gathering': 'Private gathering',
+  'birthday-party': 'Birthday party',
+  'pool-party': 'Pool party',
+  engagement: 'Engagement',
+  graduation: 'Graduation',
+  'sunset-dinner': 'Sunset dinner',
 }
 
 /** Coordinator shown on confirmation. Fictional sample contact; the number is a placeholder. */
