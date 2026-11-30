@@ -14,6 +14,16 @@ const SHOTS = [
   { name: '02-matching-results', path: '#/matches' },
   { name: '02b-matching-results-preview', path: '#/matches', waitMs: 2800 },
   { name: '03-space-page-with-preview', path: '#/space/rakah-warehouse' },
+  // The gallery switched to "Set up": the event preview with its "Concept preview, not a photo" tag.
+  {
+    name: '03b-space-page-gallery-set-up',
+    path: '#/space/rakah-warehouse',
+    prepare: async (page) => {
+      await page.getByRole('heading', { name: 'From empty to event-ready' }).evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await page.evaluate(() => window.scrollBy(0, -130))
+      await page.getByRole('button', { name: 'Set up', exact: true }).click()
+    },
+  },
   { name: '04-booking-summary', path: '#/book/rakah-warehouse' },
   { name: '04b-confirmation', path: '#/confirmation' },
   { name: '05-owner-price-suggestion', path: '#/owner/price' },
@@ -34,6 +44,7 @@ await page.addInitScript((state) => sessionStorage.setItem('sr-journey-v1', JSON
 for (const s of SHOTS) {
   await page.goto(BASE + s.path, { waitUntil: 'networkidle' })
   await page.evaluate(() => document.fonts.ready)
+  if (s.prepare) await s.prepare(page)
   // Let entrance animations (~600 ms) finish; some shots wait longer (e.g. the Matches preview crossfade).
   await page.waitForTimeout(s.waitMs ?? 900)
   await page.screenshot({ path: `screenshots/${s.name}.png` })

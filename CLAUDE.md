@@ -34,6 +34,7 @@ npm run build        # typecheck + production build into dist/
 npm run preview      # serve dist/ on http://localhost:4173 (also the offline expo demo)
 npm test             # vitest unit tests (pricing, matching, price suggestion)
 npm run screenshots  # 1920×1080 PNGs into screenshots/ (needs `npm run preview` running; first time: npx playwright install chromium)
+npm run rehearse     # offline rehearsal: both journeys with external requests blocked (needs `npm run preview` running)
 ```
 
 Before calling any task done: `npm run build` and `npm test` both pass, and you have looked at the screen (screenshot or browser).

@@ -22,7 +22,12 @@ npm run build
 npm run preview    # http://localhost:4173
 ```
 
-Tests: `npm test`. Deck screenshots (1920×1080): run `npm run preview`, then in a second terminal `npm run screenshots` (first time: `npx playwright install chromium`).
+Tests: `npm test`. With `npm run preview` running, in a second terminal:
+
+- `npm run screenshots`: the 1920×1080 deck screenshots into `screenshots/`
+- `npm run rehearse`: offline rehearsal. Walks both journeys and the assistant with every request to another host blocked; prints `REHEARSAL PASSED` when the demo works without internet
+
+First time: `npx playwright install chromium`, or set `CHROME_PATH` to an installed Chrome.
 
 ## What it shows
 
