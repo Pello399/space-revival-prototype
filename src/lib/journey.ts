@@ -38,7 +38,7 @@ export interface BookingDraft {
 
 /** A booking the renter confirmed. Fake: nothing is sent anywhere. */
 export interface ConfirmedBooking extends BookingDraft {
-  /** Fake reference shown on /confirmation, e.g. 'SR-4821'. */
+  /** Fake reference shown on /confirmation, e.g. 'MS7-4821'. */
   reference: string
   /** From the brief; decides whether a named coordinator is shown. */
   guests: number | null
@@ -155,9 +155,9 @@ export function journeyReducer(state: JourneyState, action: JourneyAction): Jour
   }
 }
 
-/** Fake booking reference, e.g. 'SR-4821'. Pass a seeded `random` in tests. */
+/** Fake booking reference, e.g. 'MS7-4821'. Pass a seeded `random` in tests. */
 export function makeReference(random: () => number = Math.random): string {
-  return `SR-${1000 + Math.floor(random() * 9000)}`
+  return `MS7-${1000 + Math.floor(random() * 9000)}`
 }
 
 /** Price of a confirmed booking, worked out from its inputs (never stored). */

@@ -61,7 +61,7 @@ export interface AddOn {
   id: 'furniture' | 'lighting' | 'av' | 'cleaning' | 'security'
   name: string
   description: string
-  /** Vendor cost before Space Revival's margin. */
+  /** Vendor cost before Masa7a's margin. */
   vendorCost: number
   unit: 'booking' | 'hour'
 }

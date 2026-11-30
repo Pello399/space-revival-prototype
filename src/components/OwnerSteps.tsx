@@ -19,8 +19,8 @@ export default function OwnerSteps({ step, title, children }: { step: 1 | 2 | 3 
             const n = k + 1
             const current = n === step
             return (
-              <li key={label} className={`e-eyebrow text-[12px] ${current ? 'text-ink' : 'text-muted'}`}>
-                <Link to={to} aria-current={current ? 'step' : undefined} className={`inline-flex gap-2 border-b-2 pb-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-teal ${current ? 'border-coral' : 'border-transparent'}`}>
+              <li key={label} className={`e-eyebrow text-[12px] ${current ? 'text-ink' : 'text-slate'}`}>
+                <Link to={to} aria-current={current ? 'step' : undefined} className={`inline-flex gap-2 border-b-2 pb-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-focus ${current ? 'border-violet' : 'border-transparent'}`}>
                   <span className="tabular-nums">{String(n).padStart(2, '0')}</span>
                   {label}
                 </Link>

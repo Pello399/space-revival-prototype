@@ -26,7 +26,7 @@ export interface PriceBreakdown {
   /** Owner side: what the owner receives for the space after commission. */
   ownerPayout: number
   commission: number
-  /** Space Revival's take: commission + add-on margin (shown on owner/finance views, not to renters). */
+  /** Masa7a's take: commission + add-on margin (shown on owner/finance views, not to renters). */
   platformRevenue: number
 }
 
@@ -42,12 +42,12 @@ export function addOnHours(unit: BookingUnit, quantity: number): number {
   return unit === 'hour' ? quantity : quantity * ADDON_HOURS_PER_DAY
 }
 
-/** What Space Revival pays the vendor for this add-on on this booking. */
+/** What Masa7a pays the vendor for this add-on on this booking. */
 export function addOnVendorCost(addOn: AddOn, unit: BookingUnit, quantity: number): number {
   return addOn.unit === 'booking' ? addOn.vendorCost : addOn.vendorCost * addOnHours(unit, quantity)
 }
 
-/** What the renter pays for this add-on: vendor cost plus Space Revival's margin. */
+/** What the renter pays for this add-on: vendor cost plus Masa7a's margin. */
 export function addOnPrice(addOn: AddOn, unit: BookingUnit, quantity: number): number {
   return round(addOnVendorCost(addOn, unit, quantity) * (1 + ADDON_MARGIN))
 }

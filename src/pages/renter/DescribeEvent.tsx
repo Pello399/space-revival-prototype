@@ -50,7 +50,7 @@ export default function DescribeEvent() {
         <h1 className="sr-only">Describe your event</h1>
         <p className="label">Find a venue</p>
         <h2 className="mt-2">Describe your event in one sentence</h2>
-        <p className="mt-1 text-muted">What it is, how many guests, which city and your budget in SAR.</p>
+        <p className="mt-1 text-slate">What it is, how many guests, which city and your budget in SAR.</p>
         <label htmlFor="brief-text" className="sr-only">Your event in one sentence</label>
         <textarea
           id="brief-text"
@@ -119,7 +119,7 @@ export default function DescribeEvent() {
       {step === 3 && (
         <>
           <h2 className="mt-2">What's your budget?</h2>
-          <p className="mt-1 text-muted">For the space, incl. VAT. Add-ons come later.</p>
+          <p className="mt-1 text-slate">For the space, incl. VAT. Add-ons come later.</p>
           <div className="mt-6 flex flex-wrap gap-2">
             {BUDGET_PRESETS.map((b) => (
               <button key={b} type="button" aria-pressed={budget === b} onClick={() => setBudget(b)} className={chip(budget === b)}>
@@ -137,7 +137,7 @@ export default function DescribeEvent() {
         ) : (
           <button type="button" onClick={() => setStep(step + 1)} className="btn-secondary">Next</button>
         )}
-        <button type="button" onClick={() => setMode('text')} className="btn-ghost ml-auto text-muted">
+        <button type="button" onClick={() => setMode('text')} className="btn-ghost ml-auto text-slate">
           Rather type it in one sentence?
         </button>
       </div>

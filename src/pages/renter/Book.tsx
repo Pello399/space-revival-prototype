@@ -34,7 +34,7 @@ export default function Book() {
   if (!space) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
-        <p className="e-eyebrow text-muted">Space not found</p>
+        <p className="e-eyebrow text-slate">Space not found</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">We couldn't find that space</h1>
         <Link to="/find" className="e-line-btn mt-8 text-ink">Find a venue<span className="e-arrow" aria-hidden>→</span></Link>
       </section>
@@ -64,7 +64,7 @@ export default function Book() {
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
       <header className="pt-12 md:pt-16">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="e-eyebrow text-muted">Book · {SPACE_TYPE_LABEL[space.type]} · {space.district} · {space.city}</span>
+          <span className="e-eyebrow text-slate">Book · {SPACE_TYPE_LABEL[space.type]} · {space.district} · {space.city}</span>
           <ExampleBadge />
         </div>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,96px)] text-ink">{space.name}</h1>
@@ -73,7 +73,7 @@ export default function Book() {
       <div className="grid gap-16 py-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:py-16">
         <div className="space-y-14">
           <section>
-            <label htmlFor="book-date" className="e-eyebrow block text-muted">Date</label>
+            <label htmlFor="book-date" className="e-eyebrow block text-slate">Date</label>
             <input
               id="book-date"
               type="date"
@@ -84,7 +84,7 @@ export default function Book() {
           </section>
 
           <section>
-            <p className="e-eyebrow text-muted">How long</p>
+            <p className="e-eyebrow text-slate">How long</p>
             <div role="group" aria-label="Booking unit" className="mt-3 inline-flex border border-ink">
               {(['hour', 'day'] as const).map((u) => (
                 <button
@@ -92,7 +92,7 @@ export default function Book() {
                   type="button"
                   aria-pressed={unit === u}
                   onClick={() => setUnit(u)}
-                  className={`h-12 px-5 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal ${unit === u ? 'bg-ink text-sand' : 'text-ink hover:bg-ink/5'}`}
+                  className={`h-12 px-5 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus ${unit === u ? 'bg-ink text-cloud' : 'text-ink hover:bg-ink/5'}`}
                 >
                   {u === 'hour' ? 'By the hour' : 'Full day'}
                 </button>
@@ -106,15 +106,15 @@ export default function Book() {
               </p>
               <button type="button" className="e-line-btn w-12 justify-center px-0! text-ink disabled:opacity-30" aria-label={`One ${unit} more`} disabled={quantity >= max} onClick={() => update({ quantity: quantity + 1 })}>+</button>
             </div>
-            <p className="mt-3 text-[14px] text-muted">
+            <p className="mt-3 text-[14px] text-slate">
               {unit === 'hour'
                 ? `${formatSAR(space.pricePerHour)} / hour · minimum ${space.minHours} hours`
                 : `${formatSAR(space.pricePerDay)} / day`}
             </p>
-            {problem && <p className="mt-2 text-[14px] text-coral" role="alert">{problem.message}</p>}
+            {problem && <p className="mt-2 text-[14px] text-violet" role="alert">{problem.message}</p>}
 
             {dayIsCheaper && (
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-l-2 border-coral bg-white px-5 py-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-l-2 border-violet bg-white px-5 py-4">
                 <p>
                   A full day costs <strong className="tabular-nums">{formatSAR(space.pricePerDay)}</strong>, less than{' '}
                   <span className="tabular-nums">{formatSAR(hourlyTotal)}</span> for {quantity} hours.
@@ -125,8 +125,8 @@ export default function Book() {
           </section>
 
           <section>
-            <p className="e-eyebrow text-muted">Add-ons</p>
-            <p className="mt-1 text-[14px] text-muted">Sourced and set up by the Space Revival team.</p>
+            <p className="e-eyebrow text-slate">Add-ons</p>
+            <p className="mt-1 text-[14px] text-slate">Sourced and set up by the Masa7a team.</p>
             <ul className="mt-4">
               {ADDONS.map((a) => {
                 const on = addOnIds.includes(a.id)
@@ -136,7 +136,7 @@ export default function Book() {
                       <input type="checkbox" checked={on} onChange={() => toggleAddOn(a.id)} className="size-5 accent-[var(--sr-ink)]" />
                       <span className="flex-1">
                         <span className="font-medium">{a.name}</span>
-                        <span className="block text-[14px] text-muted">
+                        <span className="block text-[14px] text-slate">
                           {a.description}{a.unit === 'hour' ? ` · ${addOnHours(unit, quantity)} h` : ''}
                         </span>
                       </span>
@@ -150,29 +150,29 @@ export default function Book() {
         </div>
 
         <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">
-          <p className="e-eyebrow text-muted">Your booking</p>
-          <p className="mt-2 text-muted">
+          <p className="e-eyebrow text-slate">Your booking</p>
+          <p className="mt-2 text-slate">
             {draft.date ? new Date(`${draft.date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : 'Choose a date'}
           </p>
           <div className="mt-4">
-            {breakdown ? <PriceSummary breakdown={breakdown} /> : <p className="text-muted">Fix the booking length to see the price.</p>}
+            {breakdown ? <PriceSummary breakdown={breakdown} /> : <p className="text-slate">Fix the booking length to see the price.</p>}
           </div>
 
           <label className="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-[20px]">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--sr-ink)]" required />
             <span>
-              I agree that Space Revival processes my booking details to arrange this booking, under Saudi Arabia's
+              I agree that Masa7a processes my booking details to arrange this booking, under Saudi Arabia's
               Personal Data Protection Law (PDPL).
             </span>
           </label>
 
           <button type="button" onClick={confirm} disabled={!canConfirm} className="btn-primary mt-6 h-12 w-full">Confirm booking</button>
           {!canConfirm && (
-            <p className="mt-2 text-[13px] text-muted">
+            <p className="mt-2 text-[13px] text-slate">
               {!draft.date ? 'Choose a date' : problem ? 'Fix the booking length' : 'Tick the consent box'} to confirm.
             </p>
           )}
-          <p className="mt-4 text-[13px] text-muted">Prototype: no payment is taken and nothing is sent. Prices are examples.</p>
+          <p className="mt-4 text-[13px] text-slate">Prototype: no payment is taken and nothing is sent. Prices are examples.</p>
         </aside>
       </div>
     </div>

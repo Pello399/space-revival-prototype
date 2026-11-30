@@ -1,6 +1,6 @@
-# Space Revival · Alpha prototype
+# Masa7a · Alpha prototype
 
-**Find. Fix. Fill.** A clickable alpha prototype of Space Revival, the marketplace that turns idle properties in Al Khobar, Dammam and Dhahran into bookable event venues.
+**Idle space, revived.** A clickable alpha prototype of Masa7a (مساحة, "space"; formerly Space Revival), the marketplace that turns idle properties in Dammam, Al Khobar and Dhahran into event venues you book by the hour or the day.
 
 BUS 200 · KFUPM Term 261 · Section 11 · Team T4
 
@@ -57,7 +57,7 @@ Keep this table accurate as features land.
 | Spaces, owners, reviews | Fictional sample data in `src/data/`: 10 example spaces. All prices are TEST values, including the two newest: King Fahd Road Office Floor (SAR 300/hour, SAR 2,000/day) and Beachfront Villa, Half Moon Bay (SAR 700/hour, 4-hour minimum, SAR 4,500/day). |
 | Journey progress (event brief, booking draft, confirmed booking) | **Real** state in `src/lib/journey.ts`, unit-tested. Kept only in this browser tab's `sessionStorage`, so a refresh keeps it and a new tab starts clean. Nothing is sent anywhere. "Reset demo" in the footer clears it. Matches and prices are worked out from it, never stored. |
 | Booking (`/book/:id`) | **Real** live pricing from `src/lib/pricing.ts` (minimum hours, full-day nudge, add-ons, VAT). The PDPL consent checkbox is required to confirm. **Mocked:** no payment is taken, no account, nothing is sent. |
-| Confirmation (`/confirmation`) | Mocked: a random `SR-1234`-style reference; the coordinator contact is a sample with a placeholder number; no booking is made. |
+| Confirmation (`/confirmation`) | Mocked: a random `MS7-1234`-style reference; the coordinator contact is a sample with a placeholder number; no booking is made. |
 
 ## Project structure
 
@@ -67,14 +67,15 @@ src/data/                sample spaces and add-ons
 src/lib/                 pricing, journey state and other pure logic, with tests
 src/state/               JourneyContext: connects lib/journey.ts to React and sessionStorage
 src/pages/               renter/, owner/, Home, Assistant
-src/styles/tokens.css    brand tokens from the brand identity
-docs/handoff/            the prototype brief, canvases, brand sheets and earlier deliverables
+src/styles/tokens.css    Masa7a brand tokens, copied unchanged from the handoff
+docs/handoff/masa7a/     the current handoff: README, brand kit, canvases, journeys, legal and event research
+docs/handoff/archive/    the old Space Revival handoff (superseded)
 CLAUDE.md, PLAN.md       context and build plan for Claude Code
 ```
 
 ## Brand
 
-Colours, type and logo follow `docs/handoff/brand/` (Ink #1B2A41, Coral #E4573D, Sand #F5F1EA; Poppins and Inter). Light theme ships first; the dark theme is defined in the tokens.
+Fresh Signal, from `docs/handoff/masa7a/02_Brand/` (brandbook v1.1): Mint Signal, Electric Violet and Lime Pulse gradients on Cloud (#F5F7FC), White and Deep Ink (#0B1240); Lexend for headings and Inter for body, both bundled locally so the demo works offline; the masa7a logo "The Opening". Main buttons use the Electric Violet gradient with white text; white text only on violet, Deep Ink on mint and lime. Light theme ships first.
 
 ## Working on this with Claude Code
 

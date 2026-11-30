@@ -1,87 +1,127 @@
-/* Space Revival global styles.
-   tokens.css is the single source of truth for brand colours and fonts (copied
-   from the brand handoff, do not edit values here). Tailwind utilities below are
-   mapped onto those variables, so `bg-sand`, `text-ink`, `border-line` and so on
-   follow the light/dark theme automatically. */
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
+/* Masa7a global styles (Fresh Signal brand).
+   tokens.css is copied unchanged from docs/handoff/masa7a/02_Brand/tokens/tokens.css: the single
+   source of truth for brand colours, gradients, type and shape. Do not edit its values.
+   Tailwind colour names below are mapped onto those tokens, so `bg-cloud`, `text-ink`,
+   `text-slate`, `border-line` and so on follow the theme automatically. */
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* `dark:` follows the brand's data-theme="dark" switch, not the OS setting. */
+/* Lexend (headings, numbers), bundled locally so the demo works offline.
+   File and SIL OFL licence from docs/handoff/masa7a/02_Brand/fonts/Lexend. */
+@font-face {
+  font-family: "Lexend";
+  src: url("../assets/fonts/Lexend-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* `dark:` follows a data-theme="dark" switch on <html>, not the OS setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Two theme-independent aliases the handoff tokens don't name directly.
-   Both reuse existing brand values (tokens.json: dark.paper, light.white), so no new colours.
-   paper     = light text on surfaces that stay dark in both themes (banner, card-dark)
-   on-accent = text on Coral (primary button, placeholder photos) */
+/* Theme layer. Values are tokens.css variables, plus three solid colours tokens.css doesn't
+   name, taken from the brandbook v1.1 (p. 31 ramps, p. 32 theme tokens):
+     violet #6A2DFE  Violet 500, solid accent for links, ticks, progress, active states
+     focus  #953EFD  focus ring (light), the Electric Violet start colour
+     dark: violet #B98BFF (focus, dark) and the dark tints from the brand's dark theme.
+   deep, paper and on-accent stay the same in both themes:
+     deep      = Deep Ink surfaces that stay dark (photo slider, placeholders, chat header)
+     paper     = light text on those surfaces
+     on-accent = white text on Electric Violet and on dark photos */
 :root {
-  --sr-paper: #F2EDE4;
-  --sr-on-accent: #FFFFFF;
+  --c-cloud: var(--sr-cloud);
+  --c-white: var(--sr-white);
+  --c-ink: var(--sr-ink);
+  --c-slate: var(--sr-slate);
+  --c-line: var(--sr-line);
+  --c-violet: #6A2DFE;
+  --c-focus: #953EFD;
+  --c-mint-tint: var(--sr-tint-mint);
+  --c-violet-tint: var(--sr-tint-violet);
+  --c-lime-tint: var(--sr-tint-lime);
+}
+[data-theme="dark"] {
+  --c-cloud: var(--sr-dark-bg);
+  --c-white: var(--sr-dark-surface);
+  --c-ink: var(--sr-dark-text);
+  --c-slate: var(--sr-dark-slate);
+  --c-line: var(--sr-dark-line);
+  --c-violet: #B98BFF;
+  --c-focus: #B98BFF;
+  --c-mint-tint: #0F2E4A;
+  --c-violet-tint: #231A5E;
+  --c-lime-tint: #17324A;
 }
 
 @theme inline {
-  --color-paper: var(--sr-paper);
-  --color-on-accent: var(--sr-on-accent);
-  --color-ink: var(--sr-ink);
-  --color-coral: var(--sr-coral);
-  --color-sand: var(--sr-sand);
-  --color-white: var(--sr-white);
-  --color-muted: var(--sr-muted);
-  --color-line: var(--sr-line);
-  --color-teal: var(--sr-teal);
-  --color-plum: var(--sr-plum);
-  --color-amber: var(--sr-amber);
-  --color-green: var(--sr-green);
-  --color-peach: var(--sr-peach);
-  --color-deep: var(--sr-deep);
-  --color-coral-tint: var(--sr-coral-tint);
-  --color-green-tint: var(--sr-green-tint);
-  --color-plum-tint: var(--sr-plum-tint);
+  --color-cloud: var(--c-cloud);
+  --color-white: var(--c-white);
+  --color-ink: var(--c-ink);
+  --color-slate: var(--c-slate);
+  --color-line: var(--c-line);
+  --color-violet: var(--c-violet);
+  --color-focus: var(--c-focus);
+  --color-mint-tint: var(--c-mint-tint);
+  --color-violet-tint: var(--c-violet-tint);
+  --color-lime-tint: var(--c-lime-tint);
+  /* On Deep Ink surfaces (photo slides): Lime for ticks (brandbook p. 29), light violet for progress. */
+  --color-lime: #C4FB8D;
+  --color-violet-light: #B98BFF;
+  --color-deep: var(--sr-ink);
+  --color-paper: var(--sr-cloud);
+  --color-on-accent: #FFFFFF;
 
-  --font-display: var(--sr-font-display);
+  --font-display: var(--sr-font-head);
   --font-body: var(--sr-font-body);
 
-  --radius-card: var(--sr-radius-card);
-  --radius-chip: 10px;
+  --radius-card: var(--sr-radius-lg);
+  --radius-chip: var(--sr-radius-md);
+
+  --shadow-1: var(--sr-shadow-1);
+  --shadow-2: var(--sr-shadow-2);
 }
 
 @layer base {
-  html { background: var(--sr-sand); }
+  html { background: var(--c-cloud); }
   body {
-    @apply bg-sand text-ink font-body antialiased;
-    font-size: 17px;
-    line-height: 23.5px;
+    @apply bg-cloud text-ink font-body antialiased;
+    font: var(--sr-text-body);
   }
   h1, h2, h3 { @apply font-display text-ink; }
-  h1 { font-weight: 700; font-size: 46px; line-height: 1.15; }
-  h2 { font-weight: 600; font-size: 28px; line-height: 1.25; }
-  h3 { font-weight: 600; font-size: 21px; line-height: 1.3; }
+  h1 { font: var(--sr-text-h1); letter-spacing: -0.02em; }
+  h2 { font: var(--sr-text-h2); }
+  h3 { font: var(--sr-text-h3); }
 }
 
-/* Brand components as Tailwind v4 utilities (so they can be combined and @applied). */
-/* Brand card: white, 16px corners, 1px line border. Add card-stripe-<colour> (below) for the 6px colour stripe. */
-@utility card { @apply bg-white border border-line rounded-card;  }
-@utility card-dark { @apply bg-deep text-paper rounded-card;  }
-@utility label { @apply font-body font-semibold uppercase text-[14px] tracking-[0.06em] text-muted;  }
-@utility caption { @apply text-[12.5px] leading-[17px] text-muted;  }
-/* Visible keyboard focus on every button-like element (accessibility rule in CLAUDE.md). */
-@utility focus-ring { @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal;  }
-/* Coral is the accent: at most ONE .btn-primary per screen. */
-@utility btn-primary { @apply focus-ring inline-flex items-center justify-center gap-2 rounded-chip bg-coral px-5 py-3 font-semibold text-on-accent transition hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed;  }
-@utility btn-secondary { @apply focus-ring inline-flex items-center justify-center gap-2 rounded-chip border border-ink px-5 py-3 font-semibold text-ink transition hover:bg-ink/5;  }
-@utility btn-ghost { @apply focus-ring inline-flex items-center gap-2 rounded-chip px-3 py-2 font-medium text-ink hover:bg-ink/5;  }
-@utility badge { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-semibold;  }
-@utility badge-vetted { @apply badge bg-green-tint text-green;  }
-@utility badge-permit { @apply badge bg-plum-tint text-plum;  }
-@utility badge-example { @apply badge bg-coral-tint text-coral;  }
-@utility input { @apply w-full rounded-chip border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-teal;  }
-/* 6px colour stripe on top of a .card (brand sheet 2). Pick by block colour. */
-@utility card-stripe-coral { border-top: 6px solid var(--sr-coral); }
-@utility card-stripe-teal { border-top: 6px solid var(--sr-teal); }
-@utility card-stripe-plum { border-top: 6px solid var(--sr-plum); }
-@utility card-stripe-amber { border-top: 6px solid var(--sr-amber); }
-@utility card-stripe-green { border-top: 6px solid var(--sr-green); }
+/* Brand components as Tailwind v4 utilities (brandbook p. 42 and 44). */
+/* Card: white, 16px corners, 1px line border, level-1 shadow. */
+@utility card { @apply bg-white border border-line rounded-card shadow-1; }
+@utility card-dark { @apply bg-deep text-paper rounded-card; }
+/* Label: Inter 600, 12px caps, +10% tracking. */
+@utility label { @apply font-body font-semibold uppercase text-[12px] leading-4 tracking-[0.1em] text-slate; }
+@utility caption { @apply text-[14px] leading-5 font-medium text-slate; }
+/* Visible violet focus ring on every interactive element (brandbook p. 57). */
+@utility focus-ring { @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
+/* Main action: the Electric Violet gradient with white text, as a pill. At most ONE per screen. */
+@utility btn-primary {
+  @apply focus-ring inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold text-on-accent transition hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed;
+  background-image: var(--sr-gradient-action);
+}
+@utility btn-secondary { @apply focus-ring inline-flex items-center justify-center gap-2 rounded-full border border-ink px-6 py-3 font-semibold text-ink transition hover:bg-ink/5; }
+@utility btn-ghost { @apply focus-ring inline-flex items-center gap-2 rounded-full px-3 py-2 font-medium text-ink hover:bg-ink/5; }
+/* Chips and tags: pill, tint background, Deep Ink (or violet) label text. */
+@utility badge { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.06em]; }
+@utility badge-vetted { @apply badge bg-mint-tint text-ink; }
+@utility badge-permit { @apply badge bg-lime-tint text-ink; }
+@utility badge-example { @apply badge bg-violet-tint text-violet; }
+/* AI tag: Lime Pulse pill with Deep Ink "AI" text, on every AI feature (handoff README). */
+@utility ai-tag {
+  @apply inline-flex items-center rounded-[8px] px-2 py-0.5 text-[11px] leading-4 font-bold tracking-[0.04em] text-deep;
+  background-image: var(--sr-gradient-accent);
+}
+@utility input { @apply w-full rounded-chip border border-line bg-white px-4 py-3 text-ink placeholder:text-slate focus:outline-none focus:ring-2 focus:ring-focus; }
+/* Short Mint Signal bar on top of a card (brandbook "gradient lines"). */
+@utility card-stripe { border-top: 6px solid transparent; border-image: var(--sr-gradient-hero) 1; }

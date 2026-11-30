@@ -49,11 +49,11 @@ const GREETING = /^\s*(hi|hello|hey|salam|good (morning|evening)|السلام|م
 /** The first message in the chat. */
 export function welcome(lang: Lang = 'en'): AssistantReply {
   return lang === 'ar'
-    ? { lang, text: ['أهلاً! أنا مساعد Space Revival (نسخة تجريبية بردود جاهزة).', 'أقدر أعرض لك مساحات نموذجية، وأشرح الأسعار وخطوات التصاريح المحتملة، أو أحوّلك لمنسق من الفريق.'] }
+    ? { lang, text: ['أهلاً! أنا مساعد Masa7a (نسخة تجريبية بردود جاهزة).', 'أقدر أعرض لك مساحات نموذجية، وأشرح الأسعار وخطوات التصاريح المحتملة، أو أحوّلك لمنسق من الفريق.'] }
     : {
         lang,
         text: [
-          "Hi! I'm the Space Revival assistant. This is a scripted demo, not a live chat.",
+          "Hi, I'm the Masa7a assistant. This is a scripted demo, not a live chat.",
           'I can show example spaces, explain prices and likely permit steps, or pass you to a coordinator.',
         ],
       }
@@ -88,7 +88,7 @@ function permits(lang: Lang): AssistantReply {
       text: [
         'فريقنا يفحص كل مساحة قبل نشرها: الملكية والتصاريح والسلامة. بعض المساحات النموذجية عليها شارة "Permit-ready".',
         'الخطوات المحتملة لفعاليتك: ترخيص من الهيئة العامة للترفيه إذا كانت عامة أو بتذاكر، وخطة سلامة عبر وزارة الداخلية، وموافقة البلدية على المكان.',
-        'هذه خطوات محتملة فقط وليست استشارة نهائية. فريق Space Revival يؤكد التصاريح لفعاليتك.',
+        'هذه خطوات محتملة فقط وليست استشارة نهائية. فريق Masa7a يؤكد التصاريح لفعاليتك.',
       ],
     }
   }

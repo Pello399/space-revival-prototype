@@ -15,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const chip = (on: boolean) =>
   `focus-ring rounded-full border px-4 py-2 text-[15px] transition ${on ? 'border-ink bg-ink/5 font-semibold' : 'border-line bg-white hover:border-ink/40'}`
 const seg = (on: boolean) =>
-  `focus-ring h-11 px-5 text-[15px] font-semibold transition ${on ? 'bg-ink text-on-accent' : 'bg-white text-ink hover:bg-sand'}`
+  `focus-ring h-11 px-5 text-[15px] font-semibold transition ${on ? 'bg-ink text-on-accent' : 'bg-white text-ink hover:bg-cloud'}`
 
 export default function SpaceGallery({ space, wanted }: { space: Space; wanted: EventType | null }) {
   const events = previewEvents(space)
@@ -78,7 +78,7 @@ export default function SpaceGallery({ space, wanted }: { space: Space; wanted: 
           )}
           {showPreview && <span className="badge absolute left-3 top-3 bg-white text-ink">Concept preview, not a photo</span>}
         </div>
-        <figcaption className="e-rule mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 pt-3 text-[12px] text-muted">
+        <figcaption className="e-rule mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 pt-3 text-[12px] text-slate">
           <span className="e-eyebrow">{pad(angle)} · {a.name}</span>
           <span className="e-eyebrow" aria-live="polite">{caption}</span>
         </figcaption>
@@ -92,12 +92,12 @@ export default function SpaceGallery({ space, wanted }: { space: Space; wanted: 
               onClick={() => setAngle(p.n)}
               aria-pressed={p.n === angle}
               aria-label={`View ${p.n}: ${p.name}`}
-              className={`group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${p.n === angle ? '' : 'opacity-70 hover:opacity-100'}`}
+              className={`group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${p.n === angle ? '' : 'opacity-70 hover:opacity-100'}`}
             >
-              <span className={`block overflow-hidden border-b-2 ${p.n === angle ? 'border-coral' : 'border-transparent'}`}>
+              <span className={`block overflow-hidden border-b-2 ${p.n === angle ? 'border-violet' : 'border-transparent'}`}>
                 <SpaceImage space={space} kind="empty" angle={p.n} compact lazy className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.03]" />
               </span>
-              <span className="e-eyebrow mt-2 block text-[11px] text-muted md:text-[12px]">
+              <span className="e-eyebrow mt-2 block text-[11px] text-slate md:text-[12px]">
                 {pad(p.n)}<span className="hidden md:inline"> · {p.name}</span>
               </span>
             </button>
@@ -115,14 +115,14 @@ function Placeholders({ space, event }: { space: Space; event: EventType | null 
     <div className="grid gap-6 md:grid-cols-2">
       <figure>
         <SpaceImage space={space} kind="empty" compact className="aspect-[4/3] w-full" />
-        <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-muted">Empty · as it is today</figcaption>
+        <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-slate">Empty · as it is today</figcaption>
       </figure>
       <figure>
         <div className="relative">
           <SpaceImage space={space} kind="preview" event={event} compact className="aspect-[4/3] w-full" />
           <span className="badge absolute left-3 top-3 bg-white text-ink">Concept preview, not a photo</span>
         </div>
-        <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-muted">Set up for {withArticle(label)} · concept preview</figcaption>
+        <figcaption className="e-rule e-eyebrow mt-4 pt-3 text-[12px] text-slate">Set up for {withArticle(label)} · concept preview</figcaption>
       </figure>
     </div>
   )

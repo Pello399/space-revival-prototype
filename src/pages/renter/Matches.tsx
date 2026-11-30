@@ -58,7 +58,7 @@ function Card({ match, eventType, onSelect, size }: { match: Match; eventType: E
       data-space={match.space.id}
       onClick={(e) => onSelect(e.currentTarget)}
       aria-label={`Show ${match.space.name}, ${match.space.city}`}
-      className={`group relative shrink-0 snap-start overflow-hidden rounded-[12px] text-left shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${size === 'lg' ? 'h-72 w-48 lg:h-80 lg:w-56' : 'h-56 w-40'}`}
+      className={`group relative shrink-0 snap-start overflow-hidden rounded-[12px] text-left shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${size === 'lg' ? 'h-72 w-48 lg:h-80 lg:w-56' : 'h-56 w-40'}`}
     >
       <SpaceImage space={match.space} kind="empty" angle={heroShot(match.space, eventType).angle} compact className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-deep/90 to-transparent" />
@@ -149,9 +149,9 @@ export default function Matches() {
   if (!brief) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
-        <p className="e-eyebrow text-muted">Find a venue</p>
+        <p className="e-eyebrow text-slate">Find a venue</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">Tell us about your event first</h1>
-        <p className="mt-4 text-muted">Four quick questions, then we show the spaces that fit.</p>
+        <p className="mt-4 text-slate">Four quick questions, then we show the spaces that fit.</p>
         <Link to="/find" className="btn-primary mt-8 h-12 px-6">Describe your event</Link>
       </section>
     )
@@ -160,9 +160,9 @@ export default function Matches() {
   if (n === 0) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
-        <p className="e-eyebrow text-muted">Your brief · {briefLine(brief)}</p>
+        <p className="e-eyebrow text-slate">Your brief · {briefLine(brief)}</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">No example space fits yet</h1>
-        <p className="mt-4 text-muted">None of our example spaces holds that many guests.</p>
+        <p className="mt-4 text-slate">None of our example spaces holds that many guests.</p>
         <Link to="/find" className="e-line-btn mt-8 text-ink">Change the guest count<span className="e-arrow" aria-hidden>→</span></Link>
       </section>
     )
@@ -215,13 +215,13 @@ export default function Matches() {
                 {preview && <span className="badge bg-white text-ink md:hidden">Concept preview, not a photo</span>}
               </div>
               <h1 className={`e-display e-rise mt-4 text-on-accent ${m.space.name.length > 24 ? 'text-[clamp(40px,4.4vw,80px)]' : 'text-[clamp(44px,6vw,104px)]'}`}>
-                <Link to={`/space/${m.space.id}`} className="decoration-2 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-teal" title="See the space details">
+                <Link to={`/space/${m.space.id}`} className="decoration-2 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-focus" title="See the space details">
                   {m.space.name}
                 </Link>
               </h1>
               <ul className="e-rise-2 mt-6 space-y-2 text-[17px]">
                 {[m.reasons[0], m.space.highlights[0], m.space.highlights[1]].filter(Boolean).map((r) => (
-                  <li key={r} className="flex gap-3"><span aria-hidden className="text-coral">✓</span><span className="first-letter:uppercase">{r}</span></li>
+                  <li key={r} className="flex gap-3"><span aria-hidden className="text-lime">✓</span><span className="first-letter:uppercase">{r}</span></li>
                 ))}
               </ul>
               <p className="e-rise-2 mt-6">
@@ -250,7 +250,7 @@ export default function Matches() {
             <button type="button" className="e-round disabled:opacity-40" aria-label="Previous space" onClick={prev} disabled={n < 2}>←</button>
             <button type="button" className="e-round disabled:opacity-40" aria-label="Next space" onClick={next} disabled={n < 2}>→</button>
             <div className="relative h-px flex-1 bg-on-accent/30">
-              <div className="absolute inset-0 origin-left bg-coral transition-transform duration-500" style={{ transform: `scaleX(${(active + 1) / n})` }} />
+              <div className="absolute inset-0 origin-left bg-violet-light transition-transform duration-500" style={{ transform: `scaleX(${(active + 1) / n})` }} />
             </div>
             <p className="e-display text-[40px] tabular-nums md:text-[56px]">
               {pad(active + 1)}<span className="ml-2 text-[0.45em] text-on-accent/55">/ {pad(n)}</span>

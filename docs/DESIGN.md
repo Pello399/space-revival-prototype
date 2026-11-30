@@ -1,11 +1,13 @@
 # Design decisions
 
-The user's design decisions for the Space Revival prototype. **Only the user decides what goes in here.**
+The user's design decisions for the Masa7a prototype (formerly Space Revival). **Only the user decides what goes in here.**
 Claude adds an entry only after the user picks something (usually after `/design-options`), and follows every entry on every screen.
 
 ## Fixed by the brand (not open)
 
-Brand colours, fonts and logo, as set in `CLAUDE.md` → "Brand" and `docs/handoff/brand/`. Layout, spacing, components, hierarchy, flow and motion are open and decided below.
+The Masa7a Fresh Signal brand, as set in `CLAUDE.md` → "Brand" and `docs/handoff/masa7a/02_Brand/` (brandbook v1.1, tokens, logo, fonts). Layout, spacing, components, hierarchy, flow and motion are open and decided below.
+
+**Rebrand, 2026-11-30 (the user's request: "Rebrand to Masa7a").** The brand now overrides the style words in the entries below: wherever they say coral, read the Electric Violet gradient (main button) or solid violet (small accents, underlines, progress); Poppins is now Lexend; Sand is Cloud. Headlines that said "all caps" are now sentence case, because the brandbook allows all caps only for labels. Layout, flow and components are unchanged.
 
 ## Decisions
 

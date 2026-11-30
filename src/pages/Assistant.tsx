@@ -29,16 +29,16 @@ function BotBubble({ reply }: { reply: AssistantReply }) {
           <ul className="mt-3 space-y-2" dir="ltr">
             {reply.spaces.map((s) => (
               <li key={s.id}>
-                <Link to={`/space/${s.id}`} className="block border border-line px-3 py-2 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-teal">
+                <Link to={`/space/${s.id}`} className="block border border-line px-3 py-2 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-focus">
                   <span className="flex items-center justify-between gap-2"><span className="font-semibold">{s.name}</span><ExampleBadge /></span>
-                  <span className="block text-[13px] text-muted">{s.detail}</span>
+                  <span className="block text-[13px] text-slate">{s.detail}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
         {reply.link && (
-          <Link to={reply.link.to} className="mt-3 inline-block font-semibold text-coral underline underline-offset-4">{reply.link.label} →</Link>
+          <Link to={reply.link.to} className="mt-3 inline-block font-semibold text-violet underline underline-offset-4">{reply.link.label} →</Link>
         )}
       </div>
     </div>
@@ -80,30 +80,28 @@ export default function Assistant() {
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
       <div className="grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16 lg:py-16">
         <section>
-          <p className="e-eyebrow text-muted">WhatsApp assistant · scripted demo</p>
+          <p className="e-eyebrow text-slate">WhatsApp assistant · scripted demo</p>
           <h1 className="e-display mt-6 text-[clamp(40px,6vw,96px)] text-ink">Ask us on WhatsApp</h1>
-          <p className="mt-6 max-w-xl text-[18px] leading-[28px] text-muted">
+          <p className="mt-6 max-w-xl text-[18px] leading-[28px] text-slate">
             Renters and owners already use WhatsApp, so that's where our assistant answers the quick questions and hands
             the rest to a person.
           </p>
           <ul className="mt-10 max-w-xl">
             {FEATURES.map((f) => (
-              <li key={f} className="e-rule flex gap-3 py-4 text-[17px]"><span aria-hidden className="text-coral">✓</span>{f}</li>
+              <li key={f} className="e-rule flex gap-3 py-4 text-[17px]"><span aria-hidden className="text-violet">✓</span>{f}</li>
             ))}
           </ul>
-          <p className="mt-6 max-w-xl text-[14px] text-muted">
+          <p className="mt-6 max-w-xl text-[14px] text-slate">
             Prototype: replies are prepared rules, not AI, and nothing is sent to WhatsApp. Spaces and prices are examples; the
             coordinator is a sample contact.
           </p>
         </section>
 
-        <section aria-label="Chat with the Space Revival assistant" className="flex h-[min(760px,78svh)] min-h-[560px] flex-col overflow-hidden rounded-[28px] border border-line bg-sand shadow-xl">
+        <section aria-label="Chat with the Masa7a assistant" className="flex h-[min(760px,78svh)] min-h-[560px] flex-col overflow-hidden rounded-[28px] border border-line bg-cloud shadow-xl">
           <header className="flex items-center gap-3 bg-deep px-5 py-4 text-on-accent">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-coral">
-              <img src="./logos/icon-white.svg" alt="" className="size-6" />
-            </span>
+            <img src="./logos/masa7a-app-icon.svg" alt="" className="size-10 shrink-0" />
             <span className="min-w-0">
-              <span className="block font-semibold">Space Revival</span>
+              <span className="block font-semibold">Masa7a</span>
               <span className="block truncate text-[13px] text-on-accent/70">{handedOff ? `${SAMPLE_COORDINATOR.name} · sample contact` : 'Assistant · scripted demo'}</span>
             </span>
           </header>
@@ -112,13 +110,13 @@ export default function Assistant() {
             {messages.map((m) =>
               m.from === 'you' ? (
                 <div key={m.id} className="flex justify-end">
-                  <p dir={isArabic(m.text) ? 'rtl' : 'ltr'} className="max-w-[85%] rounded-[14px] rounded-tr-[4px] bg-green-tint px-4 py-3 text-[15px] leading-[22px] text-ink shadow-sm">{m.text}</p>
+                  <p dir={isArabic(m.text) ? 'rtl' : 'ltr'} className="max-w-[85%] rounded-[14px] rounded-tr-[4px] bg-mint-tint px-4 py-3 text-[15px] leading-[22px] text-ink shadow-sm">{m.text}</p>
                 </div>
               ) : (
                 <div key={m.id}>
                   <BotBubble reply={m.reply} />
                   {m.reply.handoff && (
-                    <p className="mx-auto mt-3 w-fit rounded-full bg-white/70 px-4 py-1.5 text-center text-[12px] text-muted">
+                    <p className="mx-auto mt-3 w-fit rounded-full bg-white/70 px-4 py-1.5 text-center text-[12px] text-slate">
                       Passed to {SAMPLE_COORDINATOR.name} · sample contact
                     </p>
                   )}
@@ -127,14 +125,14 @@ export default function Assistant() {
             )}
             {typing && (
               <div className="flex justify-start" aria-label="The assistant is typing">
-                <span className="rounded-[14px] rounded-tl-[4px] bg-white px-4 py-3 text-muted shadow-sm">
+                <span className="rounded-[14px] rounded-tl-[4px] bg-white px-4 py-3 text-slate shadow-sm">
                   <span className="inline-flex gap-1" aria-hidden><span className="animate-pulse">●</span><span className="animate-pulse [animation-delay:150ms]">●</span><span className="animate-pulse [animation-delay:300ms]">●</span></span>
                 </span>
               </div>
             )}
           </div>
 
-          <div className="border-t border-line bg-sand px-3 pt-3">
+          <div className="border-t border-line bg-cloud px-3 pt-3">
             <div className="flex gap-2 overflow-x-auto pb-3" role="group" aria-label="Quick questions">
               {QUICK_REPLIES.map((q) => (
                 <button key={q} type="button" dir={isArabic(q) ? 'rtl' : 'ltr'} onClick={() => send(q)} disabled={typing}

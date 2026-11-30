@@ -32,9 +32,9 @@ export default function Earnings() {
   if (!listing || !rates) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
-        <p className="e-eyebrow text-muted">Earnings</p>
+        <p className="e-eyebrow text-slate">Earnings</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">List your space first</h1>
-        <p className="mt-4 text-muted">Then see what example bookings would pay you.</p>
+        <p className="mt-4 text-slate">Then see what example bookings would pay you.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/owner/list" className="btn-primary h-12 px-6">List your space</Link>
           <button type="button" onClick={() => dispatch({ type: 'setListing', listing: EXAMPLE_LISTING })} className="e-line-btn text-ink">
@@ -57,7 +57,7 @@ export default function Earnings() {
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
       <OwnerSteps step={4} title="Your earnings">
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <span className="e-eyebrow text-muted">{space.name} · {SPACE_TYPE_LABEL[listing.type]} · {listing.city} · December 2026</span>
+          <span className="e-eyebrow text-slate">{space.name} · {SPACE_TYPE_LABEL[listing.type]} · {listing.city} · December 2026</span>
           <ExampleBadge />
         </div>
       </OwnerSteps>
@@ -65,12 +65,12 @@ export default function Earnings() {
       <div className="mt-10 grid grid-cols-2 gap-8 border-y border-line py-8 md:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
         {totals.map(([label, value]) => (
           <div key={label}>
-            <p className="e-eyebrow text-[12px] text-muted">{label}</p>
+            <p className="e-eyebrow text-[12px] text-slate">{label}</p>
             <p className="e-display mt-2 text-[24px] whitespace-nowrap text-ink tabular-nums md:text-[32px]">{value}</p>
           </div>
         ))}
         <div className="col-span-2 md:col-span-1">
-          <p className="e-eyebrow text-[12px] text-muted">Your payout</p>
+          <p className="e-eyebrow text-[12px] text-slate">Your payout</p>
           <p className="e-display mt-1 text-[clamp(48px,5vw,72px)] leading-none text-ink tabular-nums">{formatSAR(e.payout)}</p>
         </div>
       </div>
@@ -78,17 +78,17 @@ export default function Earnings() {
       <div className="grid gap-16 py-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:py-16">
         <section className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="e-eyebrow text-muted">Bookings</p>
+            <p className="e-eyebrow text-slate">Bookings</p>
             <ExampleBadge />
           </div>
-          <p className="mt-1 text-[14px] text-muted">
+          <p className="mt-1 text-[14px] text-slate">
             Example bookings at your {rates.accepted ? '' : 'suggested '}price: {formatSAR(rates.hourly)} / hour, {formatSAR(rates.daily)} / day.
-            Space only; add-ons and VAT are handled by Space Revival.
+            Space only; add-ons and VAT are handled by Masa7a.
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[620px] text-left tabular-nums">
               <thead>
-                <tr className="e-eyebrow text-[12px] text-muted">
+                <tr className="e-eyebrow text-[12px] text-slate">
                   <th className="py-3 pr-4 font-semibold">Date</th>
                   <th className="py-3 pr-4 font-semibold">Event</th>
                   <th className="py-3 pr-4 font-semibold">Length</th>
@@ -101,38 +101,38 @@ export default function Earnings() {
                 {e.rows.map((r) => (
                   <tr key={r.booking.date} className="e-rule">
                     <td className="py-3 pr-4 whitespace-nowrap">{shortDate(r.booking.date)}</td>
-                    <td className="py-3 pr-4">{EVENT_TYPE_LABEL[r.booking.event]}<span className="block text-[13px] text-muted">{r.booking.renter}</span></td>
+                    <td className="py-3 pr-4">{EVENT_TYPE_LABEL[r.booking.event]}<span className="block text-[13px] text-slate">{r.booking.renter}</span></td>
                     <td className="py-3 pr-4 whitespace-nowrap">{r.booking.unit === 'day' ? `${r.booking.quantity} day${r.booking.quantity > 1 ? 's' : ''}` : `${r.booking.quantity} hours`}</td>
                     <td className="py-3 pr-4 text-right whitespace-nowrap">{formatSAR(r.gross)}</td>
-                    <td className="py-3 pr-4 text-right whitespace-nowrap text-muted">− {formatSAR(r.commission)}</td>
+                    <td className="py-3 pr-4 text-right whitespace-nowrap text-slate">− {formatSAR(r.commission)}</td>
                     <td className="py-3 text-right font-semibold whitespace-nowrap">{formatSAR(r.payout)}</td>
                   </tr>
                 ))}
                 <tr className="border-t border-ink">
                   <td className="py-4 pr-4 e-eyebrow" colSpan={3}>Total</td>
                   <td className="py-4 pr-4 text-right whitespace-nowrap">{formatSAR(e.gross)}</td>
-                  <td className="py-4 pr-4 text-right whitespace-nowrap text-muted">− {formatSAR(e.commission)}</td>
+                  <td className="py-4 pr-4 text-right whitespace-nowrap text-slate">− {formatSAR(e.commission)}</td>
                   <td className="py-4 text-right font-semibold whitespace-nowrap">{formatSAR(e.payout)}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-[13px] text-muted">*Commission is a test value until our financial brief sets it. Example data: no real bookings or payments.</p>
+          <p className="mt-4 text-[13px] text-slate">*Commission is a test value until our financial brief sets it. Example data: no real bookings or payments.</p>
         </section>
 
         <aside className="h-fit space-y-8 border border-line p-6 lg:sticky lg:top-28">
           <div>
-            <p className="e-eyebrow text-muted">What you pay</p>
+            <p className="e-eyebrow text-slate">What you pay</p>
             <p className="e-display mt-3 text-[28px] leading-[1.05] text-ink">Free photos and listing. Commission only.</p>
-            <p className="mt-2 text-[14px] text-muted">{pct}% of each booking's space price. No booking, no charge.</p>
+            <p className="mt-2 text-[14px] text-slate">{pct}% of each booking's space price. No booking, no charge.</p>
           </div>
           <div className="e-rule pt-6">
-            <p className="e-eyebrow text-muted">The vacancy fee</p>
+            <p className="e-eyebrow text-slate">The vacancy fee</p>
             <p className="mt-2 text-[14px]">
               Since 2025, long-vacant buildings can be charged a fee of up to {Math.round(VACANCY_FEE_MAX * 100)}% of their rental value. A space that is
               booked is not sitting empty, and this month's payout of <strong className="tabular-nums">{formatSAR(e.payout)}</strong> helps cover costs like it.
             </p>
-            <p className="mt-2 text-[13px] text-muted">Not legal advice: the team checks how the fee applies to your building.</p>
+            <p className="mt-2 text-[13px] text-slate">Not legal advice: the team checks how the fee applies to your building.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link to="/owner/price" className="e-line-btn text-ink">Change my price<span className="e-arrow" aria-hidden>→</span></Link>

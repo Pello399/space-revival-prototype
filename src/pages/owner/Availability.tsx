@@ -30,9 +30,9 @@ export default function Availability() {
   if (!listing) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
-        <p className="e-eyebrow text-muted">Availability</p>
+        <p className="e-eyebrow text-slate">Availability</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">List your space first</h1>
-        <p className="mt-4 text-muted">Then choose which dates renters can book.</p>
+        <p className="mt-4 text-slate">Then choose which dates renters can book.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/owner/list" className="btn-primary h-12 px-6">List your space</Link>
           <button type="button" onClick={() => dispatch({ type: 'setListing', listing: EXAMPLE_LISTING })} className="e-line-btn text-ink">
@@ -60,7 +60,7 @@ export default function Availability() {
   return (
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
       <OwnerSteps step={3} title="Open your dates">
-        <p className="e-eyebrow mt-6 text-muted">{name} · {listing.district ? `${listing.district}, ` : ''}{listing.city}</p>
+        <p className="e-eyebrow mt-6 text-slate">{name} · {listing.district ? `${listing.district}, ` : ''}{listing.city}</p>
       </OwnerSteps>
 
       <div className="grid gap-16 py-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:py-16">
@@ -75,7 +75,7 @@ export default function Availability() {
 
           <div className="mt-6 grid grid-cols-7 gap-1 md:gap-2">
             {WEEKDAYS.map((w) => (
-              <p key={w} className="e-eyebrow pb-2 text-center text-[11px] text-muted md:text-[12px]">{w}</p>
+              <p key={w} className="e-eyebrow pb-2 text-center text-[11px] text-slate md:text-[12px]">{w}</p>
             ))}
             {Array.from({ length: lead }, (_, k) => <div key={`lead-${k}`} aria-hidden />)}
             {days.map((d) => {
@@ -97,7 +97,7 @@ export default function Availability() {
                   aria-pressed={closed}
                   aria-label={`${dayLabel(d)}: ${closed ? 'closed, click to open' : 'open, click to close'}`}
                   onClick={() => dispatch({ type: 'toggleBlocked', date: d })}
-                  className={`flex aspect-square flex-col justify-between border p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:aspect-[4/3] md:p-3 ${closed ? 'border-line bg-line/60 text-muted' : 'border-line bg-white text-ink hover:border-ink'}`}
+                  className={`flex aspect-square flex-col justify-between border p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:aspect-[4/3] md:p-3 ${closed ? 'border-line bg-line/60 text-slate' : 'border-line bg-white text-ink hover:border-ink'}`}
                 >
                   <span className={`text-[13px] font-semibold tabular-nums md:text-[16px] ${closed ? 'line-through' : ''}`}>{n}</span>
                   <span className="hidden text-[12px] uppercase tracking-[0.06em] md:block">{closed ? 'Closed' : 'Open'}</span>
@@ -106,7 +106,7 @@ export default function Availability() {
             })}
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-muted">
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-slate">
             <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 border border-line bg-white" />Open: renters can book</span>
             <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 bg-line" />Closed by you</span>
             <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 bg-ink" />Booked (example)</span>
@@ -114,28 +114,28 @@ export default function Availability() {
         </section>
 
         <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">
-          <p className="e-eyebrow text-muted">{monthLabel(year, month)}</p>
+          <p className="e-eyebrow text-slate">{monthLabel(year, month)}</p>
           <dl className="mt-4 grid grid-cols-3 gap-4">
             {([['Open', open], ['Closed', counts.closed], ['Booked', counts.booked]] as const).map(([label, value]) => (
               <div key={label}>
-                <dt className="e-eyebrow text-[12px] text-muted">{label}</dt>
+                <dt className="e-eyebrow text-[12px] text-slate">{label}</dt>
                 <dd className="e-display mt-1 text-[36px] text-ink tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-[14px] text-muted">You stay in control: renters only see your open dates, and you can close one any time.</p>
+          <p className="mt-4 text-[14px] text-slate">You stay in control: renters only see your open dates, and you can close one any time.</p>
 
           {monthBookings.length > 0 && (
             <div className="mt-6">
               <div className="flex items-center gap-3">
-                <p className="e-eyebrow text-[12px] text-muted">Bookings this month</p>
+                <p className="e-eyebrow text-[12px] text-slate">Bookings this month</p>
                 <ExampleBadge />
               </div>
               <ul className="mt-2">
                 {monthBookings.map((b) => (
                   <li key={b.date} className="e-rule flex justify-between gap-4 py-3 text-[14px]">
-                    <span>{EVENT_TYPE_LABEL[b.event]}<span className="block text-muted">{b.renter}</span></span>
-                    <span className="text-right tabular-nums text-muted">
+                    <span>{EVENT_TYPE_LABEL[b.event]}<span className="block text-slate">{b.renter}</span></span>
+                    <span className="text-right tabular-nums text-slate">
                       {new Date(`${b.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
                       <span className="block">{b.unit === 'day' ? `${b.quantity} day${b.quantity > 1 ? 's' : ''}` : `${b.quantity} hours`}</span>
                     </span>
@@ -146,7 +146,7 @@ export default function Availability() {
           )}
 
           <button type="button" onClick={() => navigate('/owner/earnings')} className="btn-primary mt-6 h-12 w-full">See my earnings</button>
-          <p className="mt-3 text-[13px] text-muted">Prototype: your choices stay in this browser tab.</p>
+          <p className="mt-3 text-[13px] text-slate">Prototype: your choices stay in this browser tab.</p>
         </aside>
       </div>
     </div>

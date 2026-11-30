@@ -1,5 +1,5 @@
 /**
- * Business rules from the handoff (docs/handoff/HANDOFF.md, "Business rules to reflect").
+ * Business rules from the handoff (docs/handoff/masa7a/README.md; earlier rules from docs/handoff/archive/HANDOFF.md).
  *
  * Every value marked TEST is a placeholder until the team's Financial Brief sets it.
  * Change it HERE only; never hard-code these numbers in components.
@@ -10,7 +10,7 @@ export const CURRENCY = 'SAR' as const
 /** TEST value: booking commission taken from the owner's payout. Range in the canvas: 10–15%. */
 export const COMMISSION_RATE = 0.12
 
-/** TEST value: margin Space Revival adds on vendor add-ons (furniture, lighting, AV, cleaning, security). */
+/** TEST value: margin Masa7a adds on vendor add-ons (furniture, lighting, AV, cleaning, security). */
 export const ADDON_MARGIN = 0.25
 
 /** Saudi VAT, applied to the renter's total. */
@@ -113,7 +113,7 @@ export const EVENT_TYPE_LABEL: Record<EventType, string> = {
 
 /** Coordinator shown on confirmation. Fictional sample contact; the number is a placeholder. */
 export const SAMPLE_COORDINATOR = {
-  name: 'Space Revival events team',
+  name: 'Masa7a events team',
   whatsapp: '+966 5X XXX XXXX',
   hours: 'Sun–Thu, 9:00–21:00',
 }

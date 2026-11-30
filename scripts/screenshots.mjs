@@ -37,7 +37,7 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, de
 const DEMO_BRIEF = { eventType: 'product-launch', guests: 80, city: 'Al Khobar', date: '2026-12-10', budgetSAR: 4000, hours: null, freeText: 'Product launch for 80 guests in Khobar, budget 4,000 SAR' }
 // A sample booking (4 hours with furniture, lighting and AV) so Book and Confirmation have content.
 const DEMO_DRAFT = { spaceId: 'rakah-warehouse', unit: 'hour', quantity: 4, date: '2026-12-10', addOnIds: ['furniture', 'lighting', 'av'] }
-const DEMO_CONFIRMED = { ...DEMO_DRAFT, reference: 'SR-4821', guests: 80, confirmedAt: '2026-11-30T12:00:00.000Z' }
+const DEMO_CONFIRMED = { ...DEMO_DRAFT, reference: 'MS7-4821', guests: 80, confirmedAt: '2026-11-30T12:00:00.000Z' }
 // The example owner listing (src/data/owner.ts) so the owner screens have content; price not yet accepted.
 const DEMO_LISTING = { name: 'Al Rakah warehouse', type: 'warehouse', city: 'Al Khobar', district: 'Al Rakah', sizeSqm: 420, capacity: 150, availableFor: ['product-launch', 'exhibition', 'pop-up', 'shoot'], photoCount: 0, pricePerHour: null, pricePerDay: null, blockedDates: [] }
 await page.addInitScript((state) => sessionStorage.setItem('sr-journey-v1', JSON.stringify(state)), { brief: DEMO_BRIEF, draft: DEMO_DRAFT, confirmed: DEMO_CONFIRMED, listing: DEMO_LISTING })

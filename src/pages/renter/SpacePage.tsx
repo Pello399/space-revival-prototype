@@ -28,7 +28,7 @@ export default function SpacePage() {
   if (!space) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
-        <p className="e-eyebrow text-muted">Space not found</p>
+        <p className="e-eyebrow text-slate">Space not found</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">We couldn't find that space</h1>
         <Link to="/find" className="e-line-btn mt-8 text-ink">Find a venue<span className="e-arrow" aria-hidden>→</span></Link>
       </section>
@@ -69,7 +69,7 @@ export default function SpacePage() {
         <dl className="grid grid-cols-2 border-b border-line md:grid-cols-5">
           {facts.map(([label, value]) => (
             <div key={label} className="border-line py-6 pr-4 md:border-r md:pl-6 md:first:pl-0 md:last:border-r-0">
-              <dt className="e-eyebrow text-[12px] text-muted">{label}</dt>
+              <dt className="e-eyebrow text-[12px] text-slate">{label}</dt>
               <dd className="e-display mt-2 text-[28px] text-ink tabular-nums">{value}</dd>
             </div>
           ))}
@@ -81,63 +81,63 @@ export default function SpacePage() {
 
             {match && (
               <section className="mt-16">
-                <p className="e-eyebrow text-muted">Why it fits your {event}</p>
+                <p className="e-eyebrow text-slate">Why it fits your {event}</p>
                 <ul className="mt-4">
                   {match.reasons.map((r) => (
-                    <li key={r} className="e-rule flex gap-3 py-4 text-[17px]"><span aria-hidden className="text-coral">✓</span>{r}</li>
+                    <li key={r} className="e-rule flex gap-3 py-4 text-[17px]"><span aria-hidden className="text-violet">✓</span>{r}</li>
                   ))}
                 </ul>
               </section>
             )}
 
             <section className="mt-20">
-              <p className="e-eyebrow text-muted">See it set up</p>
+              <p className="e-eyebrow text-slate">See it set up</p>
               <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">From empty to event-ready</h2>
-              <p className="mt-3 text-muted">Example images made with AI to show the idea, not photos of a real place.</p>
+              <p className="mt-3 text-slate">Example images made with AI to show the idea, not photos of a real place.</p>
               <div className="mt-8"><SpaceGallery key={space.id} space={space} wanted={b?.eventType ?? null} /></div>
             </section>
 
             <section className="mt-20">
-              <p className="e-eyebrow text-muted">Look around</p>
+              <p className="e-eyebrow text-slate">Look around</p>
               <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">Step inside in 360°</h2>
-              <p className="mt-3 text-muted">Drag to look around. This is an example view to show the idea, not this space.</p>
+              <p className="mt-3 text-slate">Drag to look around. This is an example view to show the idea, not this space.</p>
               <div className="mt-8"><LookAround space={space} /></div>
             </section>
 
             <section className="mt-20 grid gap-12 md:grid-cols-2">
               <div>
-                <p className="e-eyebrow text-muted">What's there</p>
+                <p className="e-eyebrow text-slate">What's there</p>
                 <ul className="mt-4">
                   {space.amenities.map((a) => <li key={a} className="e-rule py-3">{a}</li>)}
                 </ul>
               </div>
               <div>
-                <p className="e-eyebrow text-muted">Likely permit steps</p>
+                <p className="e-eyebrow text-slate">Likely permit steps</p>
                 <ol className="mt-4">
                   {likelyPermitSteps(space, b?.guests ?? null).map((p, k) => (
-                    <li key={p} className="e-rule flex gap-4 py-3"><span className="tabular-nums text-muted">{String(k + 1).padStart(2, '0')}</span>{p}</li>
+                    <li key={p} className="e-rule flex gap-4 py-3"><span className="tabular-nums text-slate">{String(k + 1).padStart(2, '0')}</span>{p}</li>
                   ))}
                 </ol>
-                <p className="mt-4 text-[14px] text-muted">{PERMIT_DISCLAIMER}</p>
+                <p className="mt-4 text-[14px] text-slate">{PERMIT_DISCLAIMER}</p>
               </div>
             </section>
           </div>
 
           <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">
-            <p className="e-eyebrow text-[12px] text-muted">From</p>
-            <p className="mt-2"><span className="e-display text-[44px] text-ink">{formatSAR(space.pricePerHour)}</span> <span className="text-muted">/ hour</span></p>
-            <p className="text-muted">or {formatSAR(space.pricePerDay)} / day · minimum {space.minHours} hours</p>
+            <p className="e-eyebrow text-[12px] text-slate">From</p>
+            <p className="mt-2"><span className="e-display text-[44px] text-ink">{formatSAR(space.pricePerHour)}</span> <span className="text-slate">/ hour</span></p>
+            <p className="text-slate">or {formatSAR(space.pricePerDay)} / day · minimum {space.minHours} hours</p>
             {match && (
               <div className="e-rule mt-6 pt-6">
-                <p className="e-eyebrow text-[12px] text-muted">For your {event}</p>
+                <p className="e-eyebrow text-[12px] text-slate">For your {event}</p>
                 <p className="mt-2 text-[18px]">
                   <strong className="tabular-nums">{formatSAR(match.total)}</strong>{' '}
-                  <span className="text-muted">for {match.unit === 'day' ? '1 day' : `${match.quantity} hours`} incl. VAT</span>
+                  <span className="text-slate">for {match.unit === 'day' ? '1 day' : `${match.quantity} hours`} incl. VAT</span>
                 </p>
               </div>
             )}
             <button type="button" onClick={book} className="btn-primary mt-6 h-12 w-full">Book this space</button>
-            <p className="mt-4 text-[13px] text-muted">★ {space.sampleRating} · {space.sampleReviewCount} example reviews (sample data, not real)</p>
+            <p className="mt-4 text-[13px] text-slate">★ {space.sampleRating} · {space.sampleReviewCount} example reviews (sample data, not real)</p>
           </aside>
         </div>
       </div>

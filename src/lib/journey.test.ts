@@ -27,7 +27,7 @@ const brief: EventBrief = {
 }
 
 const run = (...actions: JourneyAction[]) => actions.reduce(journeyReducer, INITIAL_JOURNEY)
-const confirm: JourneyAction = { type: 'confirm', reference: 'SR-1234', confirmedAt: '2026-11-28T18:00:00.000Z' }
+const confirm: JourneyAction = { type: 'confirm', reference: 'MS7-1234', confirmedAt: '2026-11-28T18:00:00.000Z' }
 
 /** In-memory sessionStorage stand-in. */
 function memoryStorage(seed: Record<string, string> = {}): StorageLike & { data: Record<string, string> } {
@@ -94,7 +94,7 @@ describe('journeyReducer', () => {
   it('confirms a valid draft: keeps the reference and guests, clears the draft', () => {
     const s = run({ type: 'setBrief', brief }, { type: 'selectSpace', spaceId: 'rakah-warehouse' }, confirm)
     expect(s.draft).toBeNull()
-    expect(s.confirmed).toMatchObject({ spaceId: 'rakah-warehouse', reference: 'SR-1234', guests: 80, quantity: 3 })
+    expect(s.confirmed).toMatchObject({ spaceId: 'rakah-warehouse', reference: 'MS7-1234', guests: 80, quantity: 3 })
   })
 
   it('refuses to confirm an invalid booking or a missing draft', () => {
@@ -118,9 +118,9 @@ describe('journeyReducer', () => {
 
 describe('makeReference', () => {
   it('makes a four-digit SR reference', () => {
-    expect(makeReference(() => 0)).toBe('SR-1000')
-    expect(makeReference(() => 0.9999)).toBe('SR-9999')
-    expect(makeReference()).toMatch(/^SR-\d{4}$/)
+    expect(makeReference(() => 0)).toBe('MS7-1000')
+    expect(makeReference(() => 0.9999)).toBe('MS7-9999')
+    expect(makeReference()).toMatch(/^MS7-\d{4}$/)
   })
 })
 
@@ -157,7 +157,7 @@ describe('loadJourney / saveJourney', () => {
   })
 
   it('drops a draft or confirmation whose space no longer exists', () => {
-    const saved = { ...full, draft: { ...full.draft, spaceId: 'gone' }, confirmed: { ...full.draft, spaceId: 'gone', reference: 'SR-1', confirmedAt: 'x' } }
+    const saved = { ...full, draft: { ...full.draft, spaceId: 'gone' }, confirmed: { ...full.draft, spaceId: 'gone', reference: 'MS7-1', confirmedAt: 'x' } }
     const loaded = loadJourney(memoryStorage({ [STORAGE_KEY]: JSON.stringify(saved) }))
     expect(loaded.brief).toEqual(brief)
     expect(loaded.draft).toBeNull()

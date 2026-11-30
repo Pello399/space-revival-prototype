@@ -12,16 +12,16 @@ export default function PriceSummary({ breakdown }: { breakdown: PriceBreakdown 
       </div>
       {breakdown.addOnLines.map((l) => (
         <div key={l.id} className={`e-rule ${row}`}>
-          <dt className="text-muted">{l.label}</dt>
+          <dt className="text-slate">{l.label}</dt>
           <dd>{formatSAR(l.amount)}</dd>
         </div>
       ))}
       <div className={`e-rule ${row}`}>
-        <dt className="text-muted">Subtotal</dt>
+        <dt className="text-slate">Subtotal</dt>
         <dd>{formatSAR(breakdown.subtotal)}</dd>
       </div>
       <div className={`e-rule ${row}`}>
-        <dt className="text-muted">VAT {Math.round(VAT_RATE * 100)}%</dt>
+        <dt className="text-slate">VAT {Math.round(VAT_RATE * 100)}%</dt>
         <dd>{formatSAR(breakdown.vat)}</dd>
       </div>
       <div className={`e-rule ${row} border-t-ink!`}>

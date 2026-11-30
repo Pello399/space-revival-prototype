@@ -1,8 +1,107 @@
-# Build plan
+# Masa7a build plan
 
 Work top to bottom. Each milestone ends in a demo-able state; commit after each task.
 Tick a box (`- [x]`) when the task is merged and `npm run build && npm test` pass.
 Priority comes from the handoff: renter journey = **Must**, owner journey = **Should**, WhatsApp assistant = **Supporting**.
+
+## Masa7a gap audit (30 Nov 2026)
+
+The app as it stands after the Masa7a rebrand, checked against `docs/handoff/masa7a/README.md`, the journeys demo (`04_Journeys/masa7a-journeys.html`) and the research (`05_Research/`). **Done** = the handoff's step works as described. **Partial** = something exists but is missing pieces or says it differently. **Missing** = not built. Nothing below has been built yet; this is the to-do list. The milestones further down (M0–M7) are the Space Revival history.
+
+Summary: 2 done, 27 partial, 24 missing (53 items).
+
+### Personal renter
+
+| # | Step (handoff) | Status | What exists now / what's missing |
+|---|---|---|---|
+| 1 | Describe the event in plain words, or pick filters (city, date, guests) | Done | `/find`: four steps or one sentence, parsed by `lib/match.ts`. Missing only the AI tag and the new event list (see Events). |
+| 2 | Pick a space; only spaces with verified licences | Partial | `/matches` slider with "why it fits" and price. Missing: match score (%), AI tag, filtering to spaces with verified municipal licence and Civil Defense approval. |
+| 3 | Space details: licence chips, capacity, house rules, AI set-up preview | Partial | `/space/:id`: capacity, size, prices, amenities, set-up preview gallery, likely permit steps. Missing: "Municipal licence ✓" and "Civil Defense ✓" chips (shows "Vetted" and "Permit-ready"), house rules, "Not allowed" list, REGA ad licence number, "AI preview" watermark. |
+| 4 | Date, hours, add-ons; calendar and lead-time check | Partial | `/book/:id`: date, hour or day, minimum hours, add-ons, live price. Missing: clash check against the owner's calendar, lead-time check, allowed-hours check. |
+| 5 | Individual or business? (the tracks split) | Missing | No track choice; everyone books the same way. |
+| 6 | Sign in with Nafath (consent screen first) | Missing | No sign-in. PDPL consent is a checkbox at the end of Book. |
+| 7 | Tell us about the event: type, guests, public or private | Partial | The brief has type and guests. Missing: the "public or ticketed?" question and the auto-switch to Professional (public, ticketed or over 150 guests). |
+| 8 | House rules: tick each one | Missing | Includes "No overnight stays". |
+| 9 | Pay: breakdown, service fee, VAT, refundable deposit hold | Partial | Breakdown with add-ons and VAT 15% on the whole subtotal. Missing: service fee line with VAT on the fee, deposit hold, Mada / Apple Pay / STC Pay, "handled by a licensed payment provider", cancellation and refund terms. |
+| 10 | Agreement and waiver: clause cards, signed with an OTP | Missing | |
+| 11 | Confirmed: QR access pass; then check-out photos and a review | Partial | `/confirmation`: reference, summary, next steps, coordinator. Missing: QR pass, address shared 24 h before, assistant greeting (as AI), check-out photos, deposit release, review. |
+
+### Professional renter
+
+| # | Step (handoff) | Status | What exists now / what's missing |
+|---|---|---|---|
+| 1–4 | Describe, pick, space details, date/hours/add-ons | Partial | Shared with Personal (see above). For public events, step 4 must warn about the GEA lead time. |
+| 5 | Individual or business? | Missing | |
+| 6 | Verify the business: CR number, VAT number, signatory through Nafath | Missing | |
+| 7 | Event and permits: public? GEA steps, who applies | Partial | Space page lists likely permit steps (`lib/permits.ts`) with the disclaimer. Missing: the public question, GEA lead time (about 30 working days) with too-soon dates blocked, choice of who applies (own permit, GEA-registered organiser, Masa7a paperwork support add-on). |
+| 8 | Upload documents: insurance, operating plan, vendor list; some by a deadline | Missing | |
+| 9 | Quote and payment: tax invoice, deposit or bank guarantee | Missing | No quote download, tax invoice, bank transfer / SADAD or bank guarantee. |
+| 10 | Contract and waiver, signed by the signatory; booking depends on the permit | Missing | |
+| 11 | Event coordination with a named coordinator; check-out and review | Partial | Confirmation shows a sample coordinator for 80+ guests. Missing: event hub (permit status, crew passes, schedule), check-out, review. |
+
+### Space owner
+
+| # | Step (handoff) | Status | What exists now / what's missing |
+|---|---|---|---|
+| 1 | List your space: type, location, size | Partial | `/owner/list`: type, city, district, size, guests, events, photos, PDPL consent. Missing: owner type (myself / a company / I manage it). Also shows the vacancy-fee line (see Legal). |
+| 2 | Identity and company: Nafath, CR if a company | Missing | |
+| 3 | Right to rent: title deed, or Ejar lease + landlord's written consent | Missing | |
+| 4 | Space licences: municipal licence and Civil Defense approval | Missing | |
+| 5 | Visit and photos by our team | Partial | Copy says our team takes the listing photos for free. Missing: booking the visit. |
+| 6 | Price and calendar: AI price suggestion, open dates, allowed event types, house rules | Partial | `/owner/price` (rule-based suggestion with reasons, accept or adjust) and `/owner/availability` (calendar, close dates). Allowed event types are picked on List. Missing: AI tag, house rules. |
+| 7 | Payouts: IBAN and VAT number, through the payment partner | Missing | `/owner/earnings` shows payouts per sample booking, but there is no payout set-up. |
+| 8 | Owner agreement and waiver: commission 12% (test value) | Missing | |
+| 9 | Listing goes live, with its REGA ad licence number; first request to review | Missing | |
+
+`/owner/earnings` is not one of the nine steps but stays useful for the deck (price suggestion → earnings).
+
+### The four AI features and the AI tag
+
+| Feature | Status | What exists now / what's missing |
+|---|---|---|
+| Venue matching | Partial | Rule-based scorer with "why it fits", tested on the demo briefs. Missing: match score (%) and the AI tag. |
+| Set-up previews | Partial | Prepared AI images, same angle as the empty photo, event chips for the villa, labelled "Concept preview, not a photo". Missing: a visible "AI preview" watermark on each image and the AI tag. |
+| Owner price suggestions | Partial | Rule-based (similar spaces, season, demand), with reasons. Missing: the AI tag. |
+| WhatsApp assistant | Partial | Scripted chat in English and Arabic; hands 80+ guests or "person" to a coordinator; never gives final permit advice. Missing: saying it is AI in its first message (it says "scripted demo"), the AI tag, the after-booking appearance. |
+| AI tag (Lime Pulse pill, Deep Ink "AI") | Missing | The `ai-tag` utility exists in `src/styles/index.css` but no screen uses it yet. |
+
+### Legal rules
+
+| Rule | Status | What exists now / what's missing |
+|---|---|---|
+| REGA FAL licence: "Licensed by REGA (FAL)" + ad licence number per listing | Missing | Neither the footer line nor the listing numbers. |
+| SAMA-licensed payment partner; Masa7a invoices only its fee; deposit is a hold | Missing | Checkout only says "no payment is taken". |
+| No overnight stays at launch | Missing | No house rules; day bookings can run up to 7 days in a row. |
+| Only licensed spaces (municipal licence + Civil Defense; chips on listings) | Partial | `vetted` and `permitReady` flags with "Vetted" and "Permit-ready" badges. Missing: licence data per space, the two chips, filtering matches, owner uploads. Sample data still has a farm (Palm Grove Istiraha) and a heritage house (Old Dammam Courtyard House), which the legal check says come later. |
+| Permit guidance, not guarantees ("public or private?", GEA lead time, block too-soon dates) | Partial | Likely steps with "not final advice, the team confirms permits" everywhere. No "guaranteed" wording found. Missing: the public/private question, lead time and date blocking. |
+| AI labels (watermark, assistant disclosure, AI tag) | Partial | Previews labelled "Concept preview, not a photo". Missing: the "AI preview" watermark, the assistant saying it is AI, AI tags. |
+| PDPL consent screen before sign-in or data collection, with a privacy notice link | Partial | Consent checkbox before confirming a booking and before listing a space. Missing: a consent screen before sign-in, a privacy notice page. |
+| Vacancy fee: no savings promises | Partial | Must fix: Earnings says the payout "helps cover costs like" the vacancy fee, and List mentions the fee next to the commission. Say "new income from idle space, with no long lease" instead. |
+| Cancellation and refund terms on each booking | Missing | |
+| VAT shown on the service fee | Partial | VAT 15% is shown, but on the whole booking; there is no service fee line. |
+
+### Events
+
+| Item | Status | What exists now / what's missing |
+|---|---|---|
+| Start with: meetings and workshops | Done | Business meeting and Workshop. |
+| Start with: hackathons and conferences | Partial | Conference exists (King Fahd Road Office Floor). Hackathon is missing. |
+| Start with: birthdays, new-baby receptions, friends' get-togethers | Partial | Birthday party exists (beach villa). New-baby reception and friends' get-together are missing. |
+| Start with: café quiet-hour bookings | Missing | No café space type, no café sample space, no quiet-hours idea. |
+| Start with: Eid and Ramadan gatherings | Missing | |
+| Professional: company gathering; brand pop-up and launch | Partial | Pop-up, product launch and brand activation exist. Company gathering is covered only by "Corporate offsite" and "Team retreat". |
+| Hold for later: weddings, pool days, football, overnight | Partial | No weddings, football or overnight. Engagement exists (allowed: start with milka and engagements). Pool party is offered as a normal choice and has a villa preview chip; it should be greyed out as "coming later". |
+| Old types not in the handoff list | Partial | Photo shoot, exhibition, private gathering, graduation, sunset dinner, team retreat, corporate offsite. Decide: keep, merge or drop. |
+| Saudi needs in listings and filters: prayer space, parking, separate or women-only areas, evening timing, noise limits | Missing | Only parking spot counts in the data; no filters. |
+| Personal track cap: private, no tickets, up to 150 guests | Missing | |
+
+### Done in the rebrand (for the record)
+
+Tokens, Lexend + Inter (bundled), masa7a logos and favicon, Electric Violet gradient buttons, no coral, contrast rule, sentence-case headlines, "Masa7a" everywhere user-facing, "Idle space, revived." line, booking references `MS7-1234`, CLAUDE.md rules, old handoff archived.
+
+---
+
+## History: Space Revival milestones (M0–M7)
 
 ## M0 · Setup (done)
 
@@ -18,13 +117,13 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 ## M2 · Renter journey (Must) — the core of the demo
 
-- [x] **Describe the event** (`/find`): step by step (event, guests, where and when, budget) or one sentence instead, per `docs/DESIGN.md`. One coral button: *Find my spaces*. (Example briefs and an hours question were not in the picked design.)
+- [x] **Describe the event** (`/find`): step by step (event, guests, where and when, budget) or one sentence instead, per `docs/DESIGN.md`. One main button: *Find my spaces*. (Example briefs and an hours question were not in the picked design.)
 - [x] **`lib/match.ts` + tests — venue matching (AI feature, Lead).** Alpha = transparent rule-based scorer, honestly described:
   - parse free text: guest count, city (English and Arabic: الخبر، الدمام، الظهران), event keywords (launch, shoot, workshop, exhibition, pop-up, graduation, offsite …), budget, hours
   - score each space: event-type fit (`bestFor`), capacity fit (guests ≤ capacity and not lost in a huge space), city, budget fit (estimated cost via `priceBooking`), indoor/AC bonus for hot months
   - return top 3–5 with a score and a one-line **"why it fits"** built from `highlights` and the matched criteria ("Fits 80 guests with room to move · roller door for load-in · within budget at SAR 3,200/day")
 - [x] **Matches** (`/matches`, full-screen photo slider per `docs/DESIGN.md` direction E; earlier version was a ranked list): ranked cards with photo, why-it-fits, price from, capacity, city, Vetted / Permit-ready / Example badges, a small "Smart match" tag. Show the brief at the top with an *Edit* link.
-- [x] **Space page** (`/space/:id`, option A layout in direction E style; previews are labelled placeholders until M3 images are added): photo gallery, capacity, size, hourly + daily price, amenities, badges, sample rating labelled as example, **event preview** (see M3) labelled *Concept preview, not a photo*, "Likely permit steps" list with the disclaimer that the team confirms permits. One coral button: *Book this space*.
+- [x] **Space page** (`/space/:id`, option A layout in direction E style; previews are labelled placeholders until M3 images are added): photo gallery, capacity, size, hourly + daily price, amenities, badges, sample rating labelled as example, **event preview** (see M3) labelled *Concept preview, not a photo*, "Likely permit steps" list with the disclaimer that the team confirms permits. One main button: *Book this space*.
 - [x] **Book** (`/book/:id`, direction E style): date, hourly vs full day (respect `minHours`; nudge with `dayRateIsCheaper`), add-on toggles, live breakdown (space, each add-on, subtotal, VAT 15%, total), PDPL consent checkbox required to confirm.
 - [x] **Confirmation** (`/confirmation`, direction E style): booking reference (fake), summary + breakdown, next steps (permit check, setup visit, day-of), coordinator contact (`SAMPLE_COORDINATOR`), named coordinator when guests ≥ `COORDINATOR_GUEST_THRESHOLD`.
 

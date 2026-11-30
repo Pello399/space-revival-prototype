@@ -3,14 +3,14 @@ import type { Space } from '../data/types'
 
 /**
  * Likely permit steps for an event in a space. A plain checklist, never final advice:
- * every list is shown with PERMIT_DISCLAIMER, and the Space Revival team confirms permits.
+ * every list is shown with PERMIT_DISCLAIMER, and the Masa7a team confirms permits.
  *
- * Source: docs/handoff/Deliverable2_Explanation.txt (permits paragraph): public and ticketed
+ * Source: docs/handoff/archive/Deliverable2_Explanation.txt (permits paragraph) and docs/handoff/masa7a/05_Research/masa7a-legal-check.html: public and ticketed
  * events need General Entertainment Authority permits; safety plans go through the Ministry of
  * Interior; venues through the municipality; small indoor events ~2–3 weeks, larger 4–6+ weeks.
  */
 export const PERMIT_DISCLAIMER =
-  'Likely steps only, not final advice. The Space Revival team confirms the permits for your event.'
+  'Likely steps only, not final advice. The Masa7a team confirms the permits for your event.'
 
 export function likelyPermitSteps(space: Space, guests: number | null): string[] {
   const large = (guests ?? 0) > SMALL_EVENT_MAX_GUESTS

@@ -20,11 +20,11 @@ function Stepper({ label, value, step, onChange, suffix }: { label: string; valu
   const id = `price-${suffix}`
   return (
     <div>
-      <label htmlFor={id} className="e-eyebrow text-[12px] text-muted">{label}</label>
+      <label htmlFor={id} className="e-eyebrow text-[12px] text-slate">{label}</label>
       <div className="mt-2 flex items-stretch">
         <button type="button" className="e-line-btn w-12 justify-center px-0! text-ink" aria-label={`${label}: ${step} less`} onClick={() => onChange(Math.max(step, value - step))}>−</button>
         <div className="flex flex-1 items-center border-y border-ink px-3">
-          <span className="text-muted">SAR</span>
+          <span className="text-slate">SAR</span>
           <input
             id={id}
             type="number"
@@ -35,7 +35,7 @@ function Stepper({ label, value, step, onChange, suffix }: { label: string; valu
             onChange={(e) => onChange(Math.max(0, Math.round(Number(e.target.value))))}
             className="w-full bg-transparent px-2 py-2 text-right text-[22px] font-semibold tabular-nums focus:outline-none"
           />
-          <span className="text-muted">/{suffix}</span>
+          <span className="text-slate">/{suffix}</span>
         </div>
         <button type="button" className="e-line-btn w-12 justify-center px-0! text-ink" aria-label={`${label}: ${step} more`} onClick={() => onChange(value + step)}>+</button>
       </div>
@@ -49,9 +49,9 @@ export default function PriceSuggestion() {
   if (!listing) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
-        <p className="e-eyebrow text-muted">Suggested price</p>
+        <p className="e-eyebrow text-slate">Suggested price</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">List your space first</h1>
-        <p className="mt-4 text-muted">We suggest a price from its type, city and size.</p>
+        <p className="mt-4 text-slate">We suggest a price from its type, city and size.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/owner/list" className="btn-primary h-12 px-6">List your space</Link>
           <button type="button" onClick={() => dispatch({ type: 'setListing', listing: EXAMPLE_LISTING })} className="e-line-btn text-ink">
@@ -93,7 +93,7 @@ function Suggested({ listing }: { listing: OwnerListing }) {
   return (
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
       <OwnerSteps step={2} title="Your suggested price">
-        <p className="e-eyebrow mt-6 text-muted">
+        <p className="e-eyebrow mt-6 text-slate">
           {name} · {SPACE_TYPE_LABEL[listing.type]} · {listing.sizeSqm} m² · {listing.district ? `${listing.district}, ` : ''}{listing.city}
         </p>
       </OwnerSteps>
@@ -102,30 +102,30 @@ function Suggested({ listing }: { listing: OwnerListing }) {
         <div>
           <div className="flex flex-wrap items-end gap-x-14 gap-y-8">
             <div>
-              <p className="e-eyebrow text-[12px] text-muted">Per hour</p>
+              <p className="e-eyebrow text-[12px] text-slate">Per hour</p>
               <p className="e-display mt-2 text-[clamp(64px,8vw,128px)] leading-[0.9] text-ink tabular-nums">{formatSAR(suggestion.hourly)}</p>
             </div>
             <div className="pb-2">
-              <p className="e-eyebrow text-[12px] text-muted">Per day</p>
+              <p className="e-eyebrow text-[12px] text-slate">Per day</p>
               <p className="e-display mt-2 text-[44px] text-ink tabular-nums">{formatSAR(suggestion.daily)}</p>
             </div>
             <div className="pb-2">
-              <p className="e-eyebrow text-[12px] text-muted">Thu–Sat evenings</p>
-              <p className="e-display mt-2 text-[44px] text-ink tabular-nums">{formatSAR(suggestion.peakHourly)}<span className="text-[0.45em] text-muted"> / hour</span></p>
+              <p className="e-eyebrow text-[12px] text-slate">Thu–Sat evenings</p>
+              <p className="e-display mt-2 text-[44px] text-ink tabular-nums">{formatSAR(suggestion.peakHourly)}<span className="text-[0.45em] text-slate"> / hour</span></p>
             </div>
           </div>
 
           <section className="mt-16">
-            <p className="e-eyebrow text-muted">Why this price</p>
+            <p className="e-eyebrow text-slate">Why this price</p>
             <ol className="mt-4">
               {suggestion.reasons.map((r, k) => (
                 <li key={r} className="e-rule flex gap-4 py-4 text-[17px]">
-                  <span className="tabular-nums text-muted">{String(k + 1).padStart(2, '0')}</span>
+                  <span className="tabular-nums text-slate">{String(k + 1).padStart(2, '0')}</span>
                   <span>{r}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-[14px] text-muted">
+            <p className="mt-4 text-[14px] text-slate">
               Smart suggestion: a rule-based estimate from our example spaces, not a valuation. The season and demand factors are
               test values. The team reviews every price with you before the space goes live.
             </p>
@@ -133,14 +133,14 @@ function Suggested({ listing }: { listing: OwnerListing }) {
         </div>
 
         <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">
-          <p className="e-eyebrow text-muted">Your price</p>
-          <p className="mt-1 text-[14px] text-muted">Keep our suggestion or set your own. You can change it any time.</p>
+          <p className="e-eyebrow text-slate">Your price</p>
+          <p className="mt-1 text-[14px] text-slate">Keep our suggestion or set your own. You can change it any time.</p>
           <div className="mt-6 space-y-5">
             <Stepper label="Per hour" value={hourly} step={10} onChange={setHourly} suffix="hour" />
             <Stepper label="Per day" value={daily} step={100} onChange={setDaily} suffix="day" />
           </div>
           {problem ? (
-            <p className="mt-3 text-[14px] text-coral" role="alert">{problem}</p>
+            <p className="mt-3 text-[14px] text-violet" role="alert">{problem}</p>
           ) : (
             <p className="mt-4 text-[14px]">
               A {exampleHours}-hour booking pays you <strong className="tabular-nums">{formatSAR(examplePayout)}</strong> after the{' '}
@@ -148,23 +148,23 @@ function Suggested({ listing }: { listing: OwnerListing }) {
             </p>
           )}
           {changed && (
-            <button type="button" onClick={() => { setHourly(suggestion.hourly); setDaily(suggestion.daily) }} className="mt-3 text-[14px] underline underline-offset-4 hover:text-coral">
+            <button type="button" onClick={() => { setHourly(suggestion.hourly); setDaily(suggestion.daily) }} className="mt-3 text-[14px] underline underline-offset-4 hover:text-violet">
               Back to the suggestion
             </button>
           )}
           <button type="button" onClick={accept} disabled={Boolean(problem)} className="btn-primary mt-6 h-12 w-full">
             {changed ? 'Use my price' : 'Use this price'}
           </button>
-          <p className="mt-3 text-[13px] text-muted">Minimum booking: {OWNER_MIN_HOURS} hours (test value).</p>
+          <p className="mt-3 text-[13px] text-slate">Minimum booking: {OWNER_MIN_HOURS} hours (test value).</p>
         </aside>
       </div>
 
       <section className="pb-24">
-        <p className="e-eyebrow text-muted">Similar example spaces</p>
+        <p className="e-eyebrow text-slate">Similar example spaces</p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left tabular-nums">
             <thead>
-              <tr className="e-eyebrow text-[12px] text-muted">
+              <tr className="e-eyebrow text-[12px] text-slate">
                 <th className="py-3 pr-4 font-semibold">Space</th>
                 <th className="py-3 pr-4 font-semibold">City</th>
                 <th className="py-3 pr-4 text-right font-semibold">Size</th>
@@ -178,7 +178,7 @@ function Suggested({ listing }: { listing: OwnerListing }) {
                   <td className="py-3 pr-4">
                     <Link to={`/space/${s.id}`} className="font-medium hover:underline">{s.name}</Link>{' '}
                     <span className="ml-2 align-middle"><ExampleBadge /></span>
-                    <span className="block text-[13px] text-muted">{SPACE_TYPE_LABEL[s.type]}</span>
+                    <span className="block text-[13px] text-slate">{SPACE_TYPE_LABEL[s.type]}</span>
                   </td>
                   <td className="py-3 pr-4">{s.city}</td>
                   <td className="py-3 pr-4 text-right">{s.sizeSqm} m²</td>

@@ -24,9 +24,9 @@ export function LabIndex() {
     <section className="mx-auto max-w-4xl px-4 md:px-6 py-12">
       <p className="label">Design lab · not linked in the app</p>
       <h2 className="mt-2">Design options</h2>
-      <p className="mt-2 text-muted">Pick one option per screen (or mix parts). Nothing real is built until you choose.</p>
+      <p className="mt-2 text-slate">Pick one option per screen (or mix parts). Nothing real is built until you choose.</p>
       {Object.keys(SCREENS).length === 0 && (
-        <p className="card mt-6 p-5 text-muted">No options waiting for a pick. Decisions so far are in docs/DESIGN.md.</p>
+        <p className="card mt-6 p-5 text-slate">No options waiting for a pick. Decisions so far are in docs/DESIGN.md.</p>
       )}
       {Object.entries(SCREENS).map(([screen, s]) => (
         <div key={screen} className="card mt-6 p-5">
@@ -62,7 +62,7 @@ export function LabOption() {
           </span>
           <nav aria-label="Options" className="flex gap-1 ml-auto">
             {s.options.map((x) => (
-              <NavLink key={x.key} to={`/lab/${screen}/${x.key}`} className={({ isActive }) => `btn-ghost px-3 py-1 ${isActive ? 'text-coral' : ''}`}>
+              <NavLink key={x.key} to={`/lab/${screen}/${x.key}`} className={({ isActive }) => `btn-ghost px-3 py-1 ${isActive ? 'text-violet' : ''}`}>
                 {x.key.toUpperCase()}
               </NavLink>
             ))}

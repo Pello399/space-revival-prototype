@@ -1,13 +1,13 @@
-/* Direction E (docs/DESIGN.md): full-screen photo slider + Céragrès-style sections.
-   Brand tokens only. Poppins Bold caps for headlines (until a narrow display font is confirmed),
-   Inter for body, coral for the single main button and small accents. */
+/* Direction E (docs/DESIGN.md): full-screen photo slider + Céragrès-style sections, in the
+   Masa7a (Fresh Signal) brand. Brand tokens only. Lexend Bold headlines in sentence case
+   (brandbook: no all caps except labels), Inter for body, the Electric Violet gradient for
+   the single main button and solid violet for small accents. */
 
 .e-display {
-  font-family: var(--sr-font-display);
+  font-family: var(--sr-font-head);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.025em;
-  line-height: 0.92;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 .e-eyebrow {
   font-family: var(--sr-font-body);
@@ -31,7 +31,7 @@
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .e-line-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-.e-line-btn:focus-visible { outline: 2px solid var(--sr-teal); outline-offset: 2px; }
+.e-line-btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .e-line-btn .e-arrow {
   display: inline-grid;
   place-items: center;
@@ -47,12 +47,12 @@
   width: 52px;
   height: 52px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--sr-on-accent) 55%, transparent);
-  color: var(--sr-on-accent);
+  border: 1px solid color-mix(in srgb, #FFFFFF 55%, transparent);
+  color: #FFFFFF;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.e-round:hover { background: color-mix(in srgb, var(--sr-on-accent) 14%, transparent); }
-.e-round:focus-visible { outline: 2px solid var(--sr-teal); outline-offset: 2px; }
+.e-round:hover { background: color-mix(in srgb, #FFFFFF 14%, transparent); }
+.e-round:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 /* Slide background layers: next slide expands from its card (clip-path) or fades in */
 .e-layer {
@@ -70,16 +70,17 @@
 .e-rise-2 { animation: e-rise 600ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .e-slide { animation: e-slide 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-/* Placeholders until real photos exist: clearly labelled, brand tokens only */
+/* Placeholders until real photos exist: clearly labelled. Deep Ink with the Electric Violet
+   and Mint Signal end colours from tokens.css (brandbook: the gradient placeholder stands in for photos). */
 .e-ph-empty {
   background:
-    repeating-linear-gradient(135deg, color-mix(in srgb, var(--sr-on-accent) 5%, transparent) 0 1px, transparent 1px 18px),
-    linear-gradient(160deg, color-mix(in srgb, var(--sr-deep) 75%, var(--sr-muted)), var(--sr-deep));
+    repeating-linear-gradient(135deg, color-mix(in srgb, #FFFFFF 5%, transparent) 0 1px, transparent 1px 18px),
+    linear-gradient(160deg, color-mix(in srgb, var(--sr-ink) 75%, var(--sr-slate)), var(--sr-ink));
 }
 .e-ph-preview {
   background:
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--sr-on-accent) 6%, transparent) 0 1px, transparent 1px 18px),
-    linear-gradient(150deg, color-mix(in srgb, var(--sr-coral) 70%, var(--sr-deep)), color-mix(in srgb, var(--sr-plum) 55%, var(--sr-deep)));
+    repeating-linear-gradient(45deg, color-mix(in srgb, #FFFFFF 6%, transparent) 0 1px, transparent 1px 18px),
+    linear-gradient(150deg, color-mix(in srgb, #953EFD 55%, var(--sr-ink)), color-mix(in srgb, #1A8DF9 45%, var(--sr-ink)));
 }
 
 /* Thin rules for the Céragrès sections */

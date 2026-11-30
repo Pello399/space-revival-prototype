@@ -98,7 +98,7 @@ export default function ListSpace() {
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
       <OwnerSteps step={1} title="List your idle space">
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <p className="max-w-2xl text-[18px] leading-[28px] text-muted">
+          <p className="max-w-2xl text-[18px] leading-[28px] text-slate">
             Tell us what you have. We check it, photograph it, suggest a price and fill it with events.
           </p>
           <button type="button" onClick={fillExample} className="e-line-btn text-ink">Fill in an example<span className="e-arrow" aria-hidden>→</span></button>
@@ -108,47 +108,47 @@ export default function ListSpace() {
       <div className="grid gap-16 py-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:py-16">
         <form className="space-y-14" onSubmit={(e) => { e.preventDefault(); submit() }}>
           <fieldset>
-            <legend className="e-eyebrow text-muted">What kind of space</legend>
+            <legend className="e-eyebrow text-slate">What kind of space</legend>
             <div className="mt-4 flex flex-wrap gap-2">
               {SPACE_TYPES.map((t) => (
                 <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={chip(type === t)}>{SPACE_TYPE_LABEL[t]}</button>
               ))}
             </div>
             <label className="mt-6 block max-w-md">
-              <span className="e-eyebrow text-[12px] text-muted">Name it (optional)</span>
+              <span className="e-eyebrow text-[12px] text-slate">Name it (optional)</span>
               <input className="input mt-2 rounded-none" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Al Rakah warehouse" />
             </label>
           </fieldset>
 
           <fieldset>
-            <legend className="e-eyebrow text-muted">Where</legend>
+            <legend className="e-eyebrow text-slate">Where</legend>
             <div className="mt-4 flex flex-wrap gap-2">
               {CITIES.map((c) => (
                 <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={chip(city === c)}>{c}</button>
               ))}
             </div>
             <label className="mt-6 block max-w-md">
-              <span className="e-eyebrow text-[12px] text-muted">District</span>
+              <span className="e-eyebrow text-[12px] text-slate">District</span>
               <input className="input mt-2 rounded-none" value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="e.g. Al Rakah" />
             </label>
           </fieldset>
 
           <fieldset>
-            <legend className="e-eyebrow text-muted">How big</legend>
+            <legend className="e-eyebrow text-slate">How big</legend>
             <div className="mt-4 grid max-w-md grid-cols-2 gap-4">
               <label className="block">
-                <span className="e-eyebrow text-[12px] text-muted">Size in m²</span>
+                <span className="e-eyebrow text-[12px] text-slate">Size in m²</span>
                 <input className="input mt-2 rounded-none tabular-nums" type="number" inputMode="numeric" min={1} value={size} onChange={(e) => setSize(e.target.value)} placeholder="420" />
               </label>
               <label className="block">
-                <span className="e-eyebrow text-[12px] text-muted">Guests (optional)</span>
+                <span className="e-eyebrow text-[12px] text-slate">Guests (optional)</span>
                 <input className="input mt-2 rounded-none tabular-nums" type="number" inputMode="numeric" min={1} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="150" />
               </label>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend className="e-eyebrow text-muted">Available for</legend>
+            <legend className="e-eyebrow text-slate">Available for</legend>
             <div className="mt-4 flex flex-wrap gap-2">
               {EVENT_TYPES.map((e) => (
                 <button key={e} type="button" aria-pressed={availableFor.includes(e)} onClick={() => toggleEvent(e)} className={chip(availableFor.includes(e))}>{EVENT_TYPE_LABEL[e]}</button>
@@ -157,12 +157,12 @@ export default function ListSpace() {
           </fieldset>
 
           <fieldset>
-            <legend className="e-eyebrow text-muted">Photos</legend>
-            <p className="mt-2 text-[14px] text-muted">
+            <legend className="e-eyebrow text-slate">Photos</legend>
+            <p className="mt-2 text-[14px] text-slate">
               A few phone photos help us plan. Our team takes the listing photos for free. In this prototype your photos stay on
               this device; nothing is uploaded.
             </p>
-            <label className="e-line-btn mt-4 cursor-pointer text-ink focus-within:outline-2 focus-within:outline-teal">
+            <label className="e-line-btn mt-4 cursor-pointer text-ink focus-within:outline-2 focus-within:outline-focus">
               Add photos<span className="e-arrow" aria-hidden>+</span>
               <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { addPhotos(e.target.files); e.target.value = '' }} />
             </label>
@@ -171,7 +171,7 @@ export default function ListSpace() {
                 {photos.map((p, k) => (
                   <li key={p.url} className="relative">
                     <img src={p.url} alt={`Your photo ${k + 1}: ${p.name}`} className="aspect-[4/3] w-full object-cover" />
-                    <button type="button" onClick={() => removePhoto(p.url)} aria-label={`Remove photo ${k + 1}`} className="absolute right-1 top-1 grid size-7 place-items-center bg-white text-ink focus-visible:outline-2 focus-visible:outline-teal">×</button>
+                    <button type="button" onClick={() => removePhoto(p.url)} aria-label={`Remove photo ${k + 1}`} className="absolute right-1 top-1 grid size-7 place-items-center bg-white text-ink focus-visible:outline-2 focus-visible:outline-focus">×</button>
                   </li>
                 ))}
               </ul>
@@ -180,14 +180,14 @@ export default function ListSpace() {
         </form>
 
         <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">
-          <p className="e-eyebrow text-muted">What it costs you</p>
+          <p className="e-eyebrow text-slate">What it costs you</p>
           <p className="e-display mt-3 text-[32px] leading-[1.05] text-ink">Free photos and listing. Commission only.</p>
           <ul className="mt-6">
-            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-muted">Listing and photos</span><span>Free</span></li>
-            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-muted">Commission per booking</span><span className="tabular-nums">{Math.round(COMMISSION_RATE * 100)}%*</span></li>
-            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-muted">Vetting, setup, renters</span><span>We handle it</span></li>
+            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Listing and photos</span><span>Free</span></li>
+            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Commission per booking</span><span className="tabular-nums">{Math.round(COMMISSION_RATE * 100)}%*</span></li>
+            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Vetting, setup, renters</span><span>We handle it</span></li>
           </ul>
-          <p className="mt-3 text-[13px] text-muted">
+          <p className="mt-3 text-[13px] text-slate">
             *Test value until our financial brief sets it. Long-vacant buildings can face a fee of up to {Math.round(VACANCY_FEE_MAX * 100)}% of rental value;
             bookings put the space to work.
           </p>
@@ -195,13 +195,13 @@ export default function ListSpace() {
           <label className="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-[20px]">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--sr-ink)]" required />
             <span>
-              I agree that Space Revival processes these details to list and manage my space, under Saudi Arabia's Personal Data
+              I agree that Masa7a processes these details to list and manage my space, under Saudi Arabia's Personal Data
               Protection Law (PDPL).
             </span>
           </label>
           <button type="button" onClick={submit} disabled={missing.length > 0} className="btn-primary mt-6 h-12 w-full">Get my suggested price</button>
-          {missing.length > 0 && <p className="mt-2 text-[13px] text-muted">Still needed: {missing.join(', ')}.</p>}
-          <p className="mt-4 text-[13px] text-muted">Prototype: nothing is sent. The team checks ownership, permits and safety before a space goes live.</p>
+          {missing.length > 0 && <p className="mt-2 text-[13px] text-slate">Still needed: {missing.join(', ')}.</p>}
+          <p className="mt-4 text-[13px] text-slate">Prototype: nothing is sent. The team checks ownership, permits and safety before a space goes live.</p>
         </aside>
       </div>
     </div>
