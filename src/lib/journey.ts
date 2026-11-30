@@ -1,11 +1,12 @@
-import { CITIES, EVENT_TYPES, type BookingUnit, type City, type EventType } from '../config/business'
+import { CITIES, EVENT_TYPES, SPACE_TYPES, type BookingUnit, type City, type EventType, type SpaceType } from '../config/business'
 import { ADDONS } from '../data/addons'
 import { getSpace } from '../data/spaces'
 import type { AddOn } from '../data/types'
 import { priceBooking, validateBooking, type PriceBreakdown } from './pricing'
 
 /**
- * Shared state for the renter journey: Describe → Matches → Space → Book → Confirmation.
+ * Shared state for the renter journey (Describe → Matches → Space → Book → Confirmation)
+ * and the owner journey (List → Price → Availability → Earnings).
  *
  * Only inputs are stored. Anything that can be worked out from them (matches from the
  * brief, the price from the booking) is derived when a screen renders, so editing the
@@ -45,10 +46,29 @@ export interface ConfirmedBooking extends BookingDraft {
   confirmedAt: string
 }
 
+/** The space an owner lists on /owner/list, then prices and opens dates for. Fake: nothing is sent. */
+export interface OwnerListing {
+  name: string
+  type: SpaceType
+  city: City
+  district: string
+  sizeSqm: number
+  capacity: number | null
+  availableFor: EventType[]
+  /** Photos stay on the device as previews; only the count is kept. */
+  photoCount: number
+  /** The rates the owner accepted on /owner/price; null until then. */
+  pricePerHour: number | null
+  pricePerDay: number | null
+  /** 'YYYY-MM-DD' dates the owner closed on /owner/availability. */
+  blockedDates: string[]
+}
+
 export interface JourneyState {
   brief: EventBrief | null
   draft: BookingDraft | null
   confirmed: ConfirmedBooking | null
+  listing: OwnerListing | null
 }
 
 export type JourneyAction =
@@ -57,9 +77,13 @@ export type JourneyAction =
   | { type: 'updateDraft'; patch: Partial<Omit<BookingDraft, 'spaceId'>> }
   /** `reference` and `confirmedAt` come from the caller so the reducer stays pure. */
   | { type: 'confirm'; reference: string; confirmedAt: string }
+  /** Starts (or replaces) the owner's listing; price and blocked dates start empty. */
+  | { type: 'setListing'; listing: Omit<OwnerListing, 'pricePerHour' | 'pricePerDay' | 'blockedDates'> }
+  | { type: 'setOwnerPrice'; pricePerHour: number; pricePerDay: number }
+  | { type: 'toggleBlocked'; date: string }
   | { type: 'reset' }
 
-export const INITIAL_JOURNEY: JourneyState = { brief: null, draft: null, confirmed: null }
+export const INITIAL_JOURNEY: JourneyState = { brief: null, draft: null, confirmed: null, listing: null }
 
 export const EMPTY_BRIEF: EventBrief = {
   eventType: null,
@@ -112,6 +136,20 @@ export function journeyReducer(state: JourneyState, action: JourneyAction): Jour
       }
     }
 
+    case 'setListing':
+      return { ...state, listing: { ...action.listing, availableFor: [...action.listing.availableFor], pricePerHour: null, pricePerDay: null, blockedDates: [] } }
+
+    case 'setOwnerPrice':
+      if (!state.listing || !(action.pricePerHour > 0) || !(action.pricePerDay > 0)) return state
+      return { ...state, listing: { ...state.listing, pricePerHour: action.pricePerHour, pricePerDay: action.pricePerDay } }
+
+    case 'toggleBlocked': {
+      if (!state.listing || !isDate(action.date)) return state
+      const blocked = state.listing.blockedDates
+      const blockedDates = blocked.includes(action.date) ? blocked.filter((d) => d !== action.date) : [...blocked, action.date].sort()
+      return { ...state, listing: { ...state.listing, blockedDates } }
+    }
+
     case 'reset':
       return INITIAL_JOURNEY
   }
@@ -153,7 +191,7 @@ export function loadJourney(storage: StorageLike | undefined): JourneyState {
 export function saveJourney(storage: StorageLike | undefined, state: JourneyState): void {
   if (!storage) return
   try {
-    if (!state.brief && !state.draft && !state.confirmed) storage.removeItem(STORAGE_KEY)
+    if (!state.brief && !state.draft && !state.confirmed && !state.listing) storage.removeItem(STORAGE_KEY)
     else storage.setItem(STORAGE_KEY, JSON.stringify(state))
   } catch {
     // Storage unavailable: the demo still works, it just won't survive a refresh.
@@ -213,7 +251,36 @@ function sanitizeConfirmed(v: unknown): ConfirmedBooking | null {
   }
 }
 
+/** A listing needs a type, a city and a size; anything else is repaired. */
+function sanitizeListing(v: unknown): OwnerListing | null {
+  if (!isObj(v)) return null
+  const type = oneOf(SPACE_TYPES, v.type)
+  const city = oneOf(CITIES, v.city)
+  const sizeSqm = positive(v.sizeSqm)
+  if (!type || !city || !sizeSqm) return null
+  const hour = positive(v.pricePerHour)
+  const day = positive(v.pricePerDay)
+  return {
+    name: typeof v.name === 'string' ? v.name : '',
+    type,
+    city,
+    district: typeof v.district === 'string' ? v.district : '',
+    sizeSqm,
+    capacity: positive(v.capacity),
+    availableFor: Array.isArray(v.availableFor) ? [...new Set(v.availableFor.map((e) => oneOf(EVENT_TYPES, e)).filter((e) => e !== null))] : [],
+    photoCount: positive(v.photoCount) ?? 0,
+    pricePerHour: hour && day ? hour : null,
+    pricePerDay: hour && day ? day : null,
+    blockedDates: Array.isArray(v.blockedDates) ? [...new Set(v.blockedDates.filter(isDate))].sort() : [],
+  }
+}
+
 export function sanitizeJourney(v: unknown): JourneyState {
   if (!isObj(v)) return INITIAL_JOURNEY
-  return { brief: sanitizeBrief(v.brief), draft: sanitizeDraft(v.draft), confirmed: sanitizeConfirmed(v.confirmed) }
+  return {
+    brief: sanitizeBrief(v.brief),
+    draft: sanitizeDraft(v.draft),
+    confirmed: sanitizeConfirmed(v.confirmed),
+    listing: sanitizeListing(v.listing),
+  }
 }

@@ -9,6 +9,14 @@ Brand colours, fonts and logo, as set in `CLAUDE.md` → "Brand" and `docs/hando
 
 ## Decisions
 
+### 2026-11-30 · Owner journey (List → Price → Availability → Earnings)
+- **Picked:** "Build directly in E" (no lab options); the user reviews the result.
+- **All four screens:** a thin numbered step row (01 List · 02 Price · 03 Availability · 04 Earnings, coral underline on the current step), a big all-caps headline, content left and an outline card right (sticky on desktop) holding the one coral button.
+- **List your idle space:** chips for space type, city and "available for" events; plain inputs for name, district, size and guests; photo picker with local previews; a "Fill in an example" outline button; the right card says "Free photos and listing. Commission only." with the PDPL consent and *Get my suggested price*.
+- **Your suggested price:** the hourly rate huge, day rate and Thu–Sat evening rate beside it, numbered "Why this price" reasons, the "similar example spaces" table below; right card with −/+ price steppers, a payout example and *Use this price*.
+- **Open your dates:** month calendar (weeks start Sunday), open = white, closed by the owner = sand with the date struck through, booked example = ink with the event name; month counts and the month's example bookings in the right card; *See my earnings*.
+- **Your earnings:** a totals row (bookings, booking value, commission, payout in big type), the bookings table with commission and payout per booking, a right card with "Free photos and listing. Commission only." and the vacancy-fee note (not legal advice).
+
 ### 2026-11-30 · Example photos and the Space page gallery
 - **Picked:** the user's own brief (photo integration request), built directly in the direction E style.
 - **Images:** AI-generated example images per space, four camera angles: 1 outside, 2 main area, 3 secondary area, 4 smaller room or detail. `public/spaces/<id>/empty-<n>.jpg` and `public/previews/<id>-<event>-<n>.jpg` (the preview is the same angle set up for an event). Max 1920 px wide, JPEG ~82. Alt text for every image lives in `src/data/spaces.ts`.

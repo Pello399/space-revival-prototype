@@ -30,16 +30,16 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 ## M3 · Photos and event previews (Lead feature)
 
-- [ ] Space photos: put 2–4 images per space in `public/spaces/<id>/` and list them in `data/spaces.ts`. Use free-licence stock (Unsplash / Pexels) or the team's own photos; record each source in `public/spaces/CREDITS.md`. The `SpacePhoto` placeholder covers any gaps.
-- [ ] Event previews: for 3–4 headline spaces, a "raw → set up for your event" view. Best demo option: before/after concept images made ahead of time with an image generator and saved in `public/previews/<id>-<event>.jpg`; fallback: an illustrated overlay (SVG) on the raw photo. Always labelled *Concept preview, not a photo*. Mocked: say so in the README.
+- [x] Space photos (4 headline spaces, AI-generated example images, 4 angles each; the other 6 sample spaces keep labelled placeholders): put 2–4 images per space in `public/spaces/<id>/` and list them in `data/spaces.ts`. Use free-licence stock (Unsplash / Pexels) or the team's own photos; record each source in `public/spaces/CREDITS.md`. The `SpacePhoto` placeholder covers any gaps.
+- [x] Event previews (done with prepared AI concept images, same angle as the empty photo, event chips for the villa): for 3–4 headline spaces, a "raw → set up for your event" view. Best demo option: before/after concept images made ahead of time with an image generator and saved in `public/previews/<id>-<event>.jpg`; fallback: an illustrated overlay (SVG) on the raw photo. Always labelled *Concept preview, not a photo*. Mocked: say so in the README.
 
 ## M4 · Owner journey (Should)
 
-- [ ] **List a space** (`/owner/list`): type, city + district, size, photo upload (local preview only), available-for event types, "Free photos and listing. Commission only." PDPL consent.
-- [ ] **`lib/priceSuggestion.ts` + tests — price suggestions (AI feature, Lead):** base = median SAR/m²/hour of similar sample spaces (same type, then same city), × season factor (cooler months Oct–Apr busier, summer quieter), × demand factor (weekend/evening), rounded to friendly numbers; day rate ≈ 7× hourly. Return the reasons as bullet text.
-- [ ] **Suggested price** (`/owner/price`): recommended hourly and daily rate with the reasons and a "similar spaces" comparison; accept or adjust.
-- [ ] **Availability** (`/owner/availability`): month calendar, click to open/block dates, a few sample bookings pre-filled.
-- [ ] **Earnings** (`/owner/earnings`): sample bookings table: gross, commission (`COMMISSION_RATE`, marked test value), payout; month total; a note on offsetting the vacancy fee (up to 5% of rental value).
+- [x] **List a space** (`/owner/list`, direction E style): type, city + district, size, photo upload (local preview only), available-for event types, "Free photos and listing. Commission only." PDPL consent.
+- [x] **`lib/priceSuggestion.ts` + tests — price suggestions (AI feature, Lead):** base = median SAR/m²/hour of similar sample spaces (same type, then same city), × season factor (cooler months Oct–Apr busier, summer quieter), × demand factor (weekend/evening), rounded to friendly numbers; day rate ≈ 7× hourly. Return the reasons as bullet text.
+- [x] **Suggested price** (`/owner/price`, direction E style): recommended hourly and daily rate with the reasons and a "similar spaces" comparison; accept or adjust.
+- [x] **Availability** (`/owner/availability`, direction E style): month calendar, click to open/block dates, a few sample bookings pre-filled.
+- [x] **Earnings** (`/owner/earnings`, direction E style): sample bookings table: gross, commission (`COMMISSION_RATE`, marked test value), payout; month total; a note on offsetting the vacancy fee (up to 5% of rental value).
 
 ## M5 · WhatsApp assistant (Supporting)
 

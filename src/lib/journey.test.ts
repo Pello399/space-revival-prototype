@@ -42,7 +42,7 @@ function memoryStorage(seed: Record<string, string> = {}): StorageLike & { data:
 
 describe('journeyReducer', () => {
   it('starts empty and stores the brief', () => {
-    expect(INITIAL_JOURNEY).toEqual({ brief: null, draft: null, confirmed: null })
+    expect(INITIAL_JOURNEY).toEqual({ brief: null, draft: null, confirmed: null, listing: null })
     expect(run({ type: 'setBrief', brief }).brief).toEqual(brief)
   })
 

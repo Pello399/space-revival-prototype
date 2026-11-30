@@ -1,14 +1,195 @@
-import StubPage from '../../components/StubPage'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import ExampleBadge from '../../components/ExampleBadge'
+import OwnerSteps from '../../components/OwnerSteps'
+import { COMMISSION_RATE, OWNER_MIN_HOURS, SPACE_TYPE_LABEL } from '../../config/business'
+import { EXAMPLE_LISTING } from '../../data/owner'
+import type { OwnerListing } from '../../lib/journey'
+import { perSqmHour, suggestPrice } from '../../lib/priceSuggestion'
+import { formatSAR } from '../../lib/pricing'
+import { useJourney } from '../../state/JourneyContext'
 
-// TODO(prototype): replace this stub with the real screen. See PLAN.md.
-export default function PriceSuggestion() {
+/**
+ * Owner step 2: suggested price. Direction E style. The suggestion comes from
+ * lib/priceSuggestion.ts (rule-based, every factor a TEST value); the owner accepts or adjusts it.
+ */
+
+const MAX_HOURLY_FACTOR = 12
+
+function Stepper({ label, value, step, onChange, suffix }: { label: string; value: number; step: number; onChange: (n: number) => void; suffix: string }) {
+  const id = `price-${suffix}`
   return (
-    <StubPage
-      journey="Owner"
-      step={2}
-      title="Suggested price"
-      mustShow={["Recommended hourly and daily rates (AI price suggestions, Lead feature)", "Reasons: season (cooler months busier), demand, similar sample spaces", "Owner can accept or adjust"]}
-      next={{ to: "/owner/availability", label: "Set availability" }}
-    />
+    <div>
+      <label htmlFor={id} className="e-eyebrow text-[12px] text-muted">{label}</label>
+      <div className="mt-2 flex items-stretch">
+        <button type="button" className="e-line-btn w-12 justify-center px-0! text-ink" aria-label={`${label}: ${step} less`} onClick={() => onChange(Math.max(step, value - step))}>−</button>
+        <div className="flex flex-1 items-center border-y border-ink px-3">
+          <span className="text-muted">SAR</span>
+          <input
+            id={id}
+            type="number"
+            inputMode="numeric"
+            min={step}
+            step={step}
+            value={value || ''}
+            onChange={(e) => onChange(Math.max(0, Math.round(Number(e.target.value))))}
+            className="w-full bg-transparent px-2 py-2 text-right text-[22px] font-semibold tabular-nums focus:outline-none"
+          />
+          <span className="text-muted">/{suffix}</span>
+        </div>
+        <button type="button" className="e-line-btn w-12 justify-center px-0! text-ink" aria-label={`${label}: ${step} more`} onClick={() => onChange(value + step)}>+</button>
+      </div>
+    </div>
+  )
+}
+
+export default function PriceSuggestion() {
+  const { state, dispatch } = useJourney()
+  const listing = state.listing
+  if (!listing) {
+    return (
+      <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
+        <p className="e-eyebrow text-muted">Suggested price</p>
+        <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">List your space first</h1>
+        <p className="mt-4 text-muted">We suggest a price from its type, city and size.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/owner/list" className="btn-primary h-12 px-6">List your space</Link>
+          <button type="button" onClick={() => dispatch({ type: 'setListing', listing: EXAMPLE_LISTING })} className="e-line-btn text-ink">
+            Use the example warehouse<span className="e-arrow" aria-hidden>→</span>
+          </button>
+        </div>
+      </section>
+    )
+  }
+  return <Suggested key={`${listing.type}-${listing.city}-${listing.sizeSqm}`} listing={listing} />
+}
+
+function Suggested({ listing }: { listing: OwnerListing }) {
+  const { dispatch } = useJourney()
+  const navigate = useNavigate()
+  const month = new Date().getMonth() + 1
+  const suggestion = useMemo(() => suggestPrice({ type: listing.type, city: listing.city, sizeSqm: listing.sizeSqm }, month), [listing, month])
+  const [hourly, setHourly] = useState(listing.pricePerHour ?? suggestion.hourly)
+  const [daily, setDaily] = useState(listing.pricePerDay ?? suggestion.daily)
+
+  const name = listing.name || `Your ${SPACE_TYPE_LABEL[listing.type].toLowerCase()}`
+  const changed = hourly !== suggestion.hourly || daily !== suggestion.daily
+  const problem =
+    !(hourly > 0) || !(daily > 0)
+      ? 'Set both prices.'
+      : daily <= hourly * OWNER_MIN_HOURS
+        ? `A day should cost more than the ${OWNER_MIN_HOURS}-hour minimum (${formatSAR(hourly * OWNER_MIN_HOURS)}).`
+        : daily >= hourly * MAX_HOURLY_FACTOR
+          ? `A day should cost less than ${MAX_HOURLY_FACTOR} hours (${formatSAR(hourly * MAX_HOURLY_FACTOR)}).`
+          : null
+  const exampleHours = 4
+  const examplePayout = hourly * exampleHours * (1 - COMMISSION_RATE)
+  const accept = () => {
+    if (problem) return
+    dispatch({ type: 'setOwnerPrice', pricePerHour: hourly, pricePerDay: daily })
+    navigate('/owner/availability')
+  }
+
+  return (
+    <div className="mx-auto max-w-[1440px] px-5 md:px-12">
+      <OwnerSteps step={2} title="Your suggested price">
+        <p className="e-eyebrow mt-6 text-muted">
+          {name} · {SPACE_TYPE_LABEL[listing.type]} · {listing.sizeSqm} m² · {listing.district ? `${listing.district}, ` : ''}{listing.city}
+        </p>
+      </OwnerSteps>
+
+      <div className="grid gap-16 py-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:py-16">
+        <div>
+          <div className="flex flex-wrap items-end gap-x-14 gap-y-8">
+            <div>
+              <p className="e-eyebrow text-[12px] text-muted">Per hour</p>
+              <p className="e-display mt-2 text-[clamp(64px,8vw,128px)] leading-[0.9] text-ink tabular-nums">{formatSAR(suggestion.hourly)}</p>
+            </div>
+            <div className="pb-2">
+              <p className="e-eyebrow text-[12px] text-muted">Per day</p>
+              <p className="e-display mt-2 text-[44px] text-ink tabular-nums">{formatSAR(suggestion.daily)}</p>
+            </div>
+            <div className="pb-2">
+              <p className="e-eyebrow text-[12px] text-muted">Thu–Sat evenings</p>
+              <p className="e-display mt-2 text-[44px] text-ink tabular-nums">{formatSAR(suggestion.peakHourly)}<span className="text-[0.45em] text-muted"> / hour</span></p>
+            </div>
+          </div>
+
+          <section className="mt-16">
+            <p className="e-eyebrow text-muted">Why this price</p>
+            <ol className="mt-4">
+              {suggestion.reasons.map((r, k) => (
+                <li key={r} className="e-rule flex gap-4 py-4 text-[17px]">
+                  <span className="tabular-nums text-muted">{String(k + 1).padStart(2, '0')}</span>
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-[14px] text-muted">
+              Smart suggestion: a rule-based estimate from our example spaces, not a valuation. The season and demand factors are
+              test values. The team reviews every price with you before the space goes live.
+            </p>
+          </section>
+        </div>
+
+        <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">
+          <p className="e-eyebrow text-muted">Your price</p>
+          <p className="mt-1 text-[14px] text-muted">Keep our suggestion or set your own. You can change it any time.</p>
+          <div className="mt-6 space-y-5">
+            <Stepper label="Per hour" value={hourly} step={10} onChange={setHourly} suffix="hour" />
+            <Stepper label="Per day" value={daily} step={100} onChange={setDaily} suffix="day" />
+          </div>
+          {problem ? (
+            <p className="mt-3 text-[14px] text-coral" role="alert">{problem}</p>
+          ) : (
+            <p className="mt-4 text-[14px]">
+              A {exampleHours}-hour booking pays you <strong className="tabular-nums">{formatSAR(examplePayout)}</strong> after the{' '}
+              {Math.round(COMMISSION_RATE * 100)}% commission (test value).
+            </p>
+          )}
+          {changed && (
+            <button type="button" onClick={() => { setHourly(suggestion.hourly); setDaily(suggestion.daily) }} className="mt-3 text-[14px] underline underline-offset-4 hover:text-coral">
+              Back to the suggestion
+            </button>
+          )}
+          <button type="button" onClick={accept} disabled={Boolean(problem)} className="btn-primary mt-6 h-12 w-full">
+            {changed ? 'Use my price' : 'Use this price'}
+          </button>
+          <p className="mt-3 text-[13px] text-muted">Minimum booking: {OWNER_MIN_HOURS} hours (test value).</p>
+        </aside>
+      </div>
+
+      <section className="pb-24">
+        <p className="e-eyebrow text-muted">Similar example spaces</p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left tabular-nums">
+            <thead>
+              <tr className="e-eyebrow text-[12px] text-muted">
+                <th className="py-3 pr-4 font-semibold">Space</th>
+                <th className="py-3 pr-4 font-semibold">City</th>
+                <th className="py-3 pr-4 text-right font-semibold">Size</th>
+                <th className="py-3 pr-4 text-right font-semibold">Per hour</th>
+                <th className="py-3 text-right font-semibold">Per m² per hour</th>
+              </tr>
+            </thead>
+            <tbody>
+              {suggestion.comparables.map((s) => (
+                <tr key={s.id} className="e-rule">
+                  <td className="py-3 pr-4">
+                    <Link to={`/space/${s.id}`} className="font-medium hover:underline">{s.name}</Link>{' '}
+                    <span className="ml-2 align-middle"><ExampleBadge /></span>
+                    <span className="block text-[13px] text-muted">{SPACE_TYPE_LABEL[s.type]}</span>
+                  </td>
+                  <td className="py-3 pr-4">{s.city}</td>
+                  <td className="py-3 pr-4 text-right">{s.sizeSqm} m²</td>
+                  <td className="py-3 pr-4 text-right">{formatSAR(s.pricePerHour)}</td>
+                  <td className="py-3 text-right">{formatSAR(Math.round(perSqmHour(s) * 100) / 100)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   )
 }
