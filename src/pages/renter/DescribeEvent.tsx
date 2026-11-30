@@ -47,6 +47,7 @@ export default function DescribeEvent() {
   if (mode === 'text') {
     return (
       <section className="mx-auto max-w-3xl px-4 md:px-6 py-10 md:py-16">
+        <h1 className="sr-only">Describe your event</h1>
         <p className="label">Find a venue</p>
         <h2 className="mt-2">Describe your event in one sentence</h2>
         <p className="mt-1 text-muted">What it is, how many guests, which city and your budget in SAR.</p>
@@ -70,6 +71,7 @@ export default function DescribeEvent() {
   const last = step === STEPS.length - 1
   return (
     <section className="mx-auto max-w-3xl px-4 md:px-6 py-10 md:py-16">
+      <h1 className="sr-only">Describe your event</h1>
       <div className="flex gap-2" aria-hidden>
         {STEPS.map((s, i) => <div key={s} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-ink' : 'bg-line'}`} />)}
       </div>
