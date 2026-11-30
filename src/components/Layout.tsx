@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useJourney } from '../state/JourneyContext'
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
@@ -7,6 +8,11 @@ const navLink = ({ isActive }: { isActive: boolean }) =>
 export default function Layout() {
   const { dispatch } = useJourney()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  // Each new screen starts at the top (e.g. a space opened from the bottom of Home).
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   /** Clears the brief, booking draft and confirmation so the next demo starts clean. */
   const resetDemo = () => {
     dispatch({ type: 'reset' })

@@ -7,4 +7,6 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  // Always revalidate, so the demo laptop never shows an old cached build after a rebuild.
+  preview: { headers: { 'Cache-Control': 'no-cache' } },
 })
