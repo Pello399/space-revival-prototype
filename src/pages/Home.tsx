@@ -1,145 +1,484 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import AiTag from '../components/AiTag'
 import ExampleBadge from '../components/ExampleBadge'
-import { SPACE_TYPE_LABEL } from '../config/business'
-import { SPACES } from '../data/spaces'
-import { formatSAR } from '../lib/pricing'
 import SpaceImage from '../components/SpaceImage'
-import { hasPhotos } from '../lib/photos'
+import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../config/business'
+import { SPACES } from '../data/spaces'
+import type { Space } from '../data/types'
+import { heroShot } from '../lib/photos'
+import { formatSAR } from '../lib/pricing'
+import { useJourney } from '../state/JourneyContext'
+import '../styles/home.css'
 
 /**
- * Home, direction E (docs/DESIGN.md): a light full-screen slider cycling featured example spaces,
- * then Céragrès-style sections below the first screen.
+ * Masa7a landing page: Mint Signal → Cloud stage, 4 architectural grid lines,
+ * integrated 3-column glass nav with one Electric Violet CTA, rising hero visual,
+ * cycling empty → AI set-up preview card, and "Spaces, revived" before/after grid.
  */
 
-const CYCLE_MS = 5000
-const pad = (n: number) => String(n).padStart(2, '0')
+const FEATURED_IDS = ['rakah-warehouse', 'corniche-rooftop', 'khobar-office-floor', 'beach-villa'] as const
+const HAS_HERO_CUTOUT = Object.keys(import.meta.glob('../../public/hero/building-cutout.png')).length > 0
 
-const STEPS = [
-  ['Describe', 'Answer four quick questions about your event, or type it in one sentence'],
-  ['Match', 'See the three to five spaces that fit, each with its reasons and a price'],
-  ['Preview', 'See the raw space set up for your event before you book'],
-  ['Book', 'By the hour or the day, with furniture, lighting, AV, cleaning or security'],
+const EMPTY_PHASE_MS = 2200
+const PREVIEW_PHASE_MS = 3200
+
+const HERO_LINES = [
+  { words: ['IDLE', 'SPACES'], indent: true },
+  { words: ['IDLE', 'HOURS'], indent: false },
+  { words: ['REVIVED'], indent: false },
 ] as const
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export default function Home() {
-  // Spaces with example images first, so the slider and the grid lead with them.
-  const byPhotos = useMemo(() => SPACES.filter(hasPhotos).concat(SPACES.filter((s) => !hasPhotos(s))), [])
-  const slides = byPhotos.slice(0, 4)
-  const grid = byPhotos.slice(0, 6)
-  const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const n = slides.length
+  const { state } = useJourney()
+  const spaces = useMemo(
+    () => FEATURED_IDS.map((id) => SPACES.find((s) => s.id === id)).filter((s): s is Space => Boolean(s)),
+    [],
+  )
 
+  const [useCutout, setUseCutout] = useState(HAS_HERO_CUTOUT)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [signInOpen, setSignInOpen] = useState(false)
+
+  // Bottom-left preview card cycling state
+  const [activeIdx, setActiveIdx] = useState(0)
+  const [cardPreview, setCardPreview] = useState(false)
+  const [cardPaused, setCardPaused] = useState(false)
+
+  // Section 2 scroll reveal & before/after states
+  const revivedRef = useRef<HTMLHeadingElement>(null)
+  const [revivedVisible, setRevivedVisible] = useState(() => prefersReducedMotion())
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [toggledIds, setToggledIds] = useState<Record<string, boolean>>({})
+
+  // Close mobile drawer or Sign-in modal on Escape
   useEffect(() => {
-    if (paused) return
-    const t = setTimeout(() => setI((x) => (x + 1) % n), CYCLE_MS)
-    return () => clearTimeout(t)
-  }, [i, paused, n])
+    if (!menuOpen && !signInOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        setSignInOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen, signInOpen])
 
-  const s = slides[i]
+  // Auto-cycle empty → AI set-up preview across the 4 example spaces.
+  // Hovering/focusing holds on the revealed set-up preview without blocking the initial reveal.
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    if (cardPreview && cardPaused) return
+    const ms = cardPreview ? PREVIEW_PHASE_MS : EMPTY_PHASE_MS
+    const t = setTimeout(() => {
+      if (cardPreview) {
+        setCardPreview(false)
+        setActiveIdx((i) => (i + 1) % spaces.length)
+      } else {
+        setCardPreview(true)
+      }
+    }, ms)
+    return () => clearTimeout(t)
+  }, [activeIdx, cardPreview, cardPaused, spaces.length])
+
+  // Scroll-triggered reveal for "Spaces, revived"
+  useEffect(() => {
+    if (revivedVisible) return
+    const el = revivedRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setRevivedVisible(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setRevivedVisible(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.05 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [revivedVisible])
+
+  const activeSpace = spaces[activeIdx] ?? spaces[0]
+  const activeShot = heroShot(activeSpace, null)
+  const exploreTarget = state.brief ? '/matches' : '/find'
+
+  const jumpToSpace = (idx: number) => {
+    if (idx === activeIdx && prefersReducedMotion()) {
+      setCardPreview((v) => !v)
+      return
+    }
+    setActiveIdx(idx)
+    setCardPreview(false)
+  }
+
+  const toggleCardReveal = (id: string) => {
+    setToggledIds((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
+
+  let wordCounter = 0
 
   return (
-    <>
-      <section
-        aria-roledescription="carousel"
-        aria-label="Example spaces"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        className="relative h-[calc(100svh-var(--e-chrome,104px))] min-h-[600px] overflow-hidden bg-deep text-on-accent"
-      >
-        {slides.map((sp, k) => (
-          <div key={sp.id} className={`e-crossfade absolute inset-0 ${k === i ? 'opacity-100' : 'opacity-0'}`} aria-hidden={k !== i}>
-            <SpaceImage space={sp} kind="empty" labelAt="right" className="absolute inset-0 h-full w-full" />
-          </div>
-        ))}
-        <div aria-hidden className="absolute inset-0 bg-linear-to-r from-deep/85 via-deep/40 to-transparent" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-deep/80 to-transparent" />
+    <div className="home-stage">
+      {/* 4 vertical architectural grid lines */}
+      <div aria-hidden="true" className="home-grid-lines">
+        <span className="home-grid-line home-grid-line--1" />
+        <span className="home-grid-line home-grid-line--2" />
+        <span className="home-grid-line home-grid-line--3" />
+        <span className="home-grid-line home-grid-line--4" />
+      </div>
 
-        <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col px-5 pt-10 pb-6 md:px-12 md:pb-8">
-          <div className="flex flex-1 flex-col justify-center">
-            <p className="e-eyebrow text-on-accent/75">Al Khobar · Dammam · Dhahran</p>
-            <h1 className="e-display mt-4 text-[clamp(52px,8vw,128px)] text-on-accent">Idle space, revived.</h1>
-            <p className="mt-6 max-w-xl text-[18px] leading-[28px] text-on-accent/85">
-              Book distinctive venues in the Eastern Province by the hour, with permit guidance and set-up
-              handled.
+      {/* Header / Nav */}
+      <header className="home-header">
+        <Link to="/" aria-label="Masa7a home" className="home-nav-in home-nav-in--1 focus-ring justify-self-start rounded-chip">
+          <img src="./logos/masa7a-lockup-horizontal.svg" alt="masa7a" className="h-[26px] w-auto sm:h-7 md:h-9" />
+        </Link>
+
+        <nav aria-label="Main" className="home-glass-nav home-nav-in home-nav-in--2 justify-self-center">
+          <Link to="/find" className="home-glass-pill focus-ring">Find a venue</Link>
+          <Link to="/owner/list" className="home-glass-pill focus-ring">List your space</Link>
+          <Link to="/assistant" className="home-glass-pill focus-ring">Assistant</Link>
+          <button type="button" onClick={() => setSignInOpen(true)} className="home-glass-pill focus-ring">
+            Sign in
+          </button>
+        </nav>
+
+        <div className="home-nav-in home-nav-in--3 flex items-center gap-2 justify-self-end">
+          <Link to="/find" className="btn-primary min-h-[44px] px-3.5 py-2 text-[13px] whitespace-nowrap md:h-12 md:px-6 md:text-[15px]">
+            Describe your event
+          </Link>
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="home-mobile-menu"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="home-mobile-menu-btn focus-ring"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              {menuOpen ? (
+                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              ) : (
+                <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              )}
+            </svg>
+          </button>
+        </div>
+
+        {menuOpen && (
+          <nav id="home-mobile-menu" aria-label="Mobile navigation" className="home-mobile-drawer">
+            <Link to="/find" onClick={() => setMenuOpen(false)} className="home-glass-pill focus-ring">Find a venue</Link>
+            <Link to="/owner/list" onClick={() => setMenuOpen(false)} className="home-glass-pill focus-ring">List your space</Link>
+            <Link to="/assistant" onClick={() => setMenuOpen(false)} className="home-glass-pill focus-ring">Assistant</Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                setSignInOpen(true)
+              }}
+              className="home-glass-pill focus-ring text-left"
+            >
+              Sign in
+            </button>
+          </nav>
+        )}
+      </header>
+
+      {/* Hero Section */}
+      <section aria-label="Masa7a overview" className="home-hero">
+        <img
+          src={useCutout ? './hero/building-cutout.png' : './spaces/rakah-warehouse/empty-1.jpg'}
+          alt=""
+          aria-hidden="true"
+          onError={() => {
+            if (useCutout) setUseCutout(false)
+          }}
+          className={`home-hero-visual ${useCutout ? '' : 'home-hero-visual--fallback'}`}
+        />
+
+        <div className="home-hero-inner">
+          <h1 className="home-h1">
+            {HERO_LINES.map((line, lineIdx) => (
+              <span key={lineIdx} className={`home-h1-line ${line.indent ? 'home-h1-line--indent' : ''}`}>
+                {line.words.map((word, wIdx) => {
+                  const delay = 0.14 + wordCounter * 0.11
+                  wordCounter += 1
+                  return (
+                    <span key={word}>
+                      <span className="home-word" style={{ animationDelay: `${delay}s` }}>
+                        {word}
+                      </span>
+                      {wIdx < line.words.length - 1 ? ' ' : ''}
+                    </span>
+                  )
+                })}
+              </span>
+            ))}
+          </h1>
+
+          <div className="home-tagline-wrap">
+            <p className="text-[16px] leading-[25px] font-medium text-ink md:text-[18px] md:leading-[28px]">
+              Warehouses, shops, rooftops and cafés in Dammam, Al Khobar and Dhahran, made event-ready and booked by the hour.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/find" className="btn-primary h-12 px-6">Describe your event</Link>
-              <Link to="/owner/list" className="e-line-btn text-on-accent">List your idle space<span className="e-arrow" aria-hidden>→</span></Link>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 md:gap-6">
-            <div key={s.id} className="e-rise mr-auto flex min-w-0 items-center gap-3">
-              <span className="e-eyebrow truncate text-on-accent/80">{s.name} · {s.city}</span>
-              <ExampleBadge />
-            </div>
-            <button type="button" className="e-round" aria-label="Previous space" onClick={() => setI((i - 1 + n) % n)}>←</button>
-            <button type="button" className="e-round" aria-label="Next space" onClick={() => setI((i + 1) % n)}>→</button>
-            <div className="relative hidden h-px w-40 bg-on-accent/30 md:block">
-              <div className="absolute inset-0 origin-left bg-violet-light transition-transform duration-500" style={{ transform: `scaleX(${(i + 1) / n})` }} />
-            </div>
-            <p className="e-display text-[40px] tabular-nums md:text-[56px]">
-              {pad(i + 1)}<span className="ml-2 text-[0.45em] text-on-accent/55">/ {pad(n)}</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Below the first screen: Céragrès-style sections */}
-      <section className="mx-auto max-w-[1440px] px-5 py-24 md:px-12 md:py-32">
-        <p className="e-eyebrow text-slate">What we do</p>
-        <h2 className="e-display mt-6 max-w-5xl text-[clamp(36px,5.2vw,80px)] text-ink">
-          We turn idle spaces into venues you book by the hour
-        </h2>
-        <div className="mt-10 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
-          <p className="max-w-2xl text-[18px] leading-[30px] text-slate">
-            We vet each space for ownership, permits, safety and access, help set it up, and coordinate
-            the booking, the vendors and the cleanup. One point of contact from brief to day-of.
-          </p>
-          <Link to="/find" className="e-line-btn text-ink">Find a venue<span className="e-arrow" aria-hidden>→</span></Link>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1440px] px-5 pb-24 md:px-12 md:pb-32">
-        <p className="e-eyebrow text-slate">How it works</p>
-        <ol className="mt-8 grid gap-10 md:grid-cols-4 md:gap-8">
-          {STEPS.map(([title, text], k) => (
-            <li key={title} className="e-rule pt-6">
-              <p className="e-display text-[56px] text-ink/20 tabular-nums">{pad(k + 1)}</p>
-              <p className="e-eyebrow mt-4 text-ink">{title}</p>
-              <p className="mt-2 text-slate">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="mx-auto max-w-[1440px] px-5 pb-28 md:px-12 md:pb-36">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="e-eyebrow text-slate">{SPACES.length} example spaces · 3 cities</p>
-            <h2 className="e-display mt-4 text-[clamp(36px,5.2vw,80px)] text-ink">Example spaces</h2>
-          </div>
-          <Link to="/find" className="e-line-btn text-ink">Describe your event<span className="e-arrow" aria-hidden>→</span></Link>
-        </div>
-        <div className="mt-12 grid gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-          {grid.map((sp) => (
-            <Link key={sp.id} to={`/space/${sp.id}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
-              <div className="overflow-hidden">
-                <SpaceImage space={sp} kind="empty" compact lazy className="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-[1.02]" />
-              </div>
-              <div className="e-rule mt-4 flex items-center justify-between gap-3 pt-3">
-                <span className="e-eyebrow text-[12px] text-slate">{SPACE_TYPE_LABEL[sp.type]} · {sp.sizeSqm} m² · {sp.city}</span>
-                <ExampleBadge />
-              </div>
-              <p className="e-display mt-3 text-[26px] text-ink">{sp.name}</p>
-              <p className="mt-1 text-slate">Up to {sp.capacity} guests · from {formatSAR(sp.pricePerHour)} / hour</p>
+            <Link to={exploreTarget} className="home-explore-link focus-ring">
+              <span>Explore spaces</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </Link>
-          ))}
+          </div>
+        </div>
+
+        {/* Bottom-left cycling AI set-up preview card */}
+        <aside
+          aria-label="Example AI set-up preview switcher"
+          onMouseEnter={() => setCardPaused(true)}
+          onMouseLeave={() => setCardPaused(false)}
+          onFocusCapture={() => setCardPaused(true)}
+          onBlurCapture={() => setCardPaused(false)}
+          className="home-preview-card"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <AiTag>
+              <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.06em] text-slate">
+                {cardPreview ? 'Set up' : 'Empty'}
+              </span>
+            </AiTag>
+            <ExampleBadge />
+          </div>
+
+          <Link
+            to={`/space/${activeSpace.id}`}
+            aria-label={`Open ${activeSpace.name}`}
+            className="focus-ring relative block aspect-[16/10] overflow-hidden rounded-[10px] bg-deep"
+          >
+            <SpaceImage
+              space={activeSpace}
+              kind="empty"
+              angle={activeShot.angle}
+              compact
+              className="absolute inset-0 h-full w-full"
+            />
+            <div
+              className={`home-crossfade absolute inset-0 ${cardPreview ? 'opacity-100' : 'opacity-0'}`}
+              aria-hidden={!cardPreview}
+            >
+              <SpaceImage
+                space={activeSpace}
+                kind="preview"
+                angle={activeShot.angle}
+                event={activeShot.event}
+                compact
+                className="h-full w-full"
+              />
+            </div>
+          </Link>
+
+          <p className="mt-2.5 text-[13px] leading-[18px] font-semibold text-ink">
+            See your event before you book
+          </p>
+          <p className="truncate text-[12px] leading-[16px] text-slate">
+            {activeSpace.name} · {activeSpace.city}
+          </p>
+
+          <div className="home-progress-row" role="tablist" aria-label="Preview spaces">
+            {spaces.map((sp, idx) => {
+              const isActive = idx === activeIdx
+              return (
+                <button
+                  key={sp.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Show ${sp.name}`}
+                  onClick={() => jumpToSpace(idx)}
+                  className={`home-progress-btn focus-ring rounded-full ${isActive ? 'is-active' : ''}`}
+                >
+                  <span className="home-progress-track" />
+                </button>
+              )
+            })}
+          </div>
+        </aside>
+      </section>
+
+      {/* Section 2 — Spaces, revived */}
+      <section aria-labelledby="spaces-revived-heading" className="home-revived">
+        <div className="home-revived-grid">
+          <div className="md:sticky md:top-10">
+            <p className="label text-ink">Example spaces · 3 cities</p>
+            <h2
+              id="spaces-revived-heading"
+              ref={revivedRef}
+              className="mt-3 font-display text-[clamp(34px,4vw,56px)] leading-[1.02] font-bold tracking-[-0.025em] text-ink"
+            >
+              <span className={`home-scroll-word ${revivedVisible ? 'is-visible' : ''}`}>Spaces,</span>{' '}
+              <span
+                className={`home-scroll-word ${revivedVisible ? 'is-visible' : ''}`}
+                style={{ transitionDelay: '120ms' }}
+              >
+                revived
+              </span>
+            </h2>
+            <p className="mt-4 max-w-sm text-[15px] leading-[24px] text-slate">
+              Hover on desktop or tap on mobile to switch each example space between its empty shell and an AI set-up preview.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <AiTag>
+                <span className="caption">Concept preview, not a photo</span>
+              </AiTag>
+            </div>
+          </div>
+
+          <div className="home-cards-track">
+            {spaces.map((sp) => {
+              const shot = heroShot(sp, null)
+              const showPreview = Boolean(toggledIds[sp.id]) || hoveredId === sp.id
+              const eventLabel = shot.event ? EVENT_TYPE_LABEL[shot.event] : 'Event'
+
+              return (
+                <article
+                  key={sp.id}
+                  onMouseEnter={() => setHoveredId(sp.id)}
+                  onMouseLeave={() => setHoveredId((cur) => (cur === sp.id ? null : cur))}
+                  className="home-revived-card"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-deep">
+                    <button
+                      type="button"
+                      aria-pressed={showPreview}
+                      aria-label={
+                        showPreview
+                          ? `Showing AI set-up preview for ${sp.name}. Activate to show empty space.`
+                          : `Showing empty ${sp.name}. Activate to preview AI set-up.`
+                      }
+                      onClick={() => toggleCardReveal(sp.id)}
+                      className="focus-ring relative block h-full w-full cursor-pointer text-left"
+                    >
+                      <SpaceImage
+                        space={sp}
+                        kind="empty"
+                        angle={shot.angle}
+                        compact
+                        lazy
+                        className="absolute inset-0 h-full w-full"
+                      />
+                      <div
+                        className={`home-crossfade absolute inset-0 ${showPreview ? 'opacity-100' : 'opacity-0'}`}
+                        aria-hidden={!showPreview}
+                      >
+                        <SpaceImage
+                          space={sp}
+                          kind="preview"
+                          angle={shot.angle}
+                          event={shot.event}
+                          compact
+                          lazy
+                          className="h-full w-full"
+                        />
+                      </div>
+                      <span className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-3 py-1 text-[11px] font-semibold text-ink shadow-1 backdrop-blur-sm">
+                        {showPreview ? (
+                          <>
+                            <span className="ai-tag">AI</span>
+                            <span>{eventLabel} preview</span>
+                          </>
+                        ) : (
+                          <span>Empty · hover or tap</span>
+                        )}
+                      </span>
+                    </button>
+                  </div>
+
+                  <Link
+                    to={`/space/${sp.id}`}
+                    className="focus-ring flex flex-1 flex-col justify-between p-5 hover:bg-cloud/40"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="label text-slate">
+                          {SPACE_TYPE_LABEL[sp.type]} · {sp.city}
+                        </span>
+                        <ExampleBadge />
+                      </div>
+                      <h3 className="mt-2 font-display text-[20px] leading-[26px] font-semibold text-ink">
+                        {sp.name}
+                      </h3>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-[14px] text-slate">
+                      <span>Up to {sp.capacity} guests</span>
+                      <span className="font-semibold text-ink">
+                        {formatSAR(sp.pricePerHour)} / hour →
+                      </span>
+                    </div>
+                  </Link>
+                </article>
+              )
+            })}
+          </div>
         </div>
       </section>
-    </>
+
+      {/* Lightweight prototype Sign-in modal */}
+      {signInOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="home-signin-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-deep/55 p-4 backdrop-blur-sm"
+        >
+          <div className="card w-full max-w-md p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="label text-slate">Alpha prototype</p>
+                <h2 id="home-signin-title" className="mt-1 font-display text-[24px] leading-[30px] font-bold text-ink">
+                  Sign in with Nafath
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close sign in dialog"
+                onClick={() => setSignInOpen(false)}
+                className="btn-ghost min-h-[44px] min-w-[44px] justify-center"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="mt-3 text-[15px] leading-[23px] text-slate">
+              Accounts and Nafath sign-in are mocked in this prototype. Choose a journey below to walk through the renter or owner flow with sample data.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/find"
+                onClick={() => setSignInOpen(false)}
+                className="btn-secondary min-h-[44px] flex-1"
+              >
+                Book a space
+              </Link>
+              <Link
+                to="/owner/list"
+                onClick={() => setSignInOpen(false)}
+                className="btn-secondary min-h-[44px] flex-1"
+              >
+                List your space
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
