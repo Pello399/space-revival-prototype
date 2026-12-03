@@ -93,7 +93,7 @@ function Suggested({ listing }: { listing: OwnerListing }) {
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-      <OwnerSteps step={2} title="Your suggested price">
+      <OwnerSteps step={3} title="Your suggested price">
         <p className="e-eyebrow mt-6 text-slate">
           {name} · {SPACE_TYPE_LABEL[listing.type]} · {listing.sizeSqm} m² · {listing.district ? `${listing.district}, ` : ''}{listing.city}
         </p>

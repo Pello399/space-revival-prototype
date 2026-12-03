@@ -7,7 +7,10 @@ import { LabIndex, LabOption } from './pages/lab/Lab'
 import Availability from './pages/owner/Availability'
 import Earnings from './pages/owner/Earnings'
 import ListSpace from './pages/owner/ListSpace'
+import ListingLive from './pages/owner/ListingLive'
+import PayoutsAgreement from './pages/owner/PayoutsAgreement'
 import PriceSuggestion from './pages/owner/PriceSuggestion'
+import VerifyOwner from './pages/owner/VerifyOwner'
 import Book from './pages/renter/Book'
 import Confirmation from './pages/renter/Confirmation'
 import DescribeEvent from './pages/renter/DescribeEvent'
@@ -28,10 +31,14 @@ export default function App() {
         <Route path="space/:id" element={<SpacePage />} />
         <Route path="book/:id" element={<Book />} />
         <Route path="confirmation" element={<Confirmation />} />
+        <Route path="owner" element={<Navigate to="/owner/list" replace />} />
         <Route path="owner/list" element={<ListSpace />} />
+        <Route path="owner/verify" element={<VerifyOwner />} />
         <Route path="owner/price" element={<PriceSuggestion />} />
         <Route path="owner/availability" element={<Availability />} />
         <Route path="owner/earnings" element={<Earnings />} />
+        <Route path="owner/payouts" element={<PayoutsAgreement />} />
+        <Route path="owner/live" element={<ListingLive />} />
         <Route path="assistant" element={<Assistant />} />
         <Route path="privacy" element={<Privacy />} />
         {/* Hidden design lab: options awaiting the user's pick. Never linked from the app. */}

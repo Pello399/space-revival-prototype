@@ -37,7 +37,7 @@ export default function ListSpace() {
   const [capacity, setCapacity] = useState(saved?.capacity ? String(saved.capacity) : '')
   const [availableFor, setAvailableFor] = useState<EventType[]>(saved?.availableFor ?? [])
   const [photos, setPhotos] = useState<{ url: string; name: string }[]>([])
-  const [consent, setConsent] = useState(false)
+  const [consent, setConsent] = useState(Boolean(saved?.pdplConsent))
 
   // Previews live only in this tab; free them when one is removed or the page closes.
   const urls = useRef<string[]>([])
@@ -74,6 +74,7 @@ export default function ListSpace() {
     setSize(String(e.sizeSqm))
     setCapacity(e.capacity ? String(e.capacity) : '')
     setAvailableFor([...e.availableFor])
+    setConsent(true)
   }
   const submit = () => {
     if (missing.length || !type || !city) return
@@ -88,9 +89,10 @@ export default function ListSpace() {
         capacity: Number(capacity) > 0 ? Number(capacity) : null,
         availableFor,
         photoCount: photos.length,
+        pdplConsent: consent,
       },
     })
-    navigate('/owner/price')
+    navigate('/owner/verify')
   }
 
   return (
@@ -100,7 +102,7 @@ export default function ListSpace() {
           <p className="max-w-2xl text-[18px] leading-[28px] text-slate">
             Tell us what you have. We check it, photograph it, suggest a price and fill it with events.
           </p>
-          <button type="button" onClick={fillExample} className="e-line-btn text-ink">Fill in an example<span className="e-arrow" aria-hidden>→</span></button>
+          <button type="button" onClick={fillExample} className="e-line-btn text-ink">Fill example details (demo)<span className="e-arrow" aria-hidden>→</span></button>
         </div>
       </OwnerSteps>
 
@@ -183,11 +185,11 @@ export default function ListSpace() {
           <p className="e-display mt-3 text-[32px] leading-[1.05] text-ink">Free photos and listing. Commission only.</p>
           <ul className="mt-6">
             <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Listing and photos</span><span>Free</span></li>
-            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Commission per booking</span><span className="tabular-nums">{Math.round(COMMISSION_RATE * 100)}%*</span></li>
+            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Commission per booking</span><span className="tabular-nums">{Math.round(COMMISSION_RATE * 100)}%</span></li>
             <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Vetting, setup, renters</span><span>We handle it</span></li>
           </ul>
           <p className="mt-3 text-[13px] text-slate">
-            *Test value until our financial brief sets it. New income from idle space, with no long lease.
+            Locked Financial Brief rate: 10% on venue fee only. New income from idle space, with no long lease.
           </p>
 
           <label className="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-[20px]">
@@ -197,7 +199,7 @@ export default function ListSpace() {
               Protection Law (PDPL). <Link to="/privacy" className="underline underline-offset-2 hover:text-violet">Privacy notice</Link>
             </span>
           </label>
-          <button type="button" onClick={submit} disabled={missing.length > 0} className="btn-primary mt-6 h-12 w-full">Get my suggested price</button>
+          <button type="button" onClick={submit} disabled={missing.length > 0} className="btn-primary mt-6 h-12 w-full">Continue to verify</button>
           {missing.length > 0 && <p className="mt-2 text-[13px] text-slate">Still needed: {missing.join(', ')}.</p>}
           <p className="mt-4 text-[13px] text-slate">Prototype: nothing is sent. The team checks ownership, permits and safety before a space goes live.</p>
         </aside>

@@ -55,7 +55,7 @@ export default function Earnings() {
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-      <OwnerSteps step={4} title="Your earnings">
+      <OwnerSteps step={5} title="Your earnings">
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <span className="e-eyebrow text-slate">{space.name} · {SPACE_TYPE_LABEL[listing.type]} · {listing.city} · December 2026</span>
           <ExampleBadge />
@@ -134,8 +134,11 @@ export default function Earnings() {
             </p>
             <p className="mt-2 text-[13px] text-slate">Payouts come from our SAMA-licensed payment partner after each event, minus the commission.</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/owner/price" className="e-line-btn text-ink">Change my price<span className="e-arrow" aria-hidden>→</span></Link>
+          <div className="space-y-3">
+            <Link to="/owner/payouts" className="btn-primary h-12 w-full">Set up payouts &amp; sign</Link>
+            <div className="pt-1">
+              <Link to="/owner/price" className="e-line-btn text-ink">Change my price<span className="e-arrow" aria-hidden>→</span></Link>
+            </div>
           </div>
         </aside>
       </div>

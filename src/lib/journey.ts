@@ -14,6 +14,7 @@ import { getSpace } from '../data/spaces'
 import type { AddOn } from '../data/types'
 import { resolveTrack, type CompanyInfo } from './bookingTrack'
 import { PAYMENT_METHOD_IDS, type PaymentMethodId } from './checkout'
+import type { OwnerDocs, OwnerType, RightToRentType } from './ownerOnboarding'
 import { priceBooking, validateBooking, type PriceBreakdown } from './pricing'
 
 /**
@@ -68,7 +69,7 @@ export interface ConfirmedBooking extends BookingDraft {
   confirmedAt: string
 }
 
-/** The space an owner lists on /owner/list, then prices and opens dates for. Fake: nothing is sent. */
+/** The space an owner lists on /owner/list, then verifies, prices, schedules, and publishes. Fake: nothing is sent. */
 export interface OwnerListing {
   name: string
   type: SpaceType
@@ -84,6 +85,21 @@ export interface OwnerListing {
   pricePerDay: number | null
   /** 'YYYY-MM-DD' dates the owner closed on /owner/availability. */
   blockedDates: string[]
+  ownerType?: OwnerType
+  pdplConsent?: boolean
+  nafathVerified?: boolean
+  company?: CompanyInfo | null
+  rightToRentType?: RightToRentType
+  docs?: OwnerDocs
+  visitDate?: string | null
+  visitSlot?: string
+  houseRulesConfirmed?: boolean
+  iban?: string
+  accountHolder?: string
+  vatNumber?: string
+  agreementSignedAt?: string | null
+  regaAdLicence?: string | null
+  publishedAt?: string | null
 }
 
 export interface JourneyState {
@@ -101,6 +117,7 @@ export type JourneyAction =
   | { type: 'confirm'; reference: string; confirmedAt: string }
   /** Starts (or replaces) the owner's listing; price and blocked dates start empty. */
   | { type: 'setListing'; listing: Omit<OwnerListing, 'pricePerHour' | 'pricePerDay' | 'blockedDates'> }
+  | { type: 'updateListing'; patch: Partial<OwnerListing> }
   | { type: 'setOwnerPrice'; pricePerHour: number; pricePerDay: number }
   | { type: 'toggleBlocked'; date: string }
   | { type: 'reset' }
@@ -188,6 +205,19 @@ export function journeyReducer(state: JourneyState, action: JourneyAction): Jour
 
     case 'setListing':
       return { ...state, listing: { ...action.listing, availableFor: [...action.listing.availableFor], pricePerHour: null, pricePerDay: null, blockedDates: [] } }
+
+    case 'updateListing':
+      if (!state.listing) return state
+      return {
+        ...state,
+        listing: {
+          ...state.listing,
+          ...action.patch,
+          availableFor: action.patch.availableFor ? [...action.patch.availableFor] : state.listing.availableFor,
+          blockedDates: action.patch.blockedDates ? [...action.patch.blockedDates] : state.listing.blockedDates,
+          docs: action.patch.docs ? { ...action.patch.docs } : state.listing.docs,
+        },
+      }
 
     case 'setOwnerPrice':
       if (!state.listing || !(action.pricePerHour > 0) || !(action.pricePerDay > 0)) return state
@@ -350,6 +380,17 @@ function sanitizeConfirmed(v: unknown): ConfirmedBooking | null {
   }
 }
 
+function sanitizeDocs(v: unknown): OwnerDocs | undefined {
+  if (!isObj(v)) return undefined
+  const docs: OwnerDocs = {}
+  if (typeof v.sak === 'string') docs.sak = v.sak
+  if (typeof v.ejar === 'string') docs.ejar = v.ejar
+  if (typeof v.landlordConsent === 'string') docs.landlordConsent = v.landlordConsent
+  if (typeof v.balady === 'string') docs.balady = v.balady
+  if (typeof v.civilDefense === 'string') docs.civilDefense = v.civilDefense
+  return docs
+}
+
 /** A listing needs a type, a city and a size; anything else is repaired. */
 function sanitizeListing(v: unknown): OwnerListing | null {
   if (!isObj(v)) return null
@@ -359,6 +400,8 @@ function sanitizeListing(v: unknown): OwnerListing | null {
   if (!type || !city || !sizeSqm) return null
   const hour = positive(v.pricePerHour)
   const day = positive(v.pricePerDay)
+  const ownerType = oneOf(['individual', 'company'] as const, v.ownerType)
+  const rightToRentType = oneOf(['sak', 'ejar'] as const, v.rightToRentType)
   return {
     name: typeof v.name === 'string' ? v.name : '',
     type,
@@ -371,6 +414,21 @@ function sanitizeListing(v: unknown): OwnerListing | null {
     pricePerHour: hour && day ? hour : null,
     pricePerDay: hour && day ? day : null,
     blockedDates: Array.isArray(v.blockedDates) ? [...new Set(v.blockedDates.filter(isDate))].sort() : [],
+    ...(ownerType ? { ownerType } : {}),
+    ...(typeof v.pdplConsent === 'boolean' ? { pdplConsent: v.pdplConsent } : {}),
+    ...(typeof v.nafathVerified === 'boolean' ? { nafathVerified: v.nafathVerified } : {}),
+    ...(v.company !== undefined ? { company: sanitizeCompany(v.company) } : {}),
+    ...(rightToRentType ? { rightToRentType } : {}),
+    ...(v.docs !== undefined ? { docs: sanitizeDocs(v.docs) } : {}),
+    ...(v.visitDate !== undefined ? { visitDate: isDate(v.visitDate) ? v.visitDate : null } : {}),
+    ...(typeof v.visitSlot === 'string' ? { visitSlot: v.visitSlot } : {}),
+    ...(typeof v.houseRulesConfirmed === 'boolean' ? { houseRulesConfirmed: v.houseRulesConfirmed } : {}),
+    ...(typeof v.iban === 'string' ? { iban: v.iban } : {}),
+    ...(typeof v.accountHolder === 'string' ? { accountHolder: v.accountHolder } : {}),
+    ...(typeof v.vatNumber === 'string' ? { vatNumber: v.vatNumber } : {}),
+    ...(v.agreementSignedAt !== undefined ? { agreementSignedAt: typeof v.agreementSignedAt === 'string' ? v.agreementSignedAt : null } : {}),
+    ...(v.regaAdLicence !== undefined ? { regaAdLicence: typeof v.regaAdLicence === 'string' ? v.regaAdLicence : null } : {}),
+    ...(v.publishedAt !== undefined ? { publishedAt: typeof v.publishedAt === 'string' ? v.publishedAt : null } : {}),
   }
 }
 

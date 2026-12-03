@@ -59,7 +59,7 @@ export default function Availability() {
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-      <OwnerSteps step={3} title="Open your dates">
+      <OwnerSteps step={4} title="Open your dates">
         <p className="e-eyebrow mt-6 text-slate">{name} · {listing.district ? `${listing.district}, ` : ''}{listing.city}</p>
       </OwnerSteps>
 
