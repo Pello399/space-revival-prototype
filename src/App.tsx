@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import BrandSplash from './components/BrandSplash'
 import Layout from './components/Layout'
 import Assistant from './pages/Assistant'
 import Privacy from './pages/Privacy'
@@ -23,7 +24,9 @@ import SpacePage from './pages/renter/SpacePage'
  */
 export default function App() {
   return (
-    <Routes>
+    <>
+      <BrandSplash />
+      <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="find" element={<DescribeEvent />} />
@@ -47,5 +50,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   )
 }

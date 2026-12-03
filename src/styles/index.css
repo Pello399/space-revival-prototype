@@ -125,3 +125,26 @@
 @utility input { @apply w-full rounded-chip border border-line bg-white px-4 py-3 text-ink placeholder:text-slate focus:outline-none focus:ring-2 focus:ring-focus; }
 /* Short Mint Signal bar on top of a card (brandbook "gradient lines"). */
 @utility card-stripe { border-top: 6px solid transparent; border-image: var(--sr-gradient-hero) 1; }
+
+@keyframes masa7a-splash-chase {
+  0% { stroke-dasharray: 45 240; stroke-dashoffset: 0; }
+  100% { stroke-dasharray: 45 240; stroke-dashoffset: -230; }
+}
+@keyframes masa7a-splash-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+.masa7a-splash-stroke {
+  animation: masa7a-splash-chase 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.masa7a-splash-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: masa7a-splash-pulse 1.15s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .masa7a-splash-stroke,
+  .masa7a-splash-dot {
+    animation: none;
+  }
+}
