@@ -116,6 +116,20 @@ export default function SpacePage() {
                 <p className="e-eyebrow text-slate">What's there</p>
                 <ul className="mt-4">
                   {space.amenities.map((a) => <li key={a} className="e-rule py-3">{a}</li>)}
+                  <li className="e-rule py-3">
+                    <span className="font-medium text-ink">Saudi event readiness:</span>{' '}
+                    <span className="text-slate">
+                      {[
+                        space.saudiFeatures.prayerSpace && 'Prayer space',
+                        space.saudiFeatures.parking && `Parking (${space.parkingSpots} spots)`,
+                        space.saudiFeatures.separateOrWomenOnly && 'Separate / women-only option',
+                        space.saudiFeatures.eveningTiming && 'Evening timing',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </li>
+                  <li className="e-rule py-3 text-slate">Noise policy: {space.saudiFeatures.noiseNote}</li>
                   <li className="e-rule py-3 text-slate">Not allowed: overnight stays · fireworks · open flames indoors</li>
                 </ul>
               </div>

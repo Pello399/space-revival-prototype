@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import AiTag, { PreviewBadge } from '../../components/AiTag'
 import SpaceImage from '../../components/SpaceImage'
-import { EVENT_TYPE_LABEL, type EventType } from '../../config/business'
+import { EVENT_TYPE_LABEL, SAUDI_FILTER_IDS, SAUDI_FILTER_LABEL, type EventType, type SaudiFilterId } from '../../config/business'
 import type { EventBrief } from '../../lib/journey'
 import { effectiveBrief, matchSpaces, type Match } from '../../lib/match'
 import { heroShot, withArticle } from '../../lib/photos'
@@ -75,6 +75,7 @@ export default function Matches() {
   const { state, dispatch } = useJourney()
   const navigate = useNavigate()
   const brief = state.brief
+  const activeFilters = brief?.filters ?? []
   const matches = useMemo(() => (brief ? matchSpaces(brief) : []), [brief])
   const eventType = brief ? effectiveBrief(brief).eventType : null
   const n = matches.length
@@ -85,6 +86,23 @@ export default function Matches() {
   const manual = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const nextKey = useRef(1)
+
+  const toggleSaudiFilter = (id: SaudiFilterId) => {
+    if (!brief) return
+    const nextFilters = activeFilters.includes(id)
+      ? activeFilters.filter((f) => f !== id)
+      : [...activeFilters, id]
+    dispatch({ type: 'setBrief', brief: { ...brief, filters: nextFilters } })
+    setActive(0)
+    setLayers([{ key: nextKey.current++, idx: 0, opacity: 1 }])
+  }
+
+  const clearSaudiFilters = () => {
+    if (!brief) return
+    dispatch({ type: 'setBrief', brief: { ...brief, filters: [] } })
+    setActive(0)
+    setLayers([{ key: nextKey.current++, idx: 0, opacity: 1 }])
+  }
 
   // Each slide starts empty, then crossfades to its event preview after ~2 s unless toggled by hand.
   useEffect(() => {
@@ -163,8 +181,32 @@ export default function Matches() {
       <section className="mx-auto max-w-3xl px-5 py-20 md:px-6">
         <p className="e-eyebrow text-slate">Your brief · {briefLine(brief)}</p>
         <h1 className="e-display mt-4 text-[clamp(40px,6vw,72px)]">No example space fits yet</h1>
-        <p className="mt-4 text-slate">None of our example spaces holds that many guests.</p>
-        <Link to="/find" className="e-line-btn mt-8 text-ink">Change the guest count<span className="e-arrow" aria-hidden>→</span></Link>
+        <p className="mt-4 text-slate">
+          {activeFilters.length > 0
+            ? 'None of our licensed example spaces match all of your active filters together.'
+            : 'None of our example spaces holds that many guests.'}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Space filters">
+          {SAUDI_FILTER_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={activeFilters.includes(id)}
+              onClick={() => toggleSaudiFilter(id)}
+              className={`focus-ring rounded-full border px-4 py-2 text-[14px] transition ${activeFilters.includes(id) ? 'border-ink bg-ink/5 font-semibold' : 'border-line bg-white hover:border-ink/40'}`}
+            >
+              {SAUDI_FILTER_LABEL[id]}
+            </button>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-wrap gap-4">
+          {activeFilters.length > 0 && (
+            <button type="button" onClick={clearSaudiFilters} className="btn-secondary h-11 px-5">
+              Clear filters
+            </button>
+          )}
+          <Link to="/find" className="e-line-btn text-ink">Edit your brief<span className="e-arrow" aria-hidden>→</span></Link>
+        </div>
       </section>
     )
   }
@@ -203,10 +245,32 @@ export default function Matches() {
         )}
 
         <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col px-5 pt-6 pb-6 md:px-12 md:pt-8 md:pb-8">
-          <p className="e-eyebrow text-on-accent/65">
-            Your brief<span className="hidden md:inline"> · {briefLine(brief)}</span> ·{' '}
-            <Link to="/find" className="underline underline-offset-4 hover:text-on-accent">Edit</Link>
-          </p>
+          <div className="flex flex-col gap-3">
+            <p className="e-eyebrow text-on-accent/65">
+              Your brief<span className="hidden md:inline"> · {briefLine(brief)}</span> ·{' '}
+              <Link to="/find" className="underline underline-offset-4 hover:text-on-accent">Edit</Link>
+            </p>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by Saudi event needs">
+              {SAUDI_FILTER_IDS.map((id) => {
+                const on = activeFilters.includes(id)
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleSaudiFilter(id)}
+                    className={`focus-ring rounded-full border px-3 py-1 text-[12px] font-medium transition ${
+                      on
+                        ? 'border-lime bg-lime text-deep font-semibold'
+                        : 'border-on-accent/30 bg-deep/50 text-on-accent hover:border-on-accent/70'
+                    }`}
+                  >
+                    {SAUDI_FILTER_LABEL[id]}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
 
           <div className="grid flex-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
             <div key={active} className="max-w-2xl" aria-live="polite">

@@ -85,13 +85,14 @@ export const COORDINATOR_GUEST_THRESHOLD = 80
 export const CITIES = ['Al Khobar', 'Dammam', 'Dhahran'] as const
 export type City = (typeof CITIES)[number]
 
-export const SPACE_TYPES = ['warehouse', 'shop', 'rooftop', 'farm', 'heritage', 'office', 'beach-house'] as const
+export const SPACE_TYPES = ['warehouse', 'shop', 'rooftop', 'cafe', 'farm', 'heritage', 'office', 'beach-house'] as const
 export type SpaceType = (typeof SPACE_TYPES)[number]
 
 export const SPACE_TYPE_LABEL: Record<SpaceType, string> = {
   warehouse: 'Warehouse',
   shop: 'Empty shop',
   rooftop: 'Rooftop',
+  cafe: 'Café (quiet hours)',
   farm: 'Farm / istiraha',
   heritage: 'Heritage house',
   office: 'Office (vacant floor)',
@@ -99,46 +100,127 @@ export const SPACE_TYPE_LABEL: Record<SpaceType, string> = {
 }
 
 /**
- * First uses (decided): shoots, workshops, exhibitions, pop-ups. Plus private and corporate segments.
- * "Photo / video shoot" also covers photoshoots.
+ * Launch event types ("Start with" in the Event Playbook) plus legacy sample tags kept
+ * for existing space/booking data compatibility. Pool days, full weddings, football,
+ * and overnight stays are held for later and cannot be selected.
  */
 export const EVENT_TYPES = [
-  'shoot',
-  'workshop',
-  'exhibition',
-  'pop-up',
-  'product-launch',
-  'brand-activation',
-  'conference',
   'business-meeting',
+  'workshop',
+  'hackathon',
+  'conference',
+  'company-gathering',
+  'product-launch',
+  'pop-up',
+  'brand-activation',
+  'birthday-party',
+  'new-baby',
+  'friends-gathering',
+  'eid-ramadan',
+  'engagement',
+  'cafe-quiet-hours',
+  'shoot',
+  'exhibition',
   'corporate-offsite',
   'team-retreat',
   'private-gathering',
-  'birthday-party',
-  'pool-party',
-  'engagement',
   'graduation',
   'sunset-dinner',
 ] as const
 export type EventType = (typeof EVENT_TYPES)[number]
 
 export const EVENT_TYPE_LABEL: Record<EventType, string> = {
-  shoot: 'Photo / video shoot',
-  workshop: 'Workshop',
-  exhibition: 'Exhibition',
-  'pop-up': 'Pop-up shop',
-  'product-launch': 'Product launch',
-  'brand-activation': 'Brand activation',
-  conference: 'Conference',
   'business-meeting': 'Business meeting',
+  workshop: 'Workshop',
+  hackathon: 'Hackathon',
+  conference: 'Conference',
+  'company-gathering': 'Company gathering',
+  'product-launch': 'Product launch',
+  'pop-up': 'Pop-up shop',
+  'brand-activation': 'Brand activation',
+  'birthday-party': 'Birthday party',
+  'new-baby': 'New-baby reception',
+  'friends-gathering': "Friends' get-together",
+  'eid-ramadan': 'Eid & Ramadan gathering',
+  engagement: 'Milka / engagement (50–100)',
+  'cafe-quiet-hours': 'Café quiet hours',
+  shoot: 'Photo / video shoot',
+  exhibition: 'Exhibition',
   'corporate-offsite': 'Corporate offsite',
   'team-retreat': 'Team retreat',
   'private-gathering': 'Private gathering',
-  'birthday-party': 'Birthday party',
-  'pool-party': 'Pool party',
-  engagement: 'Engagement',
   graduation: 'Graduation',
   'sunset-dinner': 'Sunset dinner',
+}
+
+export const LAUNCH_EVENT_GROUPS: readonly { label: string; events: readonly EventType[] }[] = [
+  {
+    label: 'Professional',
+    events: [
+      'business-meeting',
+      'workshop',
+      'hackathon',
+      'conference',
+      'company-gathering',
+      'product-launch',
+      'pop-up',
+      'brand-activation',
+    ],
+  },
+  {
+    label: 'Personal (private, up to 150)',
+    events: ['birthday-party', 'new-baby', 'friends-gathering', 'eid-ramadan', 'engagement'],
+  },
+  {
+    label: 'Cafés',
+    events: ['cafe-quiet-hours'],
+  },
+] as const
+
+export interface ComingLaterEvent {
+  id: 'full-wedding' | 'pool-day' | 'football' | 'overnight'
+  label: string
+  note: string
+}
+
+export const COMING_LATER_EVENTS: readonly ComingLaterEvent[] = [
+  {
+    id: 'full-wedding',
+    label: 'Full wedding',
+    note: 'Milka and engagements for 50–100 guests are available now',
+  },
+  {
+    id: 'pool-day',
+    label: 'Pool day / pool party',
+    note: 'Safety framework in progress',
+  },
+  {
+    id: 'football',
+    label: 'Football & sports',
+    note: 'Fit-out partner coming later',
+  },
+  {
+    id: 'overnight',
+    label: 'Overnight stays',
+    note: 'Daytime and evening bookings only at launch',
+  },
+] as const
+
+export const SAUDI_FILTER_IDS = [
+  'prayer-space',
+  'parking',
+  'separate-or-women-only',
+  'evening-timing',
+  'noise-limits-ok',
+] as const
+export type SaudiFilterId = (typeof SAUDI_FILTER_IDS)[number]
+
+export const SAUDI_FILTER_LABEL: Record<SaudiFilterId, string> = {
+  'prayer-space': 'Prayer space',
+  parking: 'Dedicated parking',
+  'separate-or-women-only': 'Separate / women-only areas',
+  'evening-timing': 'Evening timing',
+  'noise-limits-ok': 'Residential noise-safe',
 }
 
 /** Coordinator shown on confirmation. Fictional sample contact; the number is a placeholder. */

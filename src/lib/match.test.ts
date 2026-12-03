@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SPACES, getSpace } from '../data/spaces'
 import { EMPTY_BRIEF, type EventBrief } from './journey'
 import { DEMO_BRIEF, DEMO_BRIEFS, DEMO_SPACE_IDS } from '../data/demo'
-import { MAX_MATCHES, MAX_SCORE_GAP, effectiveBrief, matchSpaces, parseBrief } from './match'
+import { MAX_MATCHES, MAX_SCORE_GAP, effectiveBrief, matchSpaces, matchesSaudiFilters, parseBrief } from './match'
 import { priceBooking } from './pricing'
 
 const brief = (patch: Partial<EventBrief>): EventBrief => ({ ...EMPTY_BRIEF, ...patch })
@@ -28,7 +28,12 @@ describe('parseBrief', () => {
     })
     expect(parseBrief('fashion photo shoot').eventType).toBe('shoot')
     expect(parseBrief('graduation party').eventType).toBe('graduation')
-    expect(parseBrief('birthday pool party').eventType).toBe('pool-party')
+    expect(parseBrief('student hackathon in Khobar').eventType).toBe('hackathon')
+    expect(parseBrief('new-baby reception for 30').eventType).toBe('new-baby')
+    expect(parseBrief("friends' get-together").eventType).toBe('friends-gathering')
+    expect(parseBrief('cafe quiet hours workshop').eventType).toBe('cafe-quiet-hours')
+    expect(parseBrief('Eid gathering in Khobar').eventType).toBe('eid-ramadan')
+    expect(parseBrief('company gathering for 60').eventType).toBe('company-gathering')
     expect(parseBrief('family dinner').eventType).toBe('private-gathering')
   })
 
@@ -147,5 +152,46 @@ describe('matchSpaces', () => {
     const matches = matchSpaces(brief({ freeText: 'Product launch for 80 guests in Khobar, budget 4,000 SAR' }))
     expect(matches[0].space.city).toBe('Al Khobar')
     for (const m of matches) expect(m.space.capacity).toBeGreaterThanOrEqual(80)
+  })
+
+  it('matches café quiet hours to the licensed café space', () => {
+    const matches = matchSpaces(brief({ eventType: 'cafe-quiet-hours', guests: 25, city: 'Al Khobar' }))
+    expect(matches[0].space.id).toBe('olaya-roastery-cafe')
+  })
+})
+
+describe('Saudi filters', () => {
+  it('filters spaces by each of the 5 Saudi requirements', () => {
+    const prayer = matchSpaces(brief({ filters: ['prayer-space'] }))
+    expect(prayer.length).toBeGreaterThan(0)
+    for (const m of prayer) expect(m.space.saudiFeatures.prayerSpace).toBe(true)
+
+    const parking = matchSpaces(brief({ filters: ['parking'] }))
+    for (const m of parking) expect(m.space.saudiFeatures.parking).toBe(true)
+    expect(parking.map((m) => m.space.id)).not.toContain('aqrabiyah-shopfront')
+
+    const separate = matchSpaces(brief({ filters: ['separate-or-women-only'] }))
+    for (const m of separate) expect(m.space.saudiFeatures.separateOrWomenOnly).toBe(true)
+    expect(separate.map((m) => m.space.id)).not.toContain('corniche-rooftop')
+
+    const evening = matchSpaces(brief({ filters: ['evening-timing'] }))
+    for (const m of evening) expect(m.space.saudiFeatures.eveningTiming).toBe(true)
+    expect(evening.map((m) => m.space.id)).not.toContain('olaya-roastery-cafe')
+
+    const noise = matchSpaces(brief({ filters: ['noise-limits-ok'] }))
+    for (const m of noise) expect(m.space.saudiFeatures.noiseLimitsOk).toBe(true)
+    expect(noise.map((m) => m.space.id)).not.toContain('corniche-rooftop')
+  })
+
+  it('requires all selected Saudi filters to match together', () => {
+    const combined = matchSpaces(brief({
+      filters: ['prayer-space', 'parking', 'separate-or-women-only', 'evening-timing', 'noise-limits-ok'],
+    }))
+    expect(combined.length).toBeGreaterThan(0)
+    for (const m of combined) {
+      expect(matchesSaudiFilters(m.space, ['prayer-space', 'parking', 'separate-or-women-only', 'evening-timing', 'noise-limits-ok'])).toBe(true)
+    }
+    expect(combined.map((m) => m.space.id)).not.toContain('corniche-rooftop')
+    expect(combined.map((m) => m.space.id)).not.toContain('olaya-roastery-cafe')
   })
 })

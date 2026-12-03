@@ -2,11 +2,13 @@ import {
   CITIES,
   EVENT_TYPES,
   PERSONAL_MAX_GUESTS,
+  SAUDI_FILTER_IDS,
   SPACE_TYPES,
   type BookingUnit,
   type City,
   type EventType,
   type RenterTrack,
+  type SaudiFilterId,
   type SpaceType,
 } from '../config/business'
 import { ADDONS } from '../data/addons'
@@ -36,6 +38,7 @@ export interface EventBrief {
   budgetSAR: number | null
   hours: number | null
   freeText: string
+  filters?: SaudiFilterId[]
 }
 
 /** The booking being put together on /book/:id. Its space is the one the renter chose. */
@@ -132,6 +135,7 @@ export const EMPTY_BRIEF: EventBrief = {
   budgetSAR: null,
   hours: null,
   freeText: '',
+  filters: [],
 }
 
 export function journeyReducer(state: JourneyState, action: JourneyAction): JourneyState {
@@ -304,6 +308,9 @@ function sanitizeBrief(v: unknown): EventBrief | null {
     budgetSAR: positive(v.budgetSAR),
     hours: positive(v.hours),
     freeText: typeof v.freeText === 'string' ? v.freeText : '',
+    filters: Array.isArray(v.filters)
+      ? [...new Set(v.filters.map((f) => oneOf(SAUDI_FILTER_IDS, f)).filter((f): f is SaudiFilterId => f !== null))]
+      : [],
   }
 }
 

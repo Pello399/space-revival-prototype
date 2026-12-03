@@ -1,5 +1,14 @@
 import type { City, EventType, SpaceType } from '../config/business'
 
+export interface SaudiFeatures {
+  prayerSpace: boolean
+  parking: boolean
+  separateOrWomenOnly: boolean
+  eveningTiming: boolean
+  noiseLimitsOk: boolean
+  noiseNote: string
+}
+
 export interface Space {
   id: string
   /** Always fictional. The UI must show the "Example" badge on every space. */
@@ -27,6 +36,7 @@ export interface Space {
   indoor: boolean
   airConditioned: boolean
   parkingSpots: number
+  saudiFeatures: SaudiFeatures
   /** Sample rating shown with an "example" label; never presented as real reviews. */
   sampleRating: number
   sampleReviewCount: number

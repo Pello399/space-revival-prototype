@@ -58,8 +58,8 @@ describe('example images', () => {
 
   it('falls back to the first preview the space has', () => {
     const villa = getSpace('beach-villa')!
-    expect(previewEvents(villa)).toEqual(['birthday-party', 'pool-party', 'engagement', 'team-retreat'])
-    expect(previewEventFor(villa, 'pool-party')).toBe('pool-party')
+    expect(previewEvents(villa)).toEqual(['birthday-party', 'engagement', 'team-retreat'])
+    expect(previewEventFor(villa, 'engagement')).toBe('engagement')
     expect(previewEventFor(villa, 'conference')).toBe('birthday-party')
     expect(heroShot(villa, 'engagement')).toEqual({ angle: 3, event: 'engagement' })
     expect(heroShot(getSpace('rakah-warehouse')!, 'conference')).toEqual({ angle: 2, event: 'product-launch' })

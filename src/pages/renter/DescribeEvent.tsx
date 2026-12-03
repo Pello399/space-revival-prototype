@@ -1,7 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AiTag from '../../components/AiTag'
-import { CITIES, EVENT_TYPES, EVENT_TYPE_LABEL, type City, type EventType } from '../../config/business'
+import {
+  CITIES,
+  COMING_LATER_EVENTS,
+  EVENT_TYPE_LABEL,
+  LAUNCH_EVENT_GROUPS,
+  SAUDI_FILTER_IDS,
+  SAUDI_FILTER_LABEL,
+  type City,
+  type EventType,
+  type SaudiFilterId,
+} from '../../config/business'
 import { EMPTY_BRIEF } from '../../lib/journey'
 import { formatSAR } from '../../lib/pricing'
 import { useJourney } from '../../state/JourneyContext'
@@ -11,7 +21,7 @@ import { useJourney } from '../../state/JourneyContext'
  * (one question per screen, four steps, or one sentence instead).
  */
 
-const STEPS = ['Event', 'Guests', 'Where and when', 'Budget'] as const
+const STEPS = ['Event', 'Guests', 'Where, when & needs', 'Budget'] as const
 const GUEST_PRESETS = [20, 40, 60, 80, 150, 200]
 const BUDGET_PRESETS = [1500, 3000, 4000, 6000]
 
@@ -31,7 +41,11 @@ export default function DescribeEvent() {
   const [city, setCity] = useState<City | null>(saved.city)
   const [date, setDate] = useState(saved.date ?? '')
   const [budget, setBudget] = useState<number | null>(saved.budgetSAR)
+  const [filters, setFilters] = useState<SaudiFilterId[]>(saved.filters ?? [])
   const [text, setText] = useState(saved.freeText)
+
+  const toggleFilter = (id: SaudiFilterId) =>
+    setFilters((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 
   // Each route submits only its own answers, so the brief always says what the renter last chose.
   const findSpaces = () => {
@@ -39,15 +53,15 @@ export default function DescribeEvent() {
       type: 'setBrief',
       brief:
         mode === 'text'
-          ? { ...EMPTY_BRIEF, freeText: text.trim() }
-          : { ...EMPTY_BRIEF, eventType, guests, city, date: date || null, budgetSAR: budget },
+          ? { ...EMPTY_BRIEF, freeText: text.trim(), filters }
+          : { ...EMPTY_BRIEF, eventType, guests, city, date: date || null, budgetSAR: budget, filters },
     })
     navigate('/matches')
   }
 
   if (mode === 'text') {
     return (
-      <section className="mx-auto max-w-3xl px-4 md:px-6 py-10 md:py-16">
+      <section className="mx-auto max-w-3xl px-4 py-10 md:px-6 md:py-16">
         <h1 className="sr-only">Describe your event</h1>
         <p className="label">Find a venue</p>
         <h2 className="mt-2">Describe your event in one sentence</h2>
@@ -62,6 +76,16 @@ export default function DescribeEvent() {
           placeholder="Product launch for 80 guests in Khobar, Thursday evening, budget 4,000 SAR"
           className="input mt-6 text-[19px] leading-relaxed"
         />
+        <div className="mt-6">
+          <p className="label">Optional space needs</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {SAUDI_FILTER_IDS.map((id) => (
+              <button key={id} type="button" aria-pressed={filters.includes(id)} onClick={() => toggleFilter(id)} className={chip(filters.includes(id))}>
+                {SAUDI_FILTER_LABEL[id]}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => setMode('steps')} className="btn-ghost">Back to the questions</button>
           <button type="button" onClick={findSpaces} className="btn-primary">Find my spaces</button>
@@ -72,7 +96,7 @@ export default function DescribeEvent() {
 
   const last = step === STEPS.length - 1
   return (
-    <section className="mx-auto max-w-3xl px-4 md:px-6 py-10 md:py-16">
+    <section className="mx-auto max-w-3xl px-4 py-10 md:px-6 md:py-16">
       <h1 className="sr-only">Describe your event</h1>
       <div className="flex gap-2" aria-hidden>
         {STEPS.map((s, i) => <div key={s} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-ink' : 'bg-line'}`} />)}
@@ -83,13 +107,47 @@ export default function DescribeEvent() {
         <>
           <h2 className="mt-2">What are you planning?</h2>
           <AiTag className="mt-3"><span className="text-[14px] text-slate">Your answers drive AI matching: only licensed spaces that fit.</span></AiTag>
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {EVENT_TYPES.map((t) => (
-              <button key={t} type="button" aria-pressed={eventType === t} onClick={() => setEventType(t)}
-                className={`card focus-ring p-4 text-left font-semibold transition ${eventType === t ? 'border-ink! bg-ink/5' : 'hover:border-ink/40'}`}>
-                {EVENT_TYPE_LABEL[t]}
-              </button>
+
+          <div className="mt-6 space-y-6">
+            {LAUNCH_EVENT_GROUPS.map((group) => (
+              <div key={group.label}>
+                <p className="label text-slate">{group.label}</p>
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {group.events.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={eventType === t}
+                      onClick={() => setEventType(t)}
+                      className={`card focus-ring p-4 text-left font-semibold transition ${eventType === t ? 'border-ink! bg-ink/5' : 'hover:border-ink/40'}`}
+                    >
+                      {EVENT_TYPE_LABEL[t]}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
+
+            <div className="border-t border-line pt-6">
+              <p className="label text-slate">Coming later (not available at launch)</p>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {COMING_LATER_EVENTS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="rounded-card border border-line bg-cloud/70 p-4 text-left opacity-60 cursor-not-allowed"
+                  >
+                    <span className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-slate">{item.label}</span>
+                      <span className="badge bg-line text-slate">Coming later</span>
+                    </span>
+                    <span className="mt-1.5 block text-[13px] text-slate">{item.note}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </>
       )}
@@ -107,16 +165,26 @@ export default function DescribeEvent() {
       )}
       {step === 2 && (
         <>
-          <h2 className="mt-2">Where and when?</h2>
+          <h2 className="mt-2">Where, when &amp; space needs</h2>
           <div className="mt-6 flex flex-wrap gap-2">
             {CITIES.map((c) => (
               <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={chip(city === c)}>{c}</button>
             ))}
           </div>
-          <label className="block mt-5 max-w-xs">
+          <label className="mt-5 block max-w-xs">
             <span className="label">Date</span>
             <input className="input mt-1" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
+          <div className="mt-6">
+            <p className="label">Event requirements (optional)</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {SAUDI_FILTER_IDS.map((id) => (
+                <button key={id} type="button" aria-pressed={filters.includes(id)} onClick={() => toggleFilter(id)} className={chip(filters.includes(id))}>
+                  {SAUDI_FILTER_LABEL[id]}
+                </button>
+              ))}
+            </div>
+          </div>
         </>
       )}
       {step === 3 && (

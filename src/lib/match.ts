@@ -1,4 +1,4 @@
-import type { City, EventType } from '../config/business'
+import type { City, EventType, SaudiFilterId } from '../config/business'
 import { SPACES } from '../data/spaces'
 import type { Space } from '../data/types'
 import type { EventBrief } from './journey'
@@ -27,10 +27,15 @@ const EVENT_WORDS: [RegExp, EventType][] = [
   [/\bpop[\s-]?up\b/i, 'pop-up'],
   [/\b(?:launch|reveal|unveiling)\b/i, 'product-launch'],
   [/\b(?:activation|brand event)\b/i, 'brand-activation'],
+  [/\bhackathon\b/i, 'hackathon'],
   [/\b(?:conference|summit|forum|seminar|symposium)\b/i, 'conference'],
-  [/\bpool[\s-]?party\b/i, 'pool-party'],
+  [/\bcompany gathering\b/i, 'company-gathering'],
+  [/\b(?:caf[eé]|quiet[\s-]?hours?)\b/i, 'cafe-quiet-hours'],
+  [/\b(?:eid|ramadan|iftar|suhoor)\b/i, 'eid-ramadan'],
+  [/\b(?:new[\s-]?baby|baby reception|tamima|aqiqah)\b/i, 'new-baby'],
+  [/\bfriends?['’]?\s*(?:get[\s-]?together|gathering)\b/i, 'friends-gathering'],
   [/\bbirthday\b/i, 'birthday-party'],
-  [/\b(?:engagement|malka|milcha)\b/i, 'engagement'],
+  [/\b(?:engagement|malka|milcha|milka)\b/i, 'engagement'],
   [/\bgraduation\b/i, 'graduation'],
   [/\bsunset\b/i, 'sunset-dinner'],
   [/\b(?:retreat|team[\s-]?building|team day)\b/i, 'team-retreat'],
@@ -39,8 +44,20 @@ const EVENT_WORDS: [RegExp, EventType][] = [
   [/\b(?:workshop|class|course|training|masterclass)\b/i, 'workshop'],
   [/\b(?:exhibition|expo|gallery|art show|showcase)\b/i, 'exhibition'],
   [/\b(?:offsite|off-site|corporate)\b/i, 'corporate-offsite'],
-  [/\b(?:wedding|party|gathering|dinner|reunion)\b/i, 'private-gathering'],
+  [/\b(?:party|gathering|dinner|reunion)\b/i, 'private-gathering'],
 ]
+
+/** Checks whether a space satisfies all active Saudi event filters. */
+export function matchesSaudiFilters(space: Space, filters: readonly SaudiFilterId[] = []): boolean {
+  for (const filter of filters) {
+    if (filter === 'prayer-space' && !space.saudiFeatures.prayerSpace) return false
+    if (filter === 'parking' && !space.saudiFeatures.parking) return false
+    if (filter === 'separate-or-women-only' && !space.saudiFeatures.separateOrWomenOnly) return false
+    if (filter === 'evening-timing' && !space.saudiFeatures.eveningTiming) return false
+    if (filter === 'noise-limits-ok' && !space.saudiFeatures.noiseLimitsOk) return false
+  }
+  return true
+}
 
 const num = (s: string) => Number(s.replace(/,/g, ''))
 
@@ -150,8 +167,10 @@ function scoreSpace(space: Space, b: ReturnType<typeof effectiveBrief>): Match |
  */
 export function matchSpaces(brief: EventBrief, spaces: Space[] = SPACES): Match[] {
   const b = effectiveBrief(brief)
+  const filters = brief.filters ?? []
   const ranked = spaces
     .filter(isLicensed)
+    .filter((s) => matchesSaudiFilters(s, filters))
     .map((s) => scoreSpace(s, b))
     .filter((m): m is Match => m !== null)
     .sort(

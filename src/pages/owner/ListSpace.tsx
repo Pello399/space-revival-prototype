@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import OwnerSteps from '../../components/OwnerSteps'
 import {
   CITIES,
+  COMING_LATER_EVENTS,
   COMMISSION_RATE,
   EVENT_TYPES,
   EVENT_TYPE_LABEL,
+  LAUNCH_EVENT_GROUPS,
   SPACE_TYPES,
   SPACE_TYPE_LABEL,
   type City,
@@ -23,6 +25,9 @@ import { useJourney } from '../../state/JourneyContext'
 const chip = (on: boolean) =>
   `focus-ring rounded-full border px-4 py-2 text-[15px] transition ${on ? 'border-ink bg-ink/5 font-semibold' : 'border-line bg-white hover:border-ink/40'}`
 const MAX_PHOTOS = 8
+
+const LAUNCH_SET = new Set<EventType>(LAUNCH_EVENT_GROUPS.flatMap((g) => [...g.events]))
+const EXTRA_EVENTS = EVENT_TYPES.filter((e) => !LAUNCH_SET.has(e))
 
 export default function ListSpace() {
   const { state, dispatch } = useJourney()
@@ -149,11 +154,29 @@ export default function ListSpace() {
           </fieldset>
 
           <fieldset>
-            <legend className="e-eyebrow text-slate">Available for</legend>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {EVENT_TYPES.map((e) => (
-                <button key={e} type="button" aria-pressed={availableFor.includes(e)} onClick={() => toggleEvent(e)} className={chip(availableFor.includes(e))}>{EVENT_TYPE_LABEL[e]}</button>
+            <legend className="e-eyebrow text-slate">Available for (launch event types)</legend>
+            <div className="mt-4 space-y-5">
+              {LAUNCH_EVENT_GROUPS.map((group) => (
+                <div key={group.label}>
+                  <p className="e-eyebrow text-[11px] text-slate">{group.label}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {group.events.map((e) => (
+                      <button key={e} type="button" aria-pressed={availableFor.includes(e)} onClick={() => toggleEvent(e)} className={chip(availableFor.includes(e))}>{EVENT_TYPE_LABEL[e]}</button>
+                    ))}
+                  </div>
+                </div>
               ))}
+              <div>
+                <p className="e-eyebrow text-[11px] text-slate">Other permitted formats</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {EXTRA_EVENTS.map((e) => (
+                    <button key={e} type="button" aria-pressed={availableFor.includes(e)} onClick={() => toggleEvent(e)} className={chip(availableFor.includes(e))}>{EVENT_TYPE_LABEL[e]}</button>
+                  ))}
+                </div>
+              </div>
+              <p className="text-[13px] text-slate">
+                Coming later (not bookable yet): {COMING_LATER_EVENTS.map((c) => c.label).join(' · ')}.
+              </p>
             </div>
           </fieldset>
 

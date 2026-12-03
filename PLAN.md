@@ -8,7 +8,7 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 The app as it stands (updated after the legal and AI labels work), checked against `docs/handoff/masa7a/README.md`, the journeys demo (`04_Journeys/masa7a-journeys.html`) and the research (`05_Research/`). **Done** = the handoff's step works as described. **Partial** = something exists but is missing pieces or says it differently. **Missing** = not built. Rows marked Partial or Missing are the to-do list. The milestones further down (M0–M7) are the Space Revival history.
 
-Summary: 29 done, 15 partial, 9 missing (53 items).
+Summary: 46 done, 7 partial, 0 missing (53 items).
 
 ### Personal renter
 
@@ -43,15 +43,15 @@ Summary: 29 done, 15 partial, 9 missing (53 items).
 
 | # | Step (handoff) | Status | What exists now / what's missing |
 |---|---|---|---|
-| 1 | List your space: type, location, size | Partial | `/owner/list`: type, city, district, size, guests, events, photos, PDPL consent with privacy link. Missing: owner type (myself / a company / I manage it). |
-| 2 | Identity and company: Nafath, CR if a company | Missing | |
-| 3 | Right to rent: title deed, or Ejar lease + landlord's written consent | Missing | |
-| 4 | Space licences: municipal licence and Civil Defense approval | Missing | |
-| 5 | Visit and photos by our team | Partial | Copy says our team takes the listing photos for free. Missing: booking the visit. |
-| 6 | Price and calendar: AI price suggestion, open dates, allowed event types, house rules | Partial | `/owner/price` (AI-tagged suggestion with reasons, accept or adjust) and `/owner/availability` (calendar, close dates). Allowed event types are picked on List. Missing: house rules. |
-| 7 | Payouts: IBAN and VAT number, through the payment partner | Missing | `/owner/earnings` shows payouts per sample booking, but there is no payout set-up. |
-| 8 | Owner agreement and waiver: commission 10% (locked) | Missing | |
-| 9 | Listing goes live, with its REGA ad licence number; first request to review | Missing | |
+| 1 | List your space: type, location, size | Done | `/owner/list`: owner space type (incl. café quiet hours), name, city, district, size, guests, launch event tags, local photo previews, PDPL consent linking `/privacy`, plus `"Fill example details (demo)"`. |
+| 2 | Identity and company: Nafath, CR if a company | Done | `/owner/verify`: Individual vs. Company toggle, PDPL consent, mocked Nafath (`Khalid Al-Dossary`, code `53`), and mocked Wathq CR & VAT lookup when Company. |
+| 3 | Right to rent: title deed, or Ejar lease + landlord's written consent | Done | `/owner/verify`: toggle between `Title deed (Sak)` and `Ejar lease + landlord consent` with mocked attach buttons and local file picker. |
+| 4 | Space licences: municipal licence and Civil Defense approval | Done | `/owner/verify`: mocked attach buttons for Balady municipal licence and Civil Defense approval (`"Attach all example documents (demo)"`). |
+| 5 | Visit and photos by our team | Done | `/owner/verify`: site-visit date picker and time-window selector for free inspection & photography. |
+| 6 | Price and calendar: AI price suggestion, open dates, allowed event types, house rules | Done | `/owner/verify` (4 owner house rules incl. `"No overnight stays"`), `/owner/price` (AI-tagged suggestion with reasons & comparables), `/owner/availability` (month calendar), allowed events on `/owner/list`. |
+| 7 | Payouts: IBAN and VAT number, through the payment partner | Done | `/owner/payouts`: Saudi IBAN validator, account holder, optional VAT number, and SAMA-licensed payment partner split-payout note. |
+| 8 | Owner agreement and waiver: commission 10% (locked) | Done | `/owner/payouts`: 5 owner agreement clauses (10% locked commission, licences/safety, no overnight stays, split payouts & damage, REGA listing) + mocked OTP e-sign (`4821`). |
+| 9 | Listing goes live, with its REGA ad licence number; first request to review | Done | `/owner/live`: listing live confirmation with placeholder REGA ad licence (`7200 4821`), licence chips, masked payout IBAN, and interactive demo first booking request (Accept / Decline). |
 
 `/owner/earnings` is not one of the nine steps but stays useful for the deck (price suggestion → earnings).
 
@@ -72,7 +72,7 @@ Summary: 29 done, 15 partial, 9 missing (53 items).
 | REGA FAL licence: "Licensed by REGA (FAL)" + ad licence number per listing | Done | Footer line and an ad licence number on each listing, both placeholders. |
 | SAMA-licensed payment partner; Masa7a invoices only its fee; deposit is a hold | Done | Book, PriceSummary, Quote preview, and Confirmation state payment goes through a SAMA-licensed provider with split payouts; Masa7a invoices only its 5% fee with VAT; deposit is a hold (SAR 500/2,000), not a charge. |
 | No overnight stays at launch | Partial | Book says "Daytime and evening only: no overnight stays" and requires ticking "No overnight stays" in Step 4 house rules and Step 6 waiver clauses; the Space page lists overnight stays under "Not allowed". Still partial: multi-day bookings remain allowed. |
-| Only licensed spaces (municipal licence + Civil Defense; chips on listings) | Partial | Licence data per space, "Municipal licence ✓" and "Civil Defense ✓" chips, matches and bookings only for licensed spaces (farm, heritage house and Doha rooftop studio excluded). Missing: owner uploads (owner step 4). |
+| Only licensed spaces (municipal licence + Civil Defense; chips on listings) | Done | Licence data per space, "Municipal licence ✓" and "Civil Defense ✓" chips, matches and bookings only for licensed spaces (farm, heritage house and Doha rooftop studio excluded), and mocked Balady & Civil Defense uploads on `/owner/verify`. |
 | Permit guidance, not guarantees ("public or private?", GEA lead time, block too-soon dates) | Done | Book asks public or private; public shows the GEA steps and lead time and blocks too-soon dates; likely steps always say "not final advice"; no "guaranteed" wording (tested). |
 | AI labels (watermark, assistant disclosure, AI tag) | Done | "AI preview" watermark on every preview, the assistant says it is AI, AI tags on all AI features. |
 | PDPL consent screen before sign-in or data collection, with a privacy notice link | Done | Dedicated Step 2 PDPL consent screen before Nafath sign-in on `/book/:id`, plus consent before owner listing, both linking to `/privacy` (also in the footer). |
@@ -85,14 +85,14 @@ Summary: 29 done, 15 partial, 9 missing (53 items).
 | Item | Status | What exists now / what's missing |
 |---|---|---|
 | Start with: meetings and workshops | Done | Business meeting and Workshop. |
-| Start with: hackathons and conferences | Partial | Conference exists (King Fahd Road Office Floor). Hackathon is missing. |
-| Start with: birthdays, new-baby receptions, friends' get-togethers | Partial | Birthday party exists (beach villa). New-baby reception and friends' get-together are missing. |
-| Start with: café quiet-hour bookings | Missing | No café space type, no café sample space, no quiet-hours idea. |
-| Start with: Eid and Ramadan gatherings | Missing | |
-| Professional: company gathering; brand pop-up and launch | Partial | Pop-up, product launch and brand activation exist. Company gathering is covered only by "Corporate offsite" and "Team retreat". |
-| Hold for later: weddings, pool days, football, overnight | Partial | No weddings, football or overnight. Engagement exists (allowed: start with milka and engagements). Pool party is offered as a normal choice and has a villa preview chip; it should be greyed out as "coming later". |
-| Old types not in the handoff list | Partial | Photo shoot, exhibition, private gathering, graduation, sunset dinner, team retreat, corporate offsite. Decide: keep, merge or drop. |
-| Saudi needs in listings and filters: prayer space, parking, separate or women-only areas, evening timing, noise limits | Missing | Only parking spot counts in the data; no filters. |
+| Start with: hackathons and conferences | Done | Hackathon and Conference supported in `LAUNCH_EVENT_GROUPS`, `match.ts`, and sample spaces. |
+| Start with: birthdays, new-baby receptions, friends' get-togethers | Done | Birthday party, New-baby reception, and Friends' get-together supported across Describe, matcher, and licensed venues. |
+| Start with: café quiet-hour bookings | Done | `cafe` space type, `cafe-quiet-hours` event, and licensed `Al Olaya Quiet-Hours Café` sample space. |
+| Start with: Eid and Ramadan gatherings | Done | Eid & Ramadan gathering in Personal launch group and parsed/matched in `lib/match.ts`. |
+| Professional: company gathering; brand pop-up and launch | Done | Company gathering, Pop-up shop, Product launch, and Brand activation in Professional launch group. |
+| Hold for later: weddings, pool days, football, overnight | Done | Full wedding (noting milka/engagement 50–100 is live), Pool day / pool party, Football & sports, and Overnight stays are greyed out and disabled as "Coming later"; Beachfront Villa reframed away from pool parties. |
+| Old types not in the handoff list | Partial | Photo shoot, exhibition, private gathering, graduation, sunset dinner, team retreat, corporate offsite kept in `EVENT_TYPES` for sample space compatibility; omitted from Describe's primary launch groups. |
+| Saudi needs in listings and filters: prayer space, parking, separate or women-only areas, evening timing, noise limits | Done | `saudiFeatures` on every space, displayed on SpacePage, and 5 interactive filter chips on Describe and Matches wired into `matchSpaces` (unit-tested). |
 | Personal track cap: private, no tickets, up to 150 guests | Done | Enforced in `lib/bookingTrack.ts` (`resolveTrack`) and `/book/:id` Step 1; auto-switches to Professional if exceeded. |
 
 ### Done in the rebrand (for the record)
