@@ -1,7 +1,18 @@
-import { CITIES, EVENT_TYPES, SPACE_TYPES, type BookingUnit, type City, type EventType, type SpaceType } from '../config/business'
+import {
+  CITIES,
+  EVENT_TYPES,
+  PERSONAL_MAX_GUESTS,
+  SPACE_TYPES,
+  type BookingUnit,
+  type City,
+  type EventType,
+  type RenterTrack,
+  type SpaceType,
+} from '../config/business'
 import { ADDONS } from '../data/addons'
 import { getSpace } from '../data/spaces'
 import type { AddOn } from '../data/types'
+import { resolveTrack, type CompanyInfo } from './bookingTrack'
 import { priceBooking, validateBooking, type PriceBreakdown } from './pricing'
 
 /**
@@ -34,14 +45,20 @@ export interface BookingDraft {
   /** 'YYYY-MM-DD' */
   date: string | null
   addOnIds: AddOn['id'][]
+  /** Track chosen by the renter (auto-switch to Professional applies if public, ticketed, or > 150 guests). */
+  track: RenterTrack
+  isPublic: boolean | null
+  isTicketed: boolean | null
+  guests: number | null
+  pdplConsent: boolean
+  nafathVerified: boolean
+  company: CompanyInfo | null
 }
 
 /** A booking the renter confirmed. Fake: nothing is sent anywhere. */
 export interface ConfirmedBooking extends BookingDraft {
   /** Fake reference shown on /confirmation, e.g. 'MS7-4821'. */
   reference: string
-  /** From the brief; decides whether a named coordinator is shown. */
-  guests: number | null
   /** ISO timestamp. */
   confirmedAt: string
 }
@@ -108,9 +125,24 @@ export function journeyReducer(state: JourneyState, action: JourneyAction): Jour
       const briefHours = state.brief?.hours
       const quantity =
         briefHours != null && Number.isInteger(briefHours) && briefHours >= space.minHours ? briefHours : space.minHours
+      const briefGuests = state.brief?.guests ?? null
+      const track: RenterTrack = briefGuests !== null && briefGuests > PERSONAL_MAX_GUESTS ? 'professional' : 'personal'
       return {
         ...state,
-        draft: { spaceId: space.id, unit: 'hour', quantity, date: state.brief?.date ?? null, addOnIds: [] },
+        draft: {
+          spaceId: space.id,
+          unit: 'hour',
+          quantity,
+          date: state.brief?.date ?? null,
+          addOnIds: [],
+          track,
+          isPublic: null,
+          isTicketed: null,
+          guests: briefGuests,
+          pdplConsent: false,
+          nafathVerified: false,
+          company: null,
+        },
       }
     }
 
@@ -123,14 +155,22 @@ export function journeyReducer(state: JourneyState, action: JourneyAction): Jour
       if (!draft) return state
       const space = getSpace(draft.spaceId)
       if (!space || validateBooking(space, draft.unit, draft.quantity)) return state
+      const guests = draft.guests ?? state.brief?.guests ?? null
+      const resolved = resolveTrack({
+        chosenTrack: draft.track,
+        isPublic: Boolean(draft.isPublic),
+        isTicketed: Boolean(draft.isTicketed),
+        guests,
+      })
       return {
         ...state,
         draft: null,
         confirmed: {
           ...draft,
+          track: resolved.effectiveTrack,
+          guests,
           addOnIds: [...draft.addOnIds],
           reference: action.reference,
-          guests: state.brief?.guests ?? null,
           confirmedAt: action.confirmedAt,
         },
       }
@@ -164,7 +204,13 @@ export function makeReference(random: () => number = Math.random): string {
 export function confirmedBreakdown(booking: ConfirmedBooking): PriceBreakdown {
   const space = getSpace(booking.spaceId)
   if (!space) throw new Error(`Unknown space ${booking.spaceId}`)
-  return priceBooking({ space, unit: booking.unit, quantity: booking.quantity, addOnIds: booking.addOnIds })
+  return priceBooking({
+    space,
+    unit: booking.unit,
+    quantity: booking.quantity,
+    addOnIds: booking.addOnIds,
+    track: booking.track,
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -221,6 +267,22 @@ function sanitizeBrief(v: unknown): EventBrief | null {
   }
 }
 
+const boolOrNull = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null)
+
+function sanitizeCompany(v: unknown): CompanyInfo | null {
+  if (!isObj(v)) return null
+  if (typeof v.crNumber !== 'string' || typeof v.name !== 'string' || typeof v.vatNumber !== 'string') return null
+  return {
+    crNumber: v.crNumber,
+    name: v.name,
+    vatNumber: v.vatNumber,
+    status: typeof v.status === 'string' ? v.status : 'Active',
+    expiry: typeof v.expiry === 'string' ? v.expiry : '',
+    address: typeof v.address === 'string' ? v.address : '',
+    signatory: typeof v.signatory === 'string' ? v.signatory : '',
+  }
+}
+
 /** Drops the draft if its space no longer exists; repairs anything else. */
 function sanitizeDraft(v: unknown): BookingDraft | null {
   if (!isObj(v) || typeof v.spaceId !== 'string') return null
@@ -229,7 +291,20 @@ function sanitizeDraft(v: unknown): BookingDraft | null {
   const unit = oneOf(['hour', 'day'] as const, v.unit) ?? 'hour'
   const q = positive(v.quantity)
   const quantity = q !== null && !validateBooking(space, unit, q) ? q : unit === 'hour' ? space.minHours : 1
-  return { spaceId: space.id, unit, quantity, date: isDate(v.date) ? v.date : null, addOnIds: addOnIds(v.addOnIds) }
+  return {
+    spaceId: space.id,
+    unit,
+    quantity,
+    date: isDate(v.date) ? v.date : null,
+    addOnIds: addOnIds(v.addOnIds),
+    track: oneOf(['personal', 'professional'] as const, v.track) ?? 'personal',
+    isPublic: boolOrNull(v.isPublic),
+    isTicketed: boolOrNull(v.isTicketed),
+    guests: positive(v.guests),
+    pdplConsent: Boolean(v.pdplConsent),
+    nafathVerified: Boolean(v.nafathVerified),
+    company: sanitizeCompany(v.company),
+  }
 }
 
 /** A confirmed booking is all-or-nothing: if any part is off, it's dropped. */
@@ -245,8 +320,14 @@ function sanitizeConfirmed(v: unknown): ConfirmedBooking | null {
     quantity: v.quantity,
     date: isDate(v.date) ? v.date : null,
     addOnIds: addOnIds(v.addOnIds),
-    reference: v.reference,
+    track: oneOf(['personal', 'professional'] as const, v.track) ?? 'personal',
+    isPublic: boolOrNull(v.isPublic),
+    isTicketed: boolOrNull(v.isTicketed),
     guests: positive(v.guests),
+    pdplConsent: Boolean(v.pdplConsent),
+    nafathVerified: Boolean(v.nafathVerified),
+    company: sanitizeCompany(v.company),
+    reference: v.reference,
     confirmedAt: v.confirmedAt,
   }
 }

@@ -53,7 +53,29 @@ describe('journeyReducer', () => {
 
   it('selecting a space starts a draft at its minimum hours and the brief date', () => {
     const s = run({ type: 'setBrief', brief }, { type: 'selectSpace', spaceId: 'rakah-warehouse' })
-    expect(s.draft).toEqual({ spaceId: 'rakah-warehouse', unit: 'hour', quantity: 3, date: '2026-12-03', addOnIds: [] })
+    expect(s.draft).toEqual({
+      spaceId: 'rakah-warehouse',
+      unit: 'hour',
+      quantity: 3,
+      date: '2026-12-03',
+      addOnIds: [],
+      track: 'personal',
+      isPublic: null,
+      isTicketed: null,
+      guests: 80,
+      pdplConsent: false,
+      nafathVerified: false,
+      company: null,
+    })
+  })
+
+  it('defaults track to professional when the brief has over 150 guests', () => {
+    const s = run(
+      { type: 'setBrief', brief: { ...brief, guests: 200 } },
+      { type: 'selectSpace', spaceId: 'dammam-industrial-loft' },
+    )
+    expect(s.draft?.track).toBe('professional')
+    expect(s.draft?.guests).toBe(200)
   })
 
   it('uses the brief hours when they meet the minimum, and ignores them when they do not', () => {
@@ -125,14 +147,21 @@ describe('makeReference', () => {
 })
 
 describe('confirmedBreakdown', () => {
-  it('works the price out from the confirmed inputs', () => {
+  it('works the price out from the confirmed inputs including track deposit hold', () => {
     const s = run(
       { type: 'selectSpace', spaceId: 'rakah-warehouse' },
-      { type: 'updateDraft', patch: { addOnIds: ['security'] } },
+      { type: 'updateDraft', patch: { addOnIds: ['security'], track: 'professional' } },
       confirm,
     )
-    const expected = priceBooking({ space: getSpace('rakah-warehouse')!, unit: 'hour', quantity: 3, addOnIds: ['security'] })
+    const expected = priceBooking({
+      space: getSpace('rakah-warehouse')!,
+      unit: 'hour',
+      quantity: 3,
+      addOnIds: ['security'],
+      track: 'professional',
+    })
     expect(confirmedBreakdown(s.confirmed!)).toEqual(expected)
+    expect(confirmedBreakdown(s.confirmed!).depositHold).toBe(2000)
   })
 })
 

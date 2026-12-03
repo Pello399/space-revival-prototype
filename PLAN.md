@@ -8,7 +8,7 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 The app as it stands (updated after the legal and AI labels work), checked against `docs/handoff/masa7a/README.md`, the journeys demo (`04_Journeys/masa7a-journeys.html`) and the research (`05_Research/`). **Done** = the handoff's step works as described. **Partial** = something exists but is missing pieces or says it differently. **Missing** = not built. Rows marked Partial or Missing are the to-do list. The milestones further down (M0–M7) are the Space Revival history.
 
-Summary: 12 done, 22 partial, 19 missing (53 items).
+Summary: 22 done, 19 partial, 12 missing (53 items).
 
 ### Personal renter
 
@@ -17,27 +17,27 @@ Summary: 12 done, 22 partial, 19 missing (53 items).
 | 1 | Describe the event in plain words, or pick filters (city, date, guests) | Done | `/find`: four steps or one sentence, parsed by `lib/match.ts`. Missing only the AI tag and the new event list (see Events). |
 | 2 | Pick a space; only spaces with verified licences | Done | `/matches` slider with "why it fits", price, AI tag with match score; only licensed spaces are matched. |
 | 3 | Space details: licence chips, capacity, house rules, AI set-up preview | Partial | `/space/:id`: licence chips, capacity, AI set-up preview gallery (watermarked, AI tag), "Not allowed" line, REGA ad licence number (placeholder), likely permit steps; unlicensed spaces not bookable. Missing: house rules. |
-| 4 | Date, hours, add-ons; calendar and lead-time check | Partial | `/book/:id`: date, hour or day, minimum hours, add-ons, live price. Missing: clash check against the owner's calendar, lead-time check, allowed-hours check. |
-| 5 | Individual or business? (the tracks split) | Missing | No track choice; everyone books the same way. |
-| 6 | Sign in with Nafath (consent screen first) | Missing | No sign-in. PDPL consent is a checkbox at the end of Book. |
-| 7 | Tell us about the event: type, guests, public or private | Partial | The brief has type and guests; Book asks "open to the public or ticketed?" and explains the GEA permit. Missing: the auto-switch to Professional (public, ticketed or over 150 guests). |
+| 4 | Date, hours, add-ons; calendar and lead-time check | Partial | `/book/:id`: date, hour or day, minimum hours, add-ons, live price, lead-time check (24 h private / 30 working days public). Missing: clash check against the owner's calendar, allowed-hours check. |
+| 5 | Individual or business? (the tracks split) | Done | `/book/:id` Step 1: Personal vs. Professional selector; auto-switches to Professional with explanation if public, ticketed, or > 150 guests (`lib/bookingTrack.ts`, tested). |
+| 6 | Sign in with Nafath (consent screen first) | Done | `/book/:id` Step 2 shows required PDPL consent screen before Step 3 mocked 2-digit Nafath approval (`Sara Al-Qahtani`, 18+ & private confirmations). |
+| 7 | Tell us about the event: type, guests, public or private | Done | Brief has type and guests; `/book/:id` Step 1 checks guests, public/private, and ticketed status, auto-switching to Professional when needed. |
 | 8 | House rules: tick each one | Missing | Includes "No overnight stays". |
-| 9 | Pay: breakdown, service fee, VAT, refundable deposit hold | Partial | Breakdown with add-ons and VAT 15% on the whole subtotal, cancellation terms, SAMA-licensed payment provider note. Missing: service fee line with VAT on the fee, deposit hold, Mada / Apple Pay / STC Pay. |
+| 9 | Pay: breakdown, service fee, VAT, refundable deposit hold | Partial | Breakdown shows 5% service fee, 15% VAT on the fee, SAR 500/2,000 refundable deposit hold (hold, not charge), cancellation terms, SAMA-licensed provider note. Missing: Mada / Apple Pay / STC Pay picker. |
 | 10 | Agreement and waiver: clause cards, signed with an OTP | Missing | |
-| 11 | Confirmed: QR access pass; then check-out photos and a review | Partial | `/confirmation`: reference, summary, next steps, coordinator. Missing: QR pass, address shared 24 h before, assistant greeting (as AI), check-out photos, deposit release, review. |
+| 11 | Confirmed: QR access pass; then check-out photos and a review | Partial | `/confirmation`: reference, track badge, summary, next steps, coordinator. Missing: QR pass, address shared 24 h before, assistant greeting (as AI), check-out photos, deposit release, review. |
 
 ### Professional renter
 
 | # | Step (handoff) | Status | What exists now / what's missing |
 |---|---|---|---|
-| 1–4 | Describe, pick, space details, date/hours/add-ons | Partial | Shared with Personal (see above). For public events, step 4 must warn about the GEA lead time. |
-| 5 | Individual or business? | Missing | |
-| 6 | Verify the business: CR number, VAT number, signatory through Nafath | Missing | |
-| 7 | Event and permits: public? GEA steps, who applies | Partial | Book asks whether the event is public; if yes it shows the GEA permit (about 30 working days) and blocks too-soon dates. Missing: choice of who applies (own permit, GEA-registered organiser, Masa7a paperwork support add-on), Civil Defense items for stages and food trucks. |
-| 8 | Upload documents: insurance, operating plan, vendor list; some by a deadline | Missing | |
-| 9 | Quote and payment: tax invoice, deposit or bank guarantee | Missing | No quote download, tax invoice, bank transfer / SADAD or bank guarantee. |
+| 1–4 | Describe, pick, space details, date/hours/add-ons | Partial | Shared with Personal (see above). For public/ticketed events, Step 1 warns about the GEA lead time and blocks too-soon dates. |
+| 5 | Individual or business? | Done | `/book/:id` Step 1 selector + auto-switch from Personal when public, ticketed, or > 150 guests. |
+| 6 | Verify the business: CR number, VAT number, signatory through Nafath | Done | `/book/:id` Step 3: mocked Nafath signatory approval + mocked Wathq 10-digit CR & VAT lookup ("Fill example company"). |
+| 7 | Event and permits: public? GEA steps, who applies | Partial | `/book/:id` asks public and ticketed status, blocks too-soon dates (~30 working days), and offers permit route choice (registered organiser, existing permit, Masa7a guidance). Missing: Civil Defense items for stages and food trucks. |
+| 8 | Upload documents: insurance, operating plan, vendor list; some by a deadline | Done | `/book/:id` Step 4: mocked upload checklist for insurance, operating plan, and vendor list with example files and "Submit before deadline" option. |
+| 9 | Quote and payment: tax invoice, deposit or bank guarantee | Partial | `/book/:id` Step 4 shows quote & ZATCA-style tax invoice preview (fee-only VAT, SAR 2,000 deposit hold / bank guarantee note, PO field). Missing: bank transfer / SADAD picker. |
 | 10 | Contract and waiver, signed by the signatory; booking depends on the permit | Missing | |
-| 11 | Event coordination with a named coordinator; check-out and review | Partial | Confirmation shows a sample coordinator for 80+ guests. Missing: event hub (permit status, crew passes, schedule), check-out, review. |
+| 11 | Event coordination with a named coordinator; check-out and review | Partial | Confirmation shows a sample coordinator for 80+ guests plus company billing & permit condition summary. Missing: event hub (permit status, crew passes, schedule), check-out, review. |
 
 ### Space owner
 
@@ -50,7 +50,7 @@ Summary: 12 done, 22 partial, 19 missing (53 items).
 | 5 | Visit and photos by our team | Partial | Copy says our team takes the listing photos for free. Missing: booking the visit. |
 | 6 | Price and calendar: AI price suggestion, open dates, allowed event types, house rules | Partial | `/owner/price` (AI-tagged suggestion with reasons, accept or adjust) and `/owner/availability` (calendar, close dates). Allowed event types are picked on List. Missing: house rules. |
 | 7 | Payouts: IBAN and VAT number, through the payment partner | Missing | `/owner/earnings` shows payouts per sample booking, but there is no payout set-up. |
-| 8 | Owner agreement and waiver: commission 12% (test value) | Missing | |
+| 8 | Owner agreement and waiver: commission 10% (locked) | Missing | |
 | 9 | Listing goes live, with its REGA ad licence number; first request to review | Missing | |
 
 `/owner/earnings` is not one of the nine steps but stays useful for the deck (price suggestion → earnings).
@@ -70,15 +70,15 @@ Summary: 12 done, 22 partial, 19 missing (53 items).
 | Rule | Status | What exists now / what's missing |
 |---|---|---|
 | REGA FAL licence: "Licensed by REGA (FAL)" + ad licence number per listing | Done | Footer line and an ad licence number on each listing, both placeholders. |
-| SAMA-licensed payment partner; Masa7a invoices only its fee; deposit is a hold | Partial | Book and Confirmation say payment goes through a SAMA-licensed provider that pays the owner directly; Earnings says payouts come from the partner. Missing: fee-only invoice and the deposit hold (with the Pay step). |
+| SAMA-licensed payment partner; Masa7a invoices only its fee; deposit is a hold | Done | Book, PriceSummary, Quote preview, and Confirmation state payment goes through a SAMA-licensed provider with split payouts; Masa7a invoices only its 5% fee with VAT; deposit is a hold (SAR 500/2,000), not a charge. |
 | No overnight stays at launch | Partial | Book says "Daytime and evening only: no overnight stays"; the Space page lists overnight stays under "Not allowed". Missing: the house-rules step; multi-day bookings are still allowed. |
 | Only licensed spaces (municipal licence + Civil Defense; chips on listings) | Partial | Licence data per space, "Municipal licence ✓" and "Civil Defense ✓" chips, matches and bookings only for licensed spaces (farm, heritage house and Doha rooftop studio excluded). Missing: owner uploads (owner step 4). |
 | Permit guidance, not guarantees ("public or private?", GEA lead time, block too-soon dates) | Done | Book asks public or private; public shows the GEA steps and lead time and blocks too-soon dates; likely steps always say "not final advice"; no "guaranteed" wording (tested). |
 | AI labels (watermark, assistant disclosure, AI tag) | Done | "AI preview" watermark on every preview, the assistant says it is AI, AI tags on all AI features. |
-| PDPL consent screen before sign-in or data collection, with a privacy notice link | Partial | Consent checkbox before confirming a booking and before listing a space, linking to a placeholder privacy notice (`/privacy`, also in the footer). Missing: a consent screen before sign-in (comes with the Nafath step). |
+| PDPL consent screen before sign-in or data collection, with a privacy notice link | Done | Dedicated Step 2 PDPL consent screen before Nafath sign-in on `/book/:id`, plus consent before owner listing, both linking to `/privacy` (also in the footer). |
 | Vacancy fee: no savings promises | Done | List and Earnings now say "new income from idle space, with no long lease"; no vacancy-fee claims. |
 | Cancellation and refund terms on each booking | Done | On Book and Confirmation (`CANCELLATION_TERMS`, test values). |
-| VAT shown on the service fee | Partial | VAT 15% is shown, but on the whole booking; there is no service fee line. |
+| VAT shown on the service fee | Done | `lib/pricing.ts` and `PriceSummary` show the 5% service fee and 15% VAT on the service fee. |
 
 ### Events
 
@@ -93,7 +93,7 @@ Summary: 12 done, 22 partial, 19 missing (53 items).
 | Hold for later: weddings, pool days, football, overnight | Partial | No weddings, football or overnight. Engagement exists (allowed: start with milka and engagements). Pool party is offered as a normal choice and has a villa preview chip; it should be greyed out as "coming later". |
 | Old types not in the handoff list | Partial | Photo shoot, exhibition, private gathering, graduation, sunset dinner, team retreat, corporate offsite. Decide: keep, merge or drop. |
 | Saudi needs in listings and filters: prayer space, parking, separate or women-only areas, evening timing, noise limits | Missing | Only parking spot counts in the data; no filters. |
-| Personal track cap: private, no tickets, up to 150 guests | Missing | |
+| Personal track cap: private, no tickets, up to 150 guests | Done | Enforced in `lib/bookingTrack.ts` (`resolveTrack`) and `/book/:id` Step 1; auto-switches to Professional if exceeded. |
 
 ### Done in the rebrand (for the record)
 

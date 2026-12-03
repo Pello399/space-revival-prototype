@@ -49,6 +49,9 @@ export default function Confirmation() {
         <div className="flex flex-wrap items-center gap-3">
           <span className="e-eyebrow text-slate">Booking confirmed · reference</span>
           <ExampleBadge />
+          <span className={booking.track === 'professional' ? 'badge bg-violet-tint text-violet' : 'badge-vetted'}>
+            {booking.track === 'professional' ? 'Professional · Business' : 'Personal · Private'}
+          </span>
         </div>
         <h1 className="e-display mt-4 text-[clamp(56px,9vw,148px)] text-ink tabular-nums">{booking.reference}</h1>
         <p className="mt-4 text-[20px]">
@@ -73,6 +76,41 @@ export default function Confirmation() {
               ))}
             </ol>
           </section>
+
+          {booking.track === 'professional' && booking.company && (
+            <section className="card space-y-4 p-6 md:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="e-eyebrow text-slate">Company billing & permits</p>
+                <ExampleBadge label="Demo company" />
+              </div>
+              <dl className="grid gap-4 text-[15px] sm:grid-cols-2">
+                <div>
+                  <dt className="text-slate">Company</dt>
+                  <dd className="font-medium text-ink">{booking.company.name}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate">Signatory (Nafath demo)</dt>
+                  <dd className="font-medium text-ink">{booking.company.signatory}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate">CR number</dt>
+                  <dd className="font-medium text-ink tabular-nums">{booking.company.crNumber}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate">VAT number</dt>
+                  <dd className="font-medium text-ink tabular-nums">{booking.company.vatNumber}</dd>
+                </div>
+              </dl>
+              <p className="text-[14px] text-slate">
+                Tax invoice covers Masa7a's 5% service fee plus 15% VAT; venue rental passes directly to the owner through our SAMA-licensed payment partner.
+              </p>
+              {(booking.isPublic || booking.isTicketed) && (
+                <p className="border-l-2 border-violet bg-violet-tint px-4 py-3 text-[14px] text-ink">
+                  GEA permit condition: public and ticketed bookings depend on receiving the GEA permit before the event; if the permit does not clear in time, the space fee is refunded.
+                </p>
+              )}
+            </section>
+          )}
 
           <section className="border border-line p-6 md:p-8">
             <div className="flex flex-wrap items-center gap-3">
