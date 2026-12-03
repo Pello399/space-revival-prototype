@@ -145,7 +145,7 @@ function Suggested({ listing }: { listing: OwnerListing }) {
           ) : (
             <p className="mt-4 text-[14px]">
               A {exampleHours}-hour booking pays you <strong className="tabular-nums">{formatSAR(examplePayout)}</strong> after the{' '}
-              {Math.round(COMMISSION_RATE * 100)}% commission (test value).
+              {Math.round(COMMISSION_RATE * 100)}% commission.
             </p>
           )}
           {changed && (

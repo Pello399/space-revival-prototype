@@ -233,7 +233,7 @@ export default function Book() {
           <button type="button" onClick={confirm} disabled={!canConfirm} className="btn-primary mt-6 h-12 w-full">Confirm booking</button>
           {!canConfirm && <p className="mt-2 text-[13px] text-slate">{waitingOn}.</p>}
           <p className="mt-4 text-[13px] text-slate">
-            Payment goes through a SAMA-licensed payment provider, which pays the owner directly; Masa7a never holds your money.
+            Payment goes through a SAMA-licensed payment provider with split payouts to the owner. Masa7a only invoices its service fee with VAT; the deposit is a hold, not a charge.
             Prototype: no payment is taken and nothing is sent. Prices are examples.
           </p>
         </aside>

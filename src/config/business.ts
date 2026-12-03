@@ -7,14 +7,29 @@
 
 export const CURRENCY = 'SAR' as const
 
-/** TEST value: booking commission taken from the owner's payout. Range in the canvas: 10–15%. */
-export const COMMISSION_RATE = 0.12
+/** Locked by Financial Brief: booking commission taken from the owner's payout. */
+export const COMMISSION_RATE = 0.1
 
-/** TEST value: margin Masa7a adds on vendor add-ons (furniture, lighting, AV, cleaning, security). */
-export const ADDON_MARGIN = 0.25
+/** Locked by Financial Brief: service fee Masa7a charges the renter on the venue subtotal. */
+export const RENTER_SERVICE_FEE_RATE = 0.05
 
-/** Saudi VAT, applied to the renter's total. */
+/** Locked by Financial Brief: margin Masa7a adds on vendor add-ons (furniture, lighting, AV, cleaning, security). */
+export const ADDON_MARGIN = 0.2
+
+/** Saudi VAT (15%), applied to Masa7a's service fee. Masa7a invoices only its fee; the SAMA-licensed payment partner handles split payouts. */
 export const VAT_RATE = 0.15
+
+export type RenterTrack = 'personal' | 'professional'
+
+/** Refundable security deposit hold (a hold, not a charge; released after clean check-out). */
+export const DEPOSIT_HOLD: Record<RenterTrack, number> = {
+  personal: 500,
+  professional: 2000,
+}
+
+export const DEPOSIT_RELEASE_DAYS = 3
+export const PERSONAL_MAX_GUESTS = 150
+export const PERSONAL_MIN_LEAD_HOURS = 24
 
 /** TEST value: optional one-off owner onboarding / activation fee. Listing and photos stay free. */
 export const OWNER_ACTIVATION_FEE = 0

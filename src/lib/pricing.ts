@@ -1,4 +1,13 @@
-import { ADDON_HOURS_PER_DAY, ADDON_MARGIN, COMMISSION_RATE, VAT_RATE, type BookingUnit } from '../config/business'
+import {
+  ADDON_HOURS_PER_DAY,
+  ADDON_MARGIN,
+  COMMISSION_RATE,
+  DEPOSIT_HOLD,
+  RENTER_SERVICE_FEE_RATE,
+  VAT_RATE,
+  type BookingUnit,
+  type RenterTrack,
+} from '../config/business'
 import { ADDONS } from '../data/addons'
 import type { AddOn, Space } from '../data/types'
 
@@ -8,6 +17,8 @@ export interface BookingInput {
   /** Whole hours when unit = 'hour', whole days when unit = 'day'. */
   quantity: number
   addOnIds: AddOn['id'][]
+  /** Renter track determines the refundable security deposit hold (defaults to 'personal'). */
+  track?: RenterTrack
 }
 
 export interface PriceLine {
@@ -21,12 +32,17 @@ export interface PriceBreakdown {
   spaceLine: PriceLine
   addOnLines: PriceLine[]
   subtotal: number
+  /** Masa7a renter service fee (5% of venue subtotal only). */
+  serviceFee: number
+  /** Saudi VAT (15%) applied to Masa7a's service fee. */
   vat: number
   total: number
+  /** Refundable deposit hold (a hold, not a charge; excluded from total). */
+  depositHold: number
   /** Owner side: what the owner receives for the space after commission. */
   ownerPayout: number
   commission: number
-  /** Masa7a's take: commission + add-on margin (shown on owner/finance views, not to renters). */
+  /** Masa7a's take: commission + renter service fee + add-on margin (shown on owner/finance views, not to renters). */
   platformRevenue: number
 }
 
@@ -70,7 +86,7 @@ export function validateBooking(space: Space, unit: BookingUnit, quantity: numbe
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** Prices a valid booking. Throws only on programmer error (call `validateBooking` first). */
-export function priceBooking({ space, unit, quantity, addOnIds }: BookingInput): PriceBreakdown {
+export function priceBooking({ space, unit, quantity, addOnIds, track = 'personal' }: BookingInput): PriceBreakdown {
   const problem = validateBooking(space, unit, quantity)
   if (problem) throw new Error(problem.message)
 
@@ -88,19 +104,23 @@ export function priceBooking({ space, unit, quantity, addOnIds }: BookingInput):
   const addOnVendorTotal = chosen.reduce((sum, a) => sum + addOnVendorCost(a, unit, quantity), 0)
 
   const subtotal = round(spaceAmount + addOnTotal)
-  const vat = round(subtotal * VAT_RATE)
+  const serviceFee = round(spaceAmount * RENTER_SERVICE_FEE_RATE)
+  const vat = round(serviceFee * VAT_RATE)
+  const depositHold = DEPOSIT_HOLD[track]
   const commission = round(spaceAmount * COMMISSION_RATE)
 
   return {
     spaceLine,
     addOnLines,
     subtotal,
+    serviceFee,
     vat,
-    total: round(subtotal + vat),
+    total: round(subtotal + serviceFee + vat),
+    depositHold,
     ownerPayout: round(spaceAmount - commission),
     commission,
     // Margin = what the renter pays for add-ons minus what vendors get, so the books balance to the halala.
-    platformRevenue: round(commission + addOnTotal - addOnVendorTotal),
+    platformRevenue: round(commission + serviceFee + addOnTotal - addOnVendorTotal),
   }
 }
 

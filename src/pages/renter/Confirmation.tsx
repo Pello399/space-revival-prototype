@@ -55,8 +55,7 @@ export default function Confirmation() {
           <strong>{space.name}</strong> · {space.district}, {space.city} · {date} · {duration}
         </p>
         <p className="mt-2 text-[14px] text-slate">
-          Payment goes through a SAMA-licensed payment provider, which pays the owner directly. Prototype: this is an example
-          booking. Nothing was sent and no payment was taken.
+          Payment goes through a SAMA-licensed payment provider with split payouts to the owner. Masa7a only invoices its service fee with VAT; the deposit is a hold, not a charge. Prototype: this is an example booking. Nothing was sent and no payment was taken.
         </p>
       </header>
 

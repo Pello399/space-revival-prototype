@@ -50,7 +50,7 @@ export default function Earnings() {
   const totals = [
     ['Bookings', String(e.rows.length)],
     ['Booking value', formatSAR(e.gross)],
-    [`Commission ${pct}%*`, `− ${formatSAR(e.commission)}`],
+    [`Commission ${pct}%`, `− ${formatSAR(e.commission)}`],
   ] as const
 
   return (
@@ -117,7 +117,7 @@ export default function Earnings() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-[13px] text-slate">*Commission is a test value until our financial brief sets it. Example data: no real bookings or payments.</p>
+          <p className="mt-4 text-[13px] text-slate">Example data: no real bookings or payments.</p>
         </section>
 
         <aside className="h-fit space-y-8 border border-line p-6 lg:sticky lg:top-28">

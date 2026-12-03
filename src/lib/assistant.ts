@@ -1,4 +1,4 @@
-import { COORDINATOR_GUEST_THRESHOLD, SAMPLE_COORDINATOR, SPACE_TYPE_LABEL, VAT_RATE } from '../config/business'
+import { COORDINATOR_GUEST_THRESHOLD, RENTER_SERVICE_FEE_RATE, SAMPLE_COORDINATOR, SPACE_TYPE_LABEL, VAT_RATE } from '../config/business'
 import { SPACES } from '../data/spaces'
 import { EMPTY_BRIEF } from './journey'
 import { matchSpaces, parseBrief } from './match'
@@ -106,13 +106,14 @@ function prices(lang: Lang): AssistantReply {
   const hourly = SPACES.map((s) => s.pricePerHour)
   const from = formatSAR(Math.min(...hourly))
   const to = formatSAR(Math.max(...hourly))
+  const fee = Math.round(RENTER_SERVICE_FEE_RATE * 100)
   const vat = Math.round(VAT_RATE * 100)
   if (lang === 'ar') {
     return {
       lang,
       text: [
         `المساحات النموذجية من ${from} إلى ${to} للساعة، أو بسعر يومي أوفر لليوم الكامل.`,
-        `الأثاث والإضاءة والصوتيات والتنظيف والأمن إضافات اختيارية، ويضاف ${vat}٪ ضريبة القيمة المضافة. الأسعار أمثلة للتجربة.`,
+        `الأثاث والإضاءة والصوتيات والتنظيف والأمن إضافات اختيارية، مع رسوم خدمة ${fee}٪ ويضاف ${vat}٪ ضريبة القيمة المضافة على رسوم الخدمة. الأسعار أمثلة للتجربة.`,
       ],
       link: { to: '/find', label: 'اعرض المساحات المناسبة' },
     }
@@ -121,7 +122,7 @@ function prices(lang: Lang): AssistantReply {
     lang,
     text: [
       `Example spaces run from ${from} to ${to} an hour, or a day rate that is cheaper for a full day.`,
-      `Furniture, lighting, AV, cleaning and security are optional add-ons, plus ${vat}% VAT. Prices are examples for the demo.`,
+      `Furniture, lighting, AV, cleaning and security are optional add-ons, with a ${fee}% service fee and ${vat}% VAT on the service fee. Prices are examples for the demo.`,
     ],
     link: { to: '/find', label: 'Find spaces for my event' },
   }
