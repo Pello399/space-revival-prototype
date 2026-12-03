@@ -8,7 +8,7 @@ Priority comes from the handoff: renter journey = **Must**, owner journey = **Sh
 
 The app as it stands (updated after the legal and AI labels work), checked against `docs/handoff/masa7a/README.md`, the journeys demo (`04_Journeys/masa7a-journeys.html`) and the research (`05_Research/`). **Done** = the handoff's step works as described. **Partial** = something exists but is missing pieces or says it differently. **Missing** = not built. Rows marked Partial or Missing are the to-do list. The milestones further down (M0–M7) are the Space Revival history.
 
-Summary: 22 done, 19 partial, 12 missing (53 items).
+Summary: 29 done, 15 partial, 9 missing (53 items).
 
 ### Personal renter
 
@@ -21,10 +21,10 @@ Summary: 22 done, 19 partial, 12 missing (53 items).
 | 5 | Individual or business? (the tracks split) | Done | `/book/:id` Step 1: Personal vs. Professional selector; auto-switches to Professional with explanation if public, ticketed, or > 150 guests (`lib/bookingTrack.ts`, tested). |
 | 6 | Sign in with Nafath (consent screen first) | Done | `/book/:id` Step 2 shows required PDPL consent screen before Step 3 mocked 2-digit Nafath approval (`Sara Al-Qahtani`, 18+ & private confirmations). |
 | 7 | Tell us about the event: type, guests, public or private | Done | Brief has type and guests; `/book/:id` Step 1 checks guests, public/private, and ticketed status, auto-switching to Professional when needed. |
-| 8 | House rules: tick each one | Missing | Includes "No overnight stays". |
-| 9 | Pay: breakdown, service fee, VAT, refundable deposit hold | Partial | Breakdown shows 5% service fee, 15% VAT on the fee, SAR 500/2,000 refundable deposit hold (hold, not charge), cancellation terms, SAMA-licensed provider note. Missing: Mada / Apple Pay / STC Pay picker. |
-| 10 | Agreement and waiver: clause cards, signed with an OTP | Missing | |
-| 11 | Confirmed: QR access pass; then check-out photos and a review | Partial | `/confirmation`: reference, track badge, summary, next steps, coordinator. Missing: QR pass, address shared 24 h before, assistant greeting (as AI), check-out photos, deposit release, review. |
+| 8 | House rules: tick each one | Done | `/book/:id` Step 4 requires ticking each house rule (including "No overnight stays", noise/curfew, capacity, leave tidy) with a "Tick all rules (demo)" helper. |
+| 9 | Pay: breakdown, service fee, VAT, refundable deposit hold | Done | `/book/:id` Step 5 shows `PriceSummary` (5% service fee, 15% VAT on fee only, SAR 500/2,000 refundable deposit hold as hold not charge), SAMA split-payout & cancellation terms, and mocked mada / Apple Pay / Credit or Debit card picker (`"Demo payment — no real charge"`). |
+| 10 | Agreement and waiver: clause cards, signed with an OTP | Done | `/book/:id` Step 6 shows 4 concise clause cards (no overnight stays, deposit & damage, cancellation, permit responsibility) and mocked 4-digit OTP e-sign (`4821`). |
+| 11 | Confirmed: QR access pass; then check-out photos and a review | Done | `/confirmation`: offline local inline SVG QR access pass (`MS7-XXXX`, venue, date/window, guests, 24 h address rule), AI assistant greeting card with `AI` tag, and interactive `"After your event (demo)"` check-out photos (simulated deposit hold release) & demo review. |
 
 ### Professional renter
 
@@ -35,9 +35,9 @@ Summary: 22 done, 19 partial, 12 missing (53 items).
 | 6 | Verify the business: CR number, VAT number, signatory through Nafath | Done | `/book/:id` Step 3: mocked Nafath signatory approval + mocked Wathq 10-digit CR & VAT lookup ("Fill example company"). |
 | 7 | Event and permits: public? GEA steps, who applies | Partial | `/book/:id` asks public and ticketed status, blocks too-soon dates (~30 working days), and offers permit route choice (registered organiser, existing permit, Masa7a guidance). Missing: Civil Defense items for stages and food trucks. |
 | 8 | Upload documents: insurance, operating plan, vendor list; some by a deadline | Done | `/book/:id` Step 4: mocked upload checklist for insurance, operating plan, and vendor list with example files and "Submit before deadline" option. |
-| 9 | Quote and payment: tax invoice, deposit or bank guarantee | Partial | `/book/:id` Step 4 shows quote & ZATCA-style tax invoice preview (fee-only VAT, SAR 2,000 deposit hold / bank guarantee note, PO field). Missing: bank transfer / SADAD picker. |
-| 10 | Contract and waiver, signed by the signatory; booking depends on the permit | Missing | |
-| 11 | Event coordination with a named coordinator; check-out and review | Partial | Confirmation shows a sample coordinator for 80+ guests plus company billing & permit condition summary. Missing: event hub (permit status, crew passes, schedule), check-out, review. |
+| 9 | Quote and payment: tax invoice, deposit or bank guarantee | Done | `/book/:id` Step 5 includes mada / Apple Pay / Credit or Debit card / Bank transfer & invoice picker plus ZATCA-style tax invoice preview (fee-only VAT, SAR 2,000 deposit hold / bank guarantee note, PO field). |
+| 10 | Contract and waiver, signed by the signatory; booking depends on the permit | Done | `/book/:id` Step 6 shows clause cards (including permit responsibility & refund if permit does not clear), authorised signatory name/title confirmation, and mocked OTP e-sign (`4821`). |
+| 11 | Event coordination with a named coordinator; check-out and review | Partial | Confirmation shows offline QR access pass, AI greeting card, company billing & permit condition summary, sample coordinator for 80+ guests, and `"After your event (demo)"` check-out photos / deposit release & demo review. Missing: crew passes and live event schedule. |
 
 ### Space owner
 
@@ -62,7 +62,7 @@ Summary: 22 done, 19 partial, 12 missing (53 items).
 | Venue matching | Done | Rule-based scorer with "why it fits" and a match score, AI tag on Describe, Matches and the Space page; tested. |
 | Set-up previews | Done | Prepared AI images with a visible "AI preview" watermark and the "AI · Set-up preview, not a photo" label, same angle as the empty photo, event chips for the villa. |
 | Owner price suggestions | Done | Rule-based (similar spaces, season, demand), with reasons and the AI tag. |
-| WhatsApp assistant | Partial | Scripted chat in English and Arabic with the AI tag; says it is AI in its first message; hands 80+ guests or "person" to a coordinator; never gives final permit advice. Missing: the after-booking appearance (Confirmation). |
+| WhatsApp assistant | Done | Scripted chat in English and Arabic with the AI tag; says it is AI in its first message; hands 80+ guests or "person" to a coordinator; never gives final permit advice; also appears after booking on Confirmation. |
 | AI tag (Lime Pulse pill, Deep Ink "AI") | Done | `components/AiTag.tsx` on all four AI features. |
 
 ### Legal rules
@@ -71,7 +71,7 @@ Summary: 22 done, 19 partial, 12 missing (53 items).
 |---|---|---|
 | REGA FAL licence: "Licensed by REGA (FAL)" + ad licence number per listing | Done | Footer line and an ad licence number on each listing, both placeholders. |
 | SAMA-licensed payment partner; Masa7a invoices only its fee; deposit is a hold | Done | Book, PriceSummary, Quote preview, and Confirmation state payment goes through a SAMA-licensed provider with split payouts; Masa7a invoices only its 5% fee with VAT; deposit is a hold (SAR 500/2,000), not a charge. |
-| No overnight stays at launch | Partial | Book says "Daytime and evening only: no overnight stays"; the Space page lists overnight stays under "Not allowed". Missing: the house-rules step; multi-day bookings are still allowed. |
+| No overnight stays at launch | Partial | Book says "Daytime and evening only: no overnight stays" and requires ticking "No overnight stays" in Step 4 house rules and Step 6 waiver clauses; the Space page lists overnight stays under "Not allowed". Still partial: multi-day bookings remain allowed. |
 | Only licensed spaces (municipal licence + Civil Defense; chips on listings) | Partial | Licence data per space, "Municipal licence ✓" and "Civil Defense ✓" chips, matches and bookings only for licensed spaces (farm, heritage house and Doha rooftop studio excluded). Missing: owner uploads (owner step 4). |
 | Permit guidance, not guarantees ("public or private?", GEA lead time, block too-soon dates) | Done | Book asks public or private; public shows the GEA steps and lead time and blocks too-soon dates; likely steps always say "not final advice"; no "guaranteed" wording (tested). |
 | AI labels (watermark, assistant disclosure, AI tag) | Done | "AI preview" watermark on every preview, the assistant says it is AI, AI tags on all AI features. |
