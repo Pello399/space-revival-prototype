@@ -229,7 +229,7 @@ export default function Matches() {
 
   return (
     <section aria-roledescription="carousel" aria-label="Spaces that fit your brief">
-      <div ref={stageRef} className="relative h-[calc(100svh-var(--e-chrome,104px))] min-h-[620px] overflow-hidden bg-deep text-on-accent">
+      <div ref={stageRef} className="relative min-h-[calc(100svh-var(--e-chrome,104px))] overflow-hidden bg-deep text-on-accent md:h-[calc(100svh-var(--e-chrome,104px))] md:min-h-[620px]">
         {layers.map((l) => (
           <div key={l.key} className="e-layer" style={{ clipPath: l.clip, opacity: l.opacity }}>
             <SlideBackground match={matches[Math.min(l.idx, n - 1)]} eventType={eventType} preview={l.key === top.key ? preview : !!l.frozenPreview} />
@@ -244,13 +244,13 @@ export default function Matches() {
           <PreviewBadge className="absolute right-12 top-8 z-20 hidden md:inline-flex" />
         )}
 
-        <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col px-5 pt-6 pb-6 md:px-12 md:pt-8 md:pb-8">
-          <div className="flex flex-col gap-3">
+        <div className="relative z-10 mx-auto flex min-h-[calc(100svh-var(--e-chrome,104px))] max-w-[1440px] flex-col px-5 pt-5 pb-6 md:h-full md:px-12 md:pt-8 md:pb-8">
+          <div className="flex flex-col gap-2.5 md:gap-3">
             <p className="e-eyebrow text-on-accent/65">
               Your brief<span className="hidden md:inline"> · {briefLine(brief)}</span> ·{' '}
               <Link to="/find" className="underline underline-offset-4 hover:text-on-accent">Edit</Link>
             </p>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by Saudi event needs">
+            <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 md:flex-wrap md:gap-2 md:overflow-visible md:pb-0" role="group" aria-label="Filter by Saudi event needs">
               {SAUDI_FILTER_IDS.map((id) => {
                 const on = activeFilters.includes(id)
                 return (
@@ -259,7 +259,7 @@ export default function Matches() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleSaudiFilter(id)}
-                    className={`focus-ring rounded-full border px-3 py-1 text-[12px] font-medium transition ${
+                    className={`focus-ring shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition md:px-3 md:text-[12px] ${
                       on
                         ? 'border-lime bg-lime text-deep font-semibold'
                         : 'border-on-accent/30 bg-deep/50 text-on-accent hover:border-on-accent/70'

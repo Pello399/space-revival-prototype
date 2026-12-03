@@ -121,7 +121,7 @@ export default function Confirmation() {
           <section className="card space-y-5 p-6 md:p-8" aria-label="AI assistant greeting">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <AiTag>
-                <span className="e-eyebrow text-ink">Masa7a assistant</span>
+                <span className="font-display text-[15px] font-semibold text-ink">Masa7a assistant</span>
               </AiTag>
               <ExampleBadge label="Scripted demo" />
             </div>
