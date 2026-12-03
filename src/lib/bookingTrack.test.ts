@@ -12,6 +12,15 @@ import {
   type ProDocumentsState,
 } from './bookingTrack'
 import { earliestPublicEventDate } from './permits'
+import {
+  DEMO_OTP_CODE,
+  allHouseRulesTicked,
+  allWaiverClausesTicked,
+  getHouseRules,
+  getWaiverClauses,
+  paymentMethodsForTrack,
+  verifyDemoOtp,
+} from './checkout'
 
 describe('resolveTrack (Personal → Professional auto-switch)', () => {
   it('keeps Personal when private, non-ticketed, and up to 150 guests', () => {
@@ -111,5 +120,44 @@ describe('allProDocumentsResolved', () => {
       'vendor-list': { mode: 'attached', fileName: 'vendors.pdf', isExample: false },
     }
     expect(allProDocumentsResolved(complete)).toBe(true)
+  })
+})
+
+describe('checkout helpers & legal/voice guardrails', () => {
+  it('requires all house rules including No overnight stays without exclamation marks', () => {
+    const rules = getHouseRules(80)
+    expect(rules.some((r) => /no overnight stays/i.test(r.title))).toBe(true)
+    expect(allHouseRulesTicked({}, rules)).toBe(false)
+    const ticked = Object.fromEntries(rules.map((r) => [r.id, true]))
+    expect(allHouseRulesTicked(ticked, rules)).toBe(true)
+    for (const r of rules) {
+      expect(r.title + r.detail).not.toContain('!')
+    }
+  })
+
+  it('offers bank transfer only to Professional bookings', () => {
+    const personalMethods = paymentMethodsForTrack('personal').map((m) => m.id)
+    const proMethods = paymentMethodsForTrack('professional').map((m) => m.id)
+    expect(personalMethods).toEqual(['mada', 'apple-pay', 'card'])
+    expect(proMethods).toEqual(['mada', 'apple-pay', 'card', 'bank-transfer'])
+  })
+
+  it('keeps waiver clauses free of exclamation marks and permit-guarantee promises', () => {
+    for (const track of ['personal', 'professional'] as const) {
+      const clauses = getWaiverClauses(track, track === 'professional', track === 'personal' ? 500 : 2000)
+      expect(allWaiverClausesTicked({}, clauses)).toBe(false)
+      const ticked = Object.fromEntries(clauses.map((c) => [c.id, true]))
+      expect(allWaiverClausesTicked(ticked, clauses)).toBe(true)
+      for (const c of clauses) {
+        const text = `${c.title} ${c.summary}`
+        expect(text).not.toContain('!')
+        expect(text).not.toMatch(/permit guaranteed|permits handled for you|traditional/i)
+      }
+    }
+  })
+
+  it('verifies only the demo OTP code 4821', () => {
+    expect(verifyDemoOtp(DEMO_OTP_CODE)).toBe(true)
+    expect(verifyDemoOtp('0000')).toBe(false)
   })
 })

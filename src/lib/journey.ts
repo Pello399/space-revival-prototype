@@ -13,6 +13,7 @@ import { ADDONS } from '../data/addons'
 import { getSpace } from '../data/spaces'
 import type { AddOn } from '../data/types'
 import { resolveTrack, type CompanyInfo } from './bookingTrack'
+import { PAYMENT_METHOD_IDS, type PaymentMethodId } from './checkout'
 import { priceBooking, validateBooking, type PriceBreakdown } from './pricing'
 
 /**
@@ -53,6 +54,10 @@ export interface BookingDraft {
   pdplConsent: boolean
   nafathVerified: boolean
   company: CompanyInfo | null
+  paymentMethod: PaymentMethodId
+  signatoryName: string
+  signatoryTitle: string
+  waiverSignedAt: string | null
 }
 
 /** A booking the renter confirmed. Fake: nothing is sent anywhere. */
@@ -142,6 +147,10 @@ export function journeyReducer(state: JourneyState, action: JourneyAction): Jour
           pdplConsent: false,
           nafathVerified: false,
           company: null,
+          paymentMethod: 'mada',
+          signatoryName: '',
+          signatoryTitle: '',
+          waiverSignedAt: null,
         },
       }
     }
@@ -170,6 +179,7 @@ export function journeyReducer(state: JourneyState, action: JourneyAction): Jour
           track: resolved.effectiveTrack,
           guests,
           addOnIds: [...draft.addOnIds],
+          waiverSignedAt: draft.waiverSignedAt ?? action.confirmedAt,
           reference: action.reference,
           confirmedAt: action.confirmedAt,
         },
@@ -304,6 +314,10 @@ function sanitizeDraft(v: unknown): BookingDraft | null {
     pdplConsent: Boolean(v.pdplConsent),
     nafathVerified: Boolean(v.nafathVerified),
     company: sanitizeCompany(v.company),
+    paymentMethod: oneOf(PAYMENT_METHOD_IDS, v.paymentMethod) ?? 'mada',
+    signatoryName: typeof v.signatoryName === 'string' ? v.signatoryName : '',
+    signatoryTitle: typeof v.signatoryTitle === 'string' ? v.signatoryTitle : '',
+    waiverSignedAt: typeof v.waiverSignedAt === 'string' ? v.waiverSignedAt : null,
   }
 }
 
@@ -327,6 +341,10 @@ function sanitizeConfirmed(v: unknown): ConfirmedBooking | null {
     pdplConsent: Boolean(v.pdplConsent),
     nafathVerified: Boolean(v.nafathVerified),
     company: sanitizeCompany(v.company),
+    paymentMethod: oneOf(PAYMENT_METHOD_IDS, v.paymentMethod) ?? 'mada',
+    signatoryName: typeof v.signatoryName === 'string' ? v.signatoryName : '',
+    signatoryTitle: typeof v.signatoryTitle === 'string' ? v.signatoryTitle : '',
+    waiverSignedAt: typeof v.waiverSignedAt === 'string' ? v.waiverSignedAt : null,
     reference: v.reference,
     confirmedAt: v.confirmedAt,
   }

@@ -66,6 +66,10 @@ describe('journeyReducer', () => {
       pdplConsent: false,
       nafathVerified: false,
       company: null,
+      paymentMethod: 'mada',
+      signatoryName: '',
+      signatoryTitle: '',
+      waiverSignedAt: null,
     })
   })
 
@@ -169,7 +173,7 @@ describe('loadJourney / saveJourney', () => {
   const full: JourneyState = run(
     { type: 'setBrief', brief },
     { type: 'selectSpace', spaceId: 'aqrabiyah-shopfront' },
-    { type: 'updateDraft', patch: { addOnIds: ['furniture', 'cleaning'] } },
+    { type: 'updateDraft', patch: { addOnIds: ['furniture', 'cleaning'], paymentMethod: 'apple-pay', signatoryName: 'Sara Al-Qahtani' } },
   )
 
   it('round-trips through storage', () => {
