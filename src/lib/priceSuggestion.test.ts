@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { DAY_RATE_HOURS, MIN_SUGGESTED_HOURLY, SEASON_FACTOR } from '../config/business'
+import { COMMISSION_RATE, DAY_RATE_HOURS, MIN_SUGGESTED_HOURLY, SEASON_FACTOR } from '../config/business'
 import { SPACES } from '../data/spaces'
 import type { Space } from '../data/types'
-import { findComparables, median, perSqmHour, roundTo, suggestPrice } from './priceSuggestion'
+import { bookedHoursAt, clampToCurve, demandBand, demandCurve, findComparables, median, monthlyPayoutAt, perSqmHour, roundTo, suggestPrice } from './priceSuggestion'
 
 /** A minimal sample space for hand-checkable numbers. */
 const space = (id: string, patch: Partial<Space>): Space => ({ ...SPACES[0], id, featured: false, ...patch })
@@ -82,5 +82,24 @@ describe('suggestPrice', () => {
 
   it('rejects a size of zero', () => {
     expect(() => suggestPrice({ ...warehouse, sizeSqm: 0 }, 11, SAMPLE)).toThrow()
+  })
+})
+
+describe('demandCurve', () => {
+  it('peaks example monthly payout at the suggested price and applies the locked 10% commission', () => {
+    const suggested = 400
+    const curve = demandCurve(suggested, 'busy', COMMISSION_RATE)
+    const atSuggested = monthlyPayoutAt(suggested, suggested, 'busy', COMMISSION_RATE)
+    const maxPayout = Math.max(...curve.points.map((p) => p.payout))
+    expect(atSuggested).toBe(maxPayout)
+    expect(atSuggested).toBe(Math.round(suggested * bookedHoursAt(suggested, suggested, 'busy') * (1 - COMMISSION_RATE)))
+  })
+
+  it('clamps prices onto the SAR 10 grid and classifies demand bands', () => {
+    expect(clampToCurve(10, 400)).toBe(200)
+    expect(clampToCurve(999, 400)).toBe(720)
+    expect(demandBand(320, 400)).toBe('high')
+    expect(demandBand(400, 400)).toBe('steady')
+    expect(demandBand(520, 400)).toBe('low')
   })
 })

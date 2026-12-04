@@ -1,11 +1,13 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import Avatar from '../../components/Avatar'
 import ExampleBadge from '../../components/ExampleBadge'
 import LookAround, { TourChip } from '../../components/LookAround'
 import SpaceGallery from '../../components/SpaceGallery'
 import AiTag from '../../components/AiTag'
 import SpaceImage from '../../components/SpaceImage'
 import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../../config/business'
+import { ownerOfSpace } from '../../data/owners'
 import { getSpace } from '../../data/spaces'
 import { effectiveBrief, matchSpaces } from '../../lib/match'
 import { isLicensed, licenceChips } from '../../lib/licences'
@@ -26,6 +28,7 @@ export default function SpacePage() {
   const space = getSpace(id)
   const brief = state.brief
   const b = brief ? effectiveBrief(brief) : null
+  const owner = space ? ownerOfSpace(space.id) : undefined
   const match = useMemo(() => (brief && space ? matchSpaces(brief).find((m) => m.space.id === space.id) ?? null : null), [brief, space])
 
   useEffect(() => {
@@ -177,6 +180,24 @@ export default function SpacePage() {
               {space.regaAdLicence ? `REGA ad licence no. ${space.regaAdLicence} (placeholder)` : 'REGA ad licence: issued when the listing goes live'}
             </p>
             <p className="mt-4 text-[13px] text-slate">★ {space.sampleRating} · {space.sampleReviewCount} example reviews (sample data, not real)</p>
+
+            {owner && (
+              <Link
+                to={`/owners/${owner.id}`}
+                className="e-rule mt-5 flex items-center gap-3.5 pt-5 transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <Avatar seed={owner.id} gender={owner.gender} name={owner.name} size={48} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">Hosted by</span>
+                    <ExampleBadge label="Example owner" />
+                  </div>
+                  <p className="truncate font-display text-[16px] font-bold text-ink">{owner.name}</p>
+                  <p className="truncate text-[13px] text-slate">Since {owner.since} · {owner.responds}</p>
+                </div>
+                <span aria-hidden className="text-slate">→</span>
+              </Link>
+            )}
           </aside>
         </div>
       </div>

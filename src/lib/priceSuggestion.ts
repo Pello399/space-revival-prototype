@@ -107,3 +107,73 @@ export function suggestPrice(input: PriceInput, month: number, spaces: Space[] =
 
   return { hourly, daily, peakHourly, basePerSqmHour, season, comparables, basis, reasons }
 }
+
+// --- Example demand curve (rule-based illustration, not a forecast) ---------
+
+export const DEMAND_STEEPNESS = 4
+export const DEMAND_BASE_HOURS = { busy: 64, quiet: 40 } as const
+export const DEMAND_RANGE = { from: 0.5, to: 1.8, step: 10 } as const
+
+/** Midpoint set so monthly payout (price * hours * (1 - commission)) peaks at price = suggested. */
+const DEMAND_MIDPOINT = 1 + Math.log(DEMAND_STEEPNESS - 1) / DEMAND_STEEPNESS
+
+export type DemandBand = 'high' | 'steady' | 'low'
+
+export interface DemandPoint {
+  price: number
+  hours: number
+  payout: number
+}
+
+export interface DemandCurveData {
+  suggested: number
+  min: number
+  max: number
+  step: number
+  season: 'busy' | 'quiet'
+  points: DemandPoint[]
+}
+
+export function bookedHoursAt(price: number, suggested: number, season: 'busy' | 'quiet'): number {
+  if (!(suggested > 0)) throw new Error('Suggested price must be more than 0')
+  const r = price / suggested
+  return DEMAND_BASE_HOURS[season] / (1 + Math.exp(DEMAND_STEEPNESS * (r - DEMAND_MIDPOINT)))
+}
+
+export function monthlyPayoutAt(price: number, suggested: number, season: 'busy' | 'quiet', commissionRate: number): number {
+  return Math.round(price * bookedHoursAt(price, suggested, season) * (1 - commissionRate))
+}
+
+export function demandRange(suggested: number): { min: number; max: number; step: number } {
+  const step = DEMAND_RANGE.step
+  return {
+    min: Math.max(step, roundTo(suggested * DEMAND_RANGE.from, step)),
+    max: roundTo(suggested * DEMAND_RANGE.to, step),
+    step,
+  }
+}
+
+export function clampToCurve(price: number, suggested: number): number {
+  const { min, max, step } = demandRange(suggested)
+  return Math.min(max, Math.max(min, roundTo(price, step)))
+}
+
+export function demandCurve(suggested: number, season: 'busy' | 'quiet', commissionRate: number): DemandCurveData {
+  const { min, max, step } = demandRange(suggested)
+  const points: DemandPoint[] = []
+  for (let price = min; price <= max; price += step) {
+    points.push({
+      price,
+      hours: bookedHoursAt(price, suggested, season),
+      payout: monthlyPayoutAt(price, suggested, season, commissionRate),
+    })
+  }
+  return { suggested, min, max, step, season, points }
+}
+
+export function demandBand(price: number, suggested: number): DemandBand {
+  const r = price / suggested
+  if (r < 0.9) return 'high'
+  if (r <= 1.15) return 'steady'
+  return 'low'
+}

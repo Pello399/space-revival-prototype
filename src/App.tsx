@@ -16,6 +16,7 @@ import Book from './pages/renter/Book'
 import Confirmation from './pages/renter/Confirmation'
 import DescribeEvent from './pages/renter/DescribeEvent'
 import Matches from './pages/renter/Matches'
+import OwnerProfile from './pages/renter/OwnerProfile'
 import SpacePage from './pages/renter/SpacePage'
 import TourPage from './pages/tour/TourPage'
 
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="find" element={<DescribeEvent />} />
         <Route path="matches" element={<Matches />} />
         <Route path="space/:id" element={<SpacePage />} />
+        <Route path="owners/:id" element={<OwnerProfile />} />
         <Route path="book/:id" element={<Book />} />
         <Route path="confirmation" element={<Confirmation />} />
         <Route path="owner" element={<Navigate to="/owner/list" replace />} />

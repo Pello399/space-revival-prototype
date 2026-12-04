@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import OwnerSteps from '../../components/OwnerSteps'
+import GoLiveCelebration from '../../components/owner/GoLiveCelebration'
 import { COMMISSION_RATE, REGA_FAL_LICENCE, SPACE_TYPE_LABEL } from '../../config/business'
 import { EXAMPLE_LISTING } from '../../data/owner'
 import {
@@ -65,6 +66,7 @@ export default function ListingLive() {
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 md:px-12">
+      <GoLiveCelebration fire={listing ? 1 : 0} />
       <OwnerSteps step={7} title="Your space is live">
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <ExampleBadge label="Demo listing" />
