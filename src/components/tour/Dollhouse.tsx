@@ -173,7 +173,7 @@ export default function Dollhouse({ model, tour, reduced, onPickRoom }: Dollhous
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-x-3 bottom-24 flex flex-col items-center gap-2">
+      <div className="pointer-events-none absolute inset-x-3 bottom-32 flex flex-col items-center gap-2">
         {canAR && state === 'loaded' && (
           <button
             type="button"
