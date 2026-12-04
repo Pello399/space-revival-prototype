@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import IdleCalculator from '../../components/IdleCalculator'
 import OwnerSteps from '../../components/OwnerSteps'
 import {
   CITIES,
@@ -15,6 +16,7 @@ import {
   type SpaceType,
 } from '../../config/business'
 import { EXAMPLE_LISTING } from '../../data/owner'
+import { isIdleSpaceType } from '../../lib/idleCalculator'
 import { useJourney } from '../../state/JourneyContext'
 
 /**
@@ -32,10 +34,21 @@ const EXTRA_EVENTS = EVENT_TYPES.filter((e) => !LAUNCH_SET.has(e))
 export default function ListSpace() {
   const { state, dispatch } = useJourney()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const saved = state.listing
 
+  const queryTypeParam = searchParams.get('type')
+  const queryType: SpaceType | null =
+    queryTypeParam && (SPACE_TYPES as readonly string[]).includes(queryTypeParam)
+      ? (queryTypeParam as SpaceType)
+      : null
+
   const [name, setName] = useState(saved?.name ?? '')
-  const [type, setType] = useState<SpaceType | null>(saved?.type ?? null)
+  const [type, setType] = useState<SpaceType | null>(queryType ?? saved?.type ?? null)
+
+  useEffect(() => {
+    if (queryType) setType(queryType)
+  }, [queryType])
   const [city, setCity] = useState<City | null>(saved?.city ?? null)
   const [district, setDistrict] = useState(saved?.district ?? '')
   const [size, setSize] = useState(saved ? String(saved.sizeSqm) : '')
@@ -203,29 +216,37 @@ export default function ListSpace() {
           </fieldset>
         </form>
 
-        <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">
-          <p className="e-eyebrow text-slate">What it costs you</p>
-          <p className="e-display mt-3 text-[32px] leading-[1.05] text-ink">Free photos and listing. Commission only.</p>
-          <ul className="mt-6">
-            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Listing and photos</span><span>Free</span></li>
-            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Commission per booking</span><span className="tabular-nums">{Math.round(COMMISSION_RATE * 100)}%</span></li>
-            <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Vetting, setup, renters</span><span>We handle it</span></li>
-          </ul>
-          <p className="mt-3 text-[13px] text-slate">
-            Locked Financial Brief rate: 10% on venue fee only. New income from idle space, with no long lease.
-          </p>
+        <div className="space-y-6 lg:sticky lg:top-28">
+          <aside className="h-fit border border-line p-6">
+            <p className="e-eyebrow text-slate">What it costs you</p>
+            <p className="e-display mt-3 text-[32px] leading-[1.05] text-ink">Free photos and listing. Commission only.</p>
+            <ul className="mt-6">
+              <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Listing and photos</span><span>Free</span></li>
+              <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Commission per booking</span><span className="tabular-nums">{Math.round(COMMISSION_RATE * 100)}%</span></li>
+              <li className="e-rule flex justify-between gap-4 py-3"><span className="text-slate">Vetting, setup, renters</span><span>We handle it</span></li>
+            </ul>
+            <p className="mt-3 text-[13px] text-slate">
+              Locked Financial Brief rate: 10% on venue fee only. New income from idle space, with no long lease.
+            </p>
 
-          <label className="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-[20px]">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--sr-ink)]" required />
-            <span>
-              I agree that Masa7a processes these details to list and manage my space, under Saudi Arabia's Personal Data
-              Protection Law (PDPL). <Link to="/privacy" className="underline underline-offset-2 hover:text-violet">Privacy notice</Link>
-            </span>
-          </label>
-          <button type="button" onClick={submit} disabled={missing.length > 0} className="btn-primary mt-6 h-12 w-full">Continue to verify</button>
-          {missing.length > 0 && <p className="mt-2 text-[13px] text-slate">Still needed: {missing.join(', ')}.</p>}
-          <p className="mt-4 text-[13px] text-slate">Prototype: nothing is sent. The team checks ownership, permits and safety before a space goes live.</p>
-        </aside>
+            <label className="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-[20px]">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--sr-ink)]" required />
+              <span>
+                I agree that Masa7a processes these details to list and manage my space, under Saudi Arabia's Personal Data
+                Protection Law (PDPL). <Link to="/privacy" className="underline underline-offset-2 hover:text-violet">Privacy notice</Link>
+              </span>
+            </label>
+            <button type="button" onClick={submit} disabled={missing.length > 0} className="btn-primary mt-6 h-12 w-full">Continue to verify</button>
+            {missing.length > 0 && <p className="mt-2 text-[13px] text-slate">Still needed: {missing.join(', ')}.</p>}
+            <p className="mt-4 text-[13px] text-slate">Prototype: nothing is sent. The team checks ownership, permits and safety before a space goes live.</p>
+          </aside>
+
+          <IdleCalculator
+            compact
+            controlledSpaceType={isIdleSpaceType(type) ? type : undefined}
+            onSpaceTypeChange={(next) => setType(next)}
+          />
+        </div>
       </div>
     </div>
   )

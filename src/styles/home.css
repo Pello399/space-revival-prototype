@@ -394,7 +394,14 @@
 .home-revived {
   position: relative;
   z-index: 3;
-  padding: clamp(56px, 7vw, 112px) 4.8% clamp(72px, 8vw, 120px);
+  padding: clamp(56px, 7vw, 112px) 4.8% clamp(56px, 6vw, 88px);
+}
+
+/* Section 3: Idle Hours ROI Calculator */
+.home-calculator {
+  position: relative;
+  z-index: 3;
+  padding: clamp(24px, 4vw, 48px) 4.8% clamp(72px, 8vw, 120px);
 }
 
 .home-revived-grid {

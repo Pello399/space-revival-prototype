@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AiTag from '../components/AiTag'
 import ExampleBadge from '../components/ExampleBadge'
+import IdleCalculator from '../components/IdleCalculator'
 import SpaceImage from '../components/SpaceImage'
 import { EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../config/business'
 import { SPACES } from '../data/spaces'
@@ -431,6 +432,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Section 3 — Idle Hours ROI Calculator */}
+      <IdleCalculator />
 
       {/* Lightweight prototype Sign-in modal */}
       {signInOpen && (
