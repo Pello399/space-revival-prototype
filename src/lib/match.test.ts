@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SPACES, getSpace } from '../data/spaces'
 import { EMPTY_BRIEF, type EventBrief } from './journey'
 import { DEMO_BRIEF, DEMO_BRIEFS, DEMO_SPACE_IDS } from '../data/demo'
-import { MAX_MATCHES, MAX_SCORE_GAP, effectiveBrief, matchSpaces, matchesSaudiFilters, parseBrief } from './match'
+import { MAX_MATCHES, MAX_SCORE_GAP, effectiveBrief, matchSpaces, matchStats, matchesSaudiFilters, normalizeDigits, parseBrief } from './match'
 import { priceBooking } from './pricing'
 
 const brief = (patch: Partial<EventBrief>): EventBrief => ({ ...EMPTY_BRIEF, ...patch })
@@ -193,5 +193,24 @@ describe('Saudi filters', () => {
     }
     expect(combined.map((m) => m.space.id)).not.toContain('corniche-rooftop')
     expect(combined.map((m) => m.space.id)).not.toContain('olaya-roastery-cafe')
+  })
+})
+
+describe('ring criteria, Arabic digits, and matchStats', () => {
+  it('normalizes Arabic-Indic and Persian digits in briefs', () => {
+    expect(normalizeDigits('٨٠ ضيف')).toBe('80 ضيف')
+    expect(parseBrief('حفل في الخبر لـ ٨٠ ضيف')).toMatchObject({ guests: 80, city: 'Al Khobar' })
+    expect(parseBrief('Birthday for 40 in Dammam')).toMatchObject({ eventType: 'birthday-party', guests: 40, city: 'Dammam' })
+  })
+
+  it('builds four structured criteria and accurate matchStats', () => {
+    const m = matchSpaces(DEMO_BRIEF)[0]
+    expect(m.criteria.map((c) => c.key)).toEqual(['guests', 'event', 'city', 'budget'])
+    expect(m.criteria.every((c) => c.met === true)).toBe(true)
+
+    const stats = matchStats(DEMO_BRIEF)
+    expect(stats.checked).toBe(SPACES.length)
+    expect(stats.licensed).toBeLessThan(SPACES.length)
+    expect(stats.ranked).toBe(DEMO_SPACE_IDS.length)
   })
 })

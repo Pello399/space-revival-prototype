@@ -1,4 +1,4 @@
-import type { City, EventType, SaudiFilterId } from '../config/business'
+import { EVENT_TYPE_LABEL, type City, type EventType, type SaudiFilterId } from '../config/business'
 import { SPACES } from '../data/spaces'
 import type { Space } from '../data/types'
 import type { EventBrief } from './journey'
@@ -61,11 +61,22 @@ export function matchesSaudiFilters(space: Space, filters: readonly SaudiFilterI
 
 const num = (s: string) => Number(s.replace(/,/g, ''))
 
-/** Pulls event type, guests, city, budget (SAR) and hours out of free text, English or Arabic city names. */
-export function parseBrief(text: string): ParsedBrief {
-  const guests = text.match(/(\d{1,4})\s*(?:guests?|people|persons?|pax|attendees|visitors|ضيف|شخص)/i)
+/** Arabic-Indic (٠-٩) and Persian (۰-۹) digits to ASCII, plus Arabic thousands separator. */
+export function normalizeDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\u066C/g, ',')
+}
+
+/** Pulls event type, guests, city, budget (SAR) and hours out of free text, English or Arabic. */
+export function parseBrief(raw: string): ParsedBrief {
+  const text = normalizeDigits(raw)
+  const guests =
+    text.match(/(\d{1,4})\s*(?:guests?|people|persons?|pax|attendees|visitors|ضيف|شخص)/i) ??
+    text.match(/\bfor\s+(?:about\s+|around\s+)?(\d{1,4})(?![\d,]|\s*(?:hours?|hrs?|sar\b|riyals?|sr\b|ريال|ساعات|ساعة))/i)
   const budget =
-    text.match(/(\d[\d,]*)\s*(?:sar|riyals?|sr|ريال)\b/i) ?? text.match(/(?:sar|budget(?:\s+of)?)\s*(\d[\d,]*)/i)
+    text.match(/(\d[\d,]*)\s*(?:(?:sar|riyals?|sr)\b|ريال)/i) ?? text.match(/(?:sar|budget(?:\s+of)?)\s*(\d[\d,]*)/i)
   const hours = text.match(/(\d{1,2})\s*(?:hours?|hrs?|ساعات|ساعة)/i)
   return {
     eventType: EVENT_WORDS.find(([re]) => re.test(text))?.[1] ?? null,
@@ -73,6 +84,38 @@ export function parseBrief(text: string): ParsedBrief {
     city: CITY_WORDS.find(([re]) => re.test(text))?.[1] ?? null,
     budgetSAR: budget ? num(budget[1]) : null,
     hours: hours ? num(hours[1]) : null,
+  }
+}
+
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+export type Weekday = (typeof WEEKDAYS)[number]
+export type TimeOfDay = 'morning' | 'afternoon' | 'evening'
+
+export interface BriefExtras {
+  weekday: Weekday | null
+  timeOfDay: TimeOfDay | null
+}
+
+const WEEKDAY_WORDS: [RegExp, Weekday][] = [
+  [/\bsun(?:day)?\b|الأحد|الاحد/i, 'Sunday'],
+  [/\bmon(?:day)?\b|الإثنين|الاثنين/i, 'Monday'],
+  [/\btue(?:s|sday)?\b|الثلاثاء/i, 'Tuesday'],
+  [/\bwed(?:nesday)?\b|الأربعاء|الاربعاء/i, 'Wednesday'],
+  [/\bthu(?:rs|rsday)?\b|الخميس/i, 'Thursday'],
+  [/\bfri(?:day)?\b|الجمعة/i, 'Friday'],
+  [/\bsat(?:urday)?\b|السبت/i, 'Saturday'],
+]
+
+const TIME_WORDS: [RegExp, TimeOfDay][] = [
+  [/\b(?:evening|night|tonight)\b|after (?:maghrib|isha)|مساء|الليل|ليلة/i, 'evening'],
+  [/\bafternoon\b|العصر|بعد الظهر/i, 'afternoon'],
+  [/\bmorning\b|صباح/i, 'morning'],
+]
+
+export function parseBriefExtras(text: string): BriefExtras {
+  return {
+    weekday: WEEKDAY_WORDS.find(([re]) => re.test(text))?.[1] ?? null,
+    timeOfDay: TIME_WORDS.find(([re]) => re.test(text))?.[1] ?? null,
   }
 }
 
@@ -93,6 +136,17 @@ export function effectiveBrief(brief: EventBrief): ParsedBrief & Pick<EventBrief
 // Scoring
 // ---------------------------------------------------------------------------
 
+export type CriterionKey = 'guests' | 'event' | 'city' | 'budget'
+export const CRITERIA: readonly CriterionKey[] = ['guests', 'event', 'city', 'budget']
+
+export interface Criterion {
+  key: CriterionKey
+  /** True = met, false = not met, null = the brief did not ask about it. */
+  met: boolean | null
+  label: string
+  detail?: string
+}
+
 export interface Match {
   space: Space
   score: number
@@ -106,6 +160,9 @@ export interface Match {
   matchPercent: number | null
   /** "Why it fits": guests, a highlight, location, price. */
   reasons: string[]
+  /** Structured per-criterion check for the 4-segment fit ring. */
+  criteria: Criterion[]
+  extras: string[]
 }
 
 export const MAX_MATCHES = 5
@@ -117,11 +174,12 @@ const ROOMY_FACTOR = 3
 const HOT_MONTHS = [5, 6, 7, 8, 9]
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const pluralLabel = (label: string) =>
+  /(?:ch|sh|x)$/.test(label) ? `${label}es` : /[^aeiou]y$/.test(label) ? `${label.slice(0, -1)}ies` : /s$/.test(label) ? label : `${label}s`
 
 function scoreSpace(space: Space, b: ReturnType<typeof effectiveBrief>): Match | null {
   if (b.guests !== null && b.guests > space.capacity) return null
 
-  // Price for the event: the brief's hours (at least the minimum), or a day if that's cheaper.
   const hours = Math.max(space.minHours, Math.ceil(b.hours ?? 0))
   const byDay = dayRateIsCheaper(space, hours)
   const unit = byDay ? 'day' : 'hour'
@@ -156,7 +214,42 @@ function scoreSpace(space: Space, b: ReturnType<typeof effectiveBrief>): Match |
         : `Over budget by ${formatSAR(total - b.budgetSAR!)}`,
   ]
 
-  return { space, score, unit, quantity, total, withinBudget, matchPercent, reasons }
+  const eventLabel = b.eventType ? EVENT_TYPE_LABEL[b.eventType].toLowerCase() : null
+  const suits = b.eventType !== null && space.bestFor.includes(b.eventType)
+  const bestFor = space.bestFor.slice(0, 2).map((e) => EVENT_TYPE_LABEL[e].toLowerCase()).join(' and ')
+  const criteria: Criterion[] = [
+    {
+      key: 'guests',
+      met: b.guests === null ? null : true,
+      label: b.guests === null ? `Holds up to ${space.capacity} guests` : `Fits ${b.guests} guests (up to ${space.capacity})`,
+      detail: roomy ? 'Roomy for this group, so it may feel empty' : undefined,
+    },
+    {
+      key: 'event',
+      met: eventLabel === null ? null : suits,
+      label: eventLabel === null ? `Good for ${bestFor}` : suits ? `Good for ${pluralLabel(eventLabel)}` : `Not listed for ${pluralLabel(eventLabel)}`,
+      detail: eventLabel !== null && !suits ? `Best for ${bestFor}` : undefined,
+    },
+    {
+      key: 'city',
+      met: b.city === null ? null : space.city === b.city,
+      label: b.city && space.city !== b.city ? `In ${space.city}, not ${b.city}` : `In ${space.district}, ${space.city}`,
+    },
+    {
+      key: 'budget',
+      met: withinBudget,
+      label:
+        withinBudget === null
+          ? `${formatSAR(total)} for ${duration}`
+          : withinBudget
+            ? `Within ${formatSAR(b.budgetSAR!)}`
+            : `Over budget by ${formatSAR(total - b.budgetSAR!)}`,
+      detail: `${formatSAR(total)} for ${duration} incl. VAT`,
+    },
+  ]
+  const extras = hotMonth && space.indoor && space.airConditioned ? ['Indoor and air-conditioned, useful in the hot months'] : []
+
+  return { space, score, unit, quantity, total, withinBudget, matchPercent, reasons, criteria, extras }
 }
 
 /**
@@ -182,4 +275,17 @@ export function matchSpaces(brief: EventBrief, spaces: Space[] = SPACES): Match[
     )
   const best = ranked[0]?.score ?? 0
   return ranked.filter((m) => m.score >= best - MAX_SCORE_GAP).slice(0, MAX_MATCHES)
+}
+
+/** Real rule-based matching counts shown in ThinkingSteps. */
+export function matchStats(brief: EventBrief, spaces: Space[] = SPACES) {
+  const b = effectiveBrief(brief)
+  const licensed = spaces.filter(isLicensed)
+  return {
+    details: [b.eventType, b.guests, b.city, b.budgetSAR, b.hours].filter((v) => v !== null).length,
+    checked: spaces.length,
+    licensed: licensed.length,
+    tooSmall: b.guests === null ? 0 : licensed.filter((s) => s.capacity < b.guests!).length,
+    ranked: matchSpaces(brief, spaces).length,
+  }
 }

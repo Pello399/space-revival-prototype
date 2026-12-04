@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AiTag from '../../components/AiTag'
+import LiveChips from '../../components/discover/LiveChips'
+import SampleVoice, { SAMPLE_VOICE_SENTENCE } from '../../components/discover/SampleVoice'
 import {
   CITIES,
   COMING_LATER_EVENTS,
@@ -12,13 +14,14 @@ import {
   type EventType,
   type SaudiFilterId,
 } from '../../config/business'
+import { briefChips } from '../../lib/briefChips'
 import { EMPTY_BRIEF } from '../../lib/journey'
 import { formatSAR } from '../../lib/pricing'
 import { useJourney } from '../../state/JourneyContext'
 
 /**
- * Renter step 1: describe the event. Design: docs/DESIGN.md → "Describe the event", option C
- * (one question per screen, four steps, or one sentence instead).
+ * Renter step 1: describe the event (step-by-step or one sentence with live parse chips
+ * and simulated sample voice request).
  */
 
 const STEPS = ['Event', 'Guests', 'Where, when & needs', 'Budget'] as const
@@ -43,11 +46,16 @@ export default function DescribeEvent() {
   const [budget, setBudget] = useState<number | null>(saved.budgetSAR)
   const [filters, setFilters] = useState<SaudiFilterId[]>(saved.filters ?? [])
   const [text, setText] = useState(saved.freeText)
+  const [voicePlaying, setVoicePlaying] = useState(false)
 
   const toggleFilter = (id: SaudiFilterId) =>
     setFilters((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 
-  // Each route submits only its own answers, so the brief always says what the renter last chose.
+  const liveChips = useMemo(
+    () => briefChips({ ...EMPTY_BRIEF, freeText: text, filters }),
+    [text, filters],
+  )
+
   const findSpaces = () => {
     dispatch({
       type: 'setBrief',
@@ -59,23 +67,52 @@ export default function DescribeEvent() {
     navigate('/matches')
   }
 
+  const startSampleVoice = () => {
+    setMode('text')
+    setText('')
+    setVoicePlaying(true)
+  }
+
   if (mode === 'text') {
     return (
       <section className="mx-auto max-w-3xl px-4 py-10 md:px-6 md:py-16">
         <h1 className="sr-only">Describe your event</h1>
         <p className="label">Find a venue</p>
-        <h2 className="mt-2">Describe your event in one sentence</h2>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h2>Describe your event in one sentence</h2>
+          {!voicePlaying && (
+            <button type="button" onClick={startSampleVoice} className="btn-secondary h-11 px-4 text-[14px]">
+              Play sample voice brief
+            </button>
+          )}
+        </div>
         <AiTag className="mt-3"><span className="text-[14px] text-slate">We read your sentence and match it to licensed spaces that fit.</span></AiTag>
         <p className="mt-1 text-slate">What it is, how many guests, which city and your budget in SAR.</p>
+
+        {voicePlaying && (
+          <SampleVoice
+            sentence={SAMPLE_VOICE_SENTENCE}
+            onText={setText}
+            onDone={() => setVoicePlaying(false)}
+            onStop={() => setVoicePlaying(false)}
+          />
+        )}
+
         <label htmlFor="brief-text" className="sr-only">Your event in one sentence</label>
         <textarea
           id="brief-text"
           rows={3}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setVoicePlaying(false)
+            setText(e.target.value)
+          }}
           placeholder="Product launch for 80 guests in Khobar, Thursday evening, budget 4,000 SAR"
           className="input mt-6 text-[19px] leading-relaxed"
         />
+
+        <LiveChips chips={liveChips} />
+
         <div className="mt-6">
           <p className="label">Optional space needs</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -87,7 +124,7 @@ export default function DescribeEvent() {
           </div>
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={() => setMode('steps')} className="btn-ghost">Back to the questions</button>
+          <button type="button" onClick={() => { setVoicePlaying(false); setMode('steps') }} className="btn-ghost">Back to the questions</button>
           <button type="button" onClick={findSpaces} className="btn-primary">Find my spaces</button>
         </div>
       </section>
@@ -208,9 +245,14 @@ export default function DescribeEvent() {
         ) : (
           <button type="button" onClick={() => setStep(step + 1)} className="btn-secondary">Next</button>
         )}
-        <button type="button" onClick={() => setMode('text')} className="btn-ghost ml-auto text-slate">
-          Rather type it in one sentence?
-        </button>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button type="button" onClick={startSampleVoice} className="btn-ghost text-violet">
+            Try sample voice brief
+          </button>
+          <button type="button" onClick={() => setMode('text')} className="btn-ghost text-slate">
+            Rather type it in one sentence?
+          </button>
+        </div>
       </div>
     </section>
   )

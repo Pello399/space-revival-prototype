@@ -4,17 +4,22 @@ import ExampleBadge from '../../components/ExampleBadge'
 import AiTag, { PreviewBadge } from '../../components/AiTag'
 import { TourChip } from '../../components/LookAround'
 import SpaceImage from '../../components/SpaceImage'
+import ExploreMap from '../../components/discover/ExploreMap'
+import MatchRing from '../../components/discover/MatchRing'
+import ThinkingSteps from '../../components/discover/ThinkingSteps'
 import { EVENT_TYPE_LABEL, SAUDI_FILTER_IDS, SAUDI_FILTER_LABEL, type EventType, type SaudiFilterId } from '../../config/business'
 import { tourForSpace } from '../../data/tours'
+import { briefSummary } from '../../lib/briefChips'
 import type { EventBrief } from '../../lib/journey'
-import { effectiveBrief, matchSpaces, type Match } from '../../lib/match'
+import { effectiveBrief, matchSpaces, matchStats, type Match } from '../../lib/match'
 import { heroShot, withArticle } from '../../lib/photos'
 import { formatSAR } from '../../lib/pricing'
+import { useReducedMotion } from '../../lib/useReducedMotion'
 import { useJourney } from '../../state/JourneyContext'
 
 /**
- * Renter step 2: matched spaces. Design: docs/DESIGN.md → direction E (full-screen photo slider,
- * one slide per match). Matches are worked out from the brief on every render, never stored.
+ * Renter step 2: matched spaces. Full-screen photo slider + offline Eastern Province
+ * coast map toggle, 4-segment fit ring, rule-based thinking trace, and Saudi event filters.
  */
 
 const PREVIEW_AFTER_MS = 2000
@@ -27,7 +32,6 @@ interface Layer {
   idx: number
   clip?: string
   opacity: number
-  /** Preview state frozen when the layer stops being the active one. */
   frozenPreview?: boolean
 }
 
@@ -82,11 +86,19 @@ function Card({ match, eventType, onSelect, size }: { match: Match; eventType: E
 export default function Matches() {
   const { state, dispatch } = useJourney()
   const navigate = useNavigate()
+  const reduced = useReducedMotion()
   const brief = state.brief
   const activeFilters = brief?.filters ?? []
   const matches = useMemo(() => (brief ? matchSpaces(brief) : []), [brief])
+  const stats = useMemo(() => (brief ? matchStats(brief) : null), [brief])
   const eventType = brief ? effectiveBrief(brief).eventType : null
   const n = matches.length
+
+  const skipTraceParam = typeof window !== 'undefined' && /[?&](?:off=1|shot=)/.test(window.location.search)
+  const [traceDone, setTraceDone] = useState<boolean>(() => skipTraceParam || reduced)
+  const [traceKey, setTraceKey] = useState(0)
+  const [view, setView] = useState<'slider' | 'map'>('slider')
+  const [whyOpen, setWhyOpen] = useState(false)
 
   const [active, setActive] = useState(0)
   const [layers, setLayers] = useState<Layer[]>([{ key: 0, idx: 0, opacity: 1 }])
@@ -112,15 +124,14 @@ export default function Matches() {
     setLayers([{ key: nextKey.current++, idx: 0, opacity: 1 }])
   }
 
-  // Each slide starts empty, then crossfades to its event preview after ~2 s unless toggled by hand.
   useEffect(() => {
     manual.current = false
     setPreview(false)
+    setWhyOpen(false)
     const t = setTimeout(() => !manual.current && setPreview(true), PREVIEW_AFTER_MS)
     return () => clearTimeout(t)
   }, [active])
 
-  // Drop layers that are fully covered once the transition has finished.
   useEffect(() => {
     if (layers.length < 2) return
     const t = setTimeout(() => setLayers((ls) => ls.slice(-1)), LAYER_MS + 50)
@@ -144,7 +155,6 @@ export default function Matches() {
         ...ls.slice(-1).map((l) => ({ ...l, frozenPreview: preview })),
         { key, idx: to, clip, opacity: clip || reducedMotion() ? 1 : 0 },
       ])
-      // Next frame: grow the clip to the full stage (expand) or fade in.
       requestAnimationFrame(() =>
         requestAnimationFrame(() =>
           setLayers((ls) => ls.map((l) => (l.key === key ? { ...l, clip: clip ? 'inset(0px 0px 0px 0px round 0px)' : undefined, opacity: 1 } : l))),
@@ -155,7 +165,6 @@ export default function Matches() {
     [active, n, preview],
   )
 
-  // Next expands from the next card (desktop); previous crossfades.
   const next = useCallback(() => {
     if (n < 2) return
     const to = (active + 1) % n
@@ -165,13 +174,14 @@ export default function Matches() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (view !== 'slider') return
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
       if (e.key === 'ArrowRight') next()
       if (e.key === 'ArrowLeft') prev()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [next, prev])
+  }, [next, prev, view])
 
   if (!brief) {
     return (
@@ -181,6 +191,26 @@ export default function Matches() {
         <p className="mt-4 text-slate">Four quick questions, then we show the spaces that fit.</p>
         <Link to="/find" className="btn-primary mt-8 h-12 px-6">Describe your event</Link>
       </section>
+    )
+  }
+
+  if (!traceDone && stats) {
+    return (
+      <div className="mx-auto max-w-[1440px] px-5 py-14 md:px-12 md:py-20">
+        <ThinkingSteps
+          key={traceKey}
+          summary={briefSummary(brief)}
+          stats={{
+            details: stats.details,
+            checked: stats.checked,
+            licensed: stats.licensed,
+            tooSmall: stats.tooSmall,
+            ranked: stats.ranked,
+            guests: effectiveBrief(brief).guests,
+          }}
+          onDone={() => setTraceDone(true)}
+        />
+      </div>
     )
   }
 
@@ -219,20 +249,87 @@ export default function Matches() {
     )
   }
 
+  const bookSpace = (spaceId: string) => {
+    dispatch({ type: 'selectSpace', spaceId })
+    navigate(`/book/${spaceId}`)
+  }
+
+  if (view === 'map') {
+    return (
+      <section className="mx-auto max-w-[1440px] px-5 py-8 md:px-12 md:py-10" aria-label="Matched spaces on map">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="e-eyebrow text-slate">
+              Your brief · {briefLine(brief)} ·{' '}
+              <Link to="/find" className="underline underline-offset-4 hover:text-ink">Edit</Link>
+            </p>
+            <h1 className="e-display mt-2 text-[clamp(28px,3.5vw,44px)] text-ink">
+              {n} licensed {n === 1 ? 'space fits' : 'spaces fit'} your brief
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => { setTraceKey((k) => k + 1); setTraceDone(false) }}
+              className="btn-ghost text-[13px] text-slate"
+            >
+              Replay match trace
+            </button>
+            <div role="group" aria-label="Matches view mode" className="inline-flex overflow-hidden rounded-full border border-ink">
+              <button
+                type="button"
+                aria-pressed={false}
+                onClick={() => setView('slider')}
+                className="focus-ring h-10 bg-white px-4 text-[13px] font-semibold text-ink hover:bg-cloud"
+              >
+                Slider
+              </button>
+              <button
+                type="button"
+                aria-pressed={true}
+                onClick={() => setView('map')}
+                className="focus-ring h-10 bg-ink px-4 text-[13px] font-semibold text-on-accent"
+              >
+                Map
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by Saudi event needs">
+          {SAUDI_FILTER_IDS.map((id) => {
+            const on = activeFilters.includes(id)
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleSaudiFilter(id)}
+                className={`focus-ring rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
+                  on ? 'border-ink bg-ink text-on-accent font-semibold' : 'border-line bg-white text-ink hover:border-ink/40'
+                }`}
+              >
+                {SAUDI_FILTER_LABEL[id]}
+              </button>
+            )
+          })}
+        </div>
+
+        <ExploreMap matches={matches} eventType={eventType} onBook={bookSpace} />
+      </section>
+    )
+  }
+
   const m = matches[Math.min(active, n - 1)]
   const others = Array.from({ length: n - 1 }, (_, k) => (active + k + 1) % n)
   const top = layers[layers.length - 1]
   const duration = m.unit === 'day' ? '1 day' : `${m.quantity} hours`
-  // When this space has no preview of the brief's event, say which event the preview shows.
   const shown = heroShot(m.space, eventType).event
   const setUpFor = shown && eventType && shown !== eventType ? ` for ${withArticle(EVENT_TYPE_LABEL[shown].toLowerCase())}` : ''
   const togglePreview = () => {
     manual.current = true
     setPreview((p) => !p)
-  }
-  const book = () => {
-    dispatch({ type: 'selectSpace', spaceId: m.space.id })
-    navigate(`/book/${m.space.id}`)
   }
 
   return (
@@ -244,7 +341,6 @@ export default function Matches() {
           </div>
         ))}
 
-        {/* Legibility: dark fade on the left and along the bottom */}
         <div aria-hidden className="absolute inset-0 bg-linear-to-r from-deep/90 via-deep/45 to-transparent" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-deep/85 to-transparent" />
 
@@ -253,36 +349,67 @@ export default function Matches() {
         )}
 
         <div className="relative z-10 mx-auto flex min-h-[calc(100svh-var(--e-chrome,104px))] max-w-[1440px] flex-col px-5 pt-5 pb-6 md:h-full md:px-12 md:pt-8 md:pb-8">
-          <div className="flex flex-col gap-2.5 md:gap-3">
-            <p className="e-eyebrow text-on-accent/65">
-              Your brief<span className="hidden md:inline"> · {briefLine(brief)}</span> ·{' '}
-              <Link to="/find" className="underline underline-offset-4 hover:text-on-accent">Edit</Link>
-            </p>
-            <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 md:flex-wrap md:gap-2 md:overflow-visible md:pb-0" role="group" aria-label="Filter by Saudi event needs">
-              {SAUDI_FILTER_IDS.map((id) => {
-                const on = activeFilters.includes(id)
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggleSaudiFilter(id)}
-                    className={`focus-ring shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition md:px-3 md:text-[12px] ${
-                      on
-                        ? 'border-lime bg-lime text-deep font-semibold'
-                        : 'border-on-accent/30 bg-deep/50 text-on-accent hover:border-on-accent/70'
-                    }`}
-                  >
-                    {SAUDI_FILTER_LABEL[id]}
-                  </button>
-                )
-              })}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-2.5 md:gap-3">
+              <p className="e-eyebrow text-on-accent/65">
+                Your brief<span className="hidden md:inline"> · {briefLine(brief)}</span> ·{' '}
+                <Link to="/find" className="underline underline-offset-4 hover:text-on-accent">Edit</Link>
+              </p>
+              <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 md:flex-wrap md:gap-2 md:overflow-visible md:pb-0" role="group" aria-label="Filter by Saudi event needs">
+                {SAUDI_FILTER_IDS.map((id) => {
+                  const on = activeFilters.includes(id)
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleSaudiFilter(id)}
+                      className={`focus-ring shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition md:px-3 md:text-[12px] ${
+                        on
+                          ? 'border-lime bg-lime text-deep font-semibold'
+                          : 'border-on-accent/30 bg-deep/50 text-on-accent hover:border-on-accent/70'
+                      }`}
+                    >
+                      {SAUDI_FILTER_LABEL[id]}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 self-start">
+              <button
+                type="button"
+                onClick={() => { setTraceKey((k) => k + 1); setTraceDone(false) }}
+                className="focus-ring hidden rounded-full border border-paper/25 bg-deep/60 px-3 py-1.5 text-[12px] font-medium text-paper/85 backdrop-blur hover:border-paper/60 md:inline-flex"
+              >
+                Match trace
+              </button>
+              <div role="group" aria-label="Matches view mode" className="inline-flex overflow-hidden rounded-full border border-paper/35 bg-deep/65 backdrop-blur">
+                <button
+                  type="button"
+                  aria-pressed={true}
+                  onClick={() => setView('slider')}
+                  className="focus-ring h-9 bg-paper px-3.5 text-[12px] font-semibold text-deep"
+                >
+                  Slider
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={false}
+                  onClick={() => setView('map')}
+                  className="focus-ring h-9 px-3.5 text-[12px] font-semibold text-paper hover:bg-paper/10"
+                >
+                  Map
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="grid flex-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
             <div key={active} className="max-w-2xl" aria-live="polite">
               <div className="e-rise flex flex-wrap items-center gap-3">
+                <MatchRing criteria={m.criteria} size={58} tone="dark" />
                 <span className="e-eyebrow text-on-accent/80">{m.space.district} · {m.space.city}</span>
                 {m.matchPercent !== null && (
                   <AiTag><span className="text-[14px] font-semibold text-on-accent">{m.matchPercent}% match</span></AiTag>
@@ -296,19 +423,43 @@ export default function Matches() {
                   {m.space.name}
                 </Link>
               </h1>
-              <ul className="e-rise-2 mt-6 space-y-2 text-[17px]">
+              <ul className="e-rise-2 mt-5 space-y-2 text-[17px]">
                 {[m.reasons[0], m.space.highlights[0], m.space.highlights[1]].filter(Boolean).map((r) => (
                   <li key={r} className="flex gap-3"><span aria-hidden className="text-lime">✓</span><span className="first-letter:uppercase">{r}</span></li>
                 ))}
               </ul>
-              <p className="e-rise-2 mt-6">
+
+              <div className="e-rise-2 mt-3">
+                <button
+                  type="button"
+                  aria-expanded={whyOpen}
+                  onClick={() => setWhyOpen((o) => !o)}
+                  className="text-[13px] font-medium text-paper/80 underline underline-offset-4 hover:text-paper"
+                >
+                  {whyOpen ? 'Hide fit breakdown' : 'Why this fit score?'}
+                </button>
+                {whyOpen && (
+                  <ul className="mt-2 grid gap-1.5 rounded-card border border-paper/20 bg-deep/85 p-3 text-[13px] backdrop-blur sm:grid-cols-2">
+                    {m.criteria.map((c) => (
+                      <li key={c.key} className="flex items-start gap-2">
+                        <span aria-hidden className={c.met === true ? 'text-lime' : c.met === false ? 'text-paper/60' : 'text-paper/45'}>
+                          {c.met === true ? '✓' : c.met === false ? '×' : '·'}
+                        </span>
+                        <span className="text-paper/90">{c.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <p className="e-rise-2 mt-5">
                 <span className="e-display text-[32px]">{formatSAR(m.total)}</span>
                 <span className="ml-3 text-on-accent/75">
                   {duration} incl. VAT{m.withinBudget === true ? ' · within your budget' : m.withinBudget === false ? ' · over your budget' : ''}
                 </span>
               </p>
-              <div className="e-rise-2 mt-8 flex flex-wrap gap-3">
-                <button type="button" onClick={book} className="btn-primary h-12 px-6">Book this space</button>
+              <div className="e-rise-2 mt-7 flex flex-wrap gap-3">
+                <button type="button" onClick={() => bookSpace(m.space.id)} className="btn-primary h-12 px-6">Book this space</button>
                 <button type="button" onClick={togglePreview} aria-pressed={preview} className="e-line-btn text-on-accent">
                   {preview ? 'See the empty space' : `See it set up${setUpFor}`}
                   <span className="e-arrow" aria-hidden>→</span>
@@ -336,7 +487,6 @@ export default function Matches() {
         </div>
       </div>
 
-      {/* Phone: the other matches as a swipeable row under the photo */}
       {others.length > 0 && (
         <div className="bg-deep px-5 pt-4 pb-6 md:hidden">
           <p className="e-eyebrow text-[11px] text-on-accent/60">More matches</p>
