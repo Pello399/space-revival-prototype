@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
+import HoldToConfirm from '../../components/booking/HoldToConfirm'
 import PriceSummary from '../../components/PriceSummary'
 import {
   CANCELLATION_TERMS,
@@ -1424,14 +1425,22 @@ export default function Book() {
             </ul>
           </div>
 
-          <button
-            type="button"
-            onClick={primaryCta.action}
-            disabled={primaryCta.disabled}
-            className="btn-primary mt-6 h-12 w-full"
-          >
-            {primaryCta.label}
-          </button>
+          {step === 6 ? (
+            <HoldToConfirm
+              label={primaryCta.label}
+              disabled={primaryCta.disabled}
+              onDone={primaryCta.action}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={primaryCta.action}
+              disabled={primaryCta.disabled}
+              className="btn-primary mt-6 h-12 w-full"
+            >
+              {primaryCta.label}
+            </button>
+          )}
           {waitingOn && <p className="mt-2 text-[13px] text-slate">{waitingOn}.</p>}
           <p className="mt-4 text-[13px] text-slate">
             Payment goes through a SAMA-licensed payment provider with split payouts to the owner. Masa7a only invoices its service fee with VAT; the deposit is a hold, not a charge.

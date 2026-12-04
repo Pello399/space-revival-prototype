@@ -41,4 +41,15 @@ describe('assistantReply', () => {
   it('falls back politely on anything else', () => {
     expect(assistantReply('what is the meaning of life').text[0]).toMatch(/scripted demo/)
   })
+
+  it('offers offline demo actions for booking, date changes, and asking the owner', () => {
+    const book = assistantReply('Book the Rakah Warehouse on Thursday', { today: new Date('2026-12-01T10:00:00Z') })
+    expect(book.action).toMatchObject({ kind: 'startBooking', spaceId: 'rakah-warehouse' })
+
+    const move = assistantReply('Move my booking to Friday', { draftSpaceId: 'rakah-warehouse', today: new Date('2026-12-01T10:00:00Z') })
+    expect(move.action).toMatchObject({ kind: 'setDate' })
+
+    const owner = assistantReply('Ask the owner for early set-up', { draftSpaceId: 'rakah-warehouse' })
+    expect(owner.action).toMatchObject({ kind: 'askOwner', spaceId: 'rakah-warehouse' })
+  })
 })
