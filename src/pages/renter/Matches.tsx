@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import AiTag, { PreviewBadge } from '../../components/AiTag'
+import { TourChip } from '../../components/LookAround'
 import SpaceImage from '../../components/SpaceImage'
 import { EVENT_TYPE_LABEL, SAUDI_FILTER_IDS, SAUDI_FILTER_LABEL, type EventType, type SaudiFilterId } from '../../config/business'
+import { tourForSpace } from '../../data/tours'
 import type { EventBrief } from '../../lib/journey'
 import { effectiveBrief, matchSpaces, type Match } from '../../lib/match'
 import { heroShot, withArticle } from '../../lib/photos'
@@ -53,6 +55,7 @@ function SlideBackground({ match, preview, eventType }: { match: Match; preview:
 }
 
 function Card({ match, eventType, onSelect, size }: { match: Match; eventType: EventType | null; onSelect: (el: HTMLElement) => void; size: 'lg' | 'sm' }) {
+  const hasTour = Boolean(tourForSpace(match.space.id))
   return (
     <button
       type="button"
@@ -63,6 +66,11 @@ function Card({ match, eventType, onSelect, size }: { match: Match; eventType: E
     >
       <SpaceImage space={match.space} kind="empty" angle={heroShot(match.space, eventType).angle} compact className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-deep/90 to-transparent" />
+      {hasTour && (
+        <span className="absolute right-2.5 top-2.5 rounded-full bg-deep/75 px-2.5 py-0.5 text-[11px] font-semibold text-paper backdrop-blur">
+          360°
+        </span>
+      )}
       <div className="absolute inset-x-0 bottom-0 p-4">
         <p className="e-eyebrow text-[11px] text-on-accent/75">{match.space.city}</p>
         <p className="e-display mt-1 text-[20px] leading-none text-on-accent">{match.space.name}</p>
@@ -280,6 +288,7 @@ export default function Matches() {
                   <AiTag><span className="text-[14px] font-semibold text-on-accent">{m.matchPercent}% match</span></AiTag>
                 )}
                 <ExampleBadge />
+                <TourChip space={m.space} />
                 {preview && <PreviewBadge className="md:hidden" />}
               </div>
               <h1 className={`e-display e-rise mt-4 text-on-accent ${m.space.name.length > 24 ? 'text-[clamp(40px,4.4vw,80px)]' : 'text-[clamp(44px,6vw,104px)]'}`}>

@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
-import LookAround from '../../components/LookAround'
+import LookAround, { TourChip } from '../../components/LookAround'
 import SpaceGallery from '../../components/SpaceGallery'
 import AiTag from '../../components/AiTag'
 import SpaceImage from '../../components/SpaceImage'
@@ -22,10 +22,17 @@ export default function SpacePage() {
   const { id = '' } = useParams()
   const { state, dispatch } = useJourney()
   const navigate = useNavigate()
+  const location = useLocation()
   const space = getSpace(id)
   const brief = state.brief
   const b = brief ? effectiveBrief(brief) : null
   const match = useMemo(() => (brief && space ? matchSpaces(brief).find((m) => m.space.id === space.id) ?? null : null), [brief, space])
+
+  useEffect(() => {
+    if (location.hash === '#setup-preview') {
+      document.getElementById('setup-preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [location.hash, id])
 
   if (!space) {
     return (
@@ -61,6 +68,7 @@ export default function SpacePage() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="e-eyebrow text-on-accent/80">{SPACE_TYPE_LABEL[space.type]} · {space.district} · {space.city}</span>
             <ExampleBadge />
+            <TourChip space={space} />
             {licenceChips(space).map((c) => (
               <span key={c.label} className={c.ok ? 'badge-vetted' : 'badge bg-white/85 text-ink'}>{c.label}</span>
             ))}
@@ -97,7 +105,7 @@ export default function SpacePage() {
               </section>
             )}
 
-            <section className="mt-20">
+            <section id="setup-preview" className="mt-20 scroll-mt-24">
               <AiTag><span className="e-eyebrow text-slate">See it set up</span></AiTag>
               <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">From empty to event-ready</h2>
               <p className="mt-3 text-slate">Example images made with AI to show the idea, not photos of a real place.</p>
@@ -107,7 +115,7 @@ export default function SpacePage() {
             <section className="mt-20">
               <p className="e-eyebrow text-slate">Look around</p>
               <h2 className="e-display mt-4 text-[clamp(32px,4vw,56px)] text-ink">Step inside in 360°</h2>
-              <p className="mt-3 text-slate">Drag to look around. This is an example view to show the idea, not this space.</p>
+              <p className="mt-3 text-slate">Walk between rooms, check the floor plan, or launch the guided tour and 3D dollhouse.</p>
               <div className="mt-8"><LookAround space={space} /></div>
             </section>
 

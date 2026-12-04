@@ -17,6 +17,7 @@ import Confirmation from './pages/renter/Confirmation'
 import DescribeEvent from './pages/renter/DescribeEvent'
 import Matches from './pages/renter/Matches'
 import SpacePage from './pages/renter/SpacePage'
+import TourPage from './pages/tour/TourPage'
 
 /**
  * Route map. Renter journey (Must): /find → /matches → /space/:id → /book/:id → /confirmation
@@ -27,6 +28,7 @@ export default function App() {
     <>
       <BrandSplash />
       <Routes>
+      <Route path="space/:id/tour" element={<TourPage />} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="find" element={<DescribeEvent />} />
