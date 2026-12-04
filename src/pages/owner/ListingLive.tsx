@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import OwnerSteps from '../../components/OwnerSteps'
+import DemandRadar from '../../components/owner/DemandRadar'
 import GoLiveCelebration from '../../components/owner/GoLiveCelebration'
 import { COMMISSION_RATE, REGA_FAL_LICENCE, SPACE_TYPE_LABEL } from '../../config/business'
 import { EXAMPLE_LISTING } from '../../data/owner'
@@ -189,6 +190,9 @@ export default function ListingLive() {
               Demo only — no real booking request or payout is triggered. Masa7a confirms permits where required.
             </p>
           </section>
+
+          {/* Host AI Demand Radar */}
+          <DemandRadar spaceType={listing.type} city={listing.city} />
         </div>
 
         <aside className="h-fit border border-line p-6 lg:sticky lg:top-28">

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import ExampleBadge from '../../components/ExampleBadge'
 import OwnerSteps from '../../components/OwnerSteps'
+import DemandRadar from '../../components/owner/DemandRadar'
 import { COMMISSION_RATE, EVENT_TYPE_LABEL, SPACE_TYPE_LABEL } from '../../config/business'
 import { EXAMPLE_LISTING } from '../../data/owner'
 import { listingSpace, ownerEarnings } from '../../lib/owner'
@@ -118,6 +119,10 @@ export default function Earnings() {
             </table>
           </div>
           <p className="mt-4 text-[13px] text-slate">Example data: no real bookings or payments.</p>
+
+          <div className="mt-12">
+            <DemandRadar spaceType={listing.type} city={listing.city} />
+          </div>
         </section>
 
         <aside className="h-fit space-y-8 border border-line p-6 lg:sticky lg:top-28">
