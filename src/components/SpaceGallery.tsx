@@ -2,66 +2,92 @@ import { useState } from 'react'
 import { EVENT_TYPE_LABEL, type EventType } from '../config/business'
 import type { AngleNumber, Space } from '../data/types'
 import { angleWithPreview, getAngle, hasPhotos, heroShot, previewEvents, previewEventFor, withArticle } from '../lib/photos'
+import CompareSlider from './CompareSlider'
 import SpaceImage from './SpaceImage'
 import { PreviewBadge } from './AiTag'
 
 /**
- * Space page gallery (docs/DESIGN.md → Space page gallery): one large image per camera angle,
- * an Empty / Set up toggle that switches the angle between the empty photo and its concept
- * preview, event chips when the space has previews for more than one event, and thumbnails
- * to pick the angle. Every preview carries the AI tag label and an "AI preview" watermark.
+ * Space page gallery: draggable before-after transform slider with Empty | Compare | Set up
+ * controls, event-type preview switcher chips, and four camera angle thumbnails.
+ * Every preview carries the AI tag label and an "AI preview" watermark.
  */
+
+type GalleryMode = 'empty' | 'compare' | 'setup'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const chip = (on: boolean) =>
-  `focus-ring rounded-full border px-4 py-2 text-[15px] transition ${on ? 'border-ink bg-ink/5 font-semibold' : 'border-line bg-white hover:border-ink/40'}`
+  `focus-ring rounded-full border px-4 py-2 text-[14px] transition ${on ? 'border-violet bg-violet-tint font-semibold text-ink' : 'border-line bg-white text-ink hover:border-ink/40'}`
 const seg = (on: boolean) =>
-  `focus-ring h-11 px-5 text-[15px] font-semibold transition ${on ? 'bg-ink text-on-accent' : 'bg-white text-ink hover:bg-cloud'}`
+  `focus-ring h-11 px-4 text-[14px] font-semibold transition md:px-5 md:text-[15px] ${on ? 'bg-ink text-on-accent' : 'bg-white text-ink hover:bg-cloud'}`
 
 export default function SpaceGallery({ space, wanted }: { space: Space; wanted: EventType | null }) {
   const events = previewEvents(space)
   const [event, setEvent] = useState<EventType | null>(() => previewEventFor(space, wanted))
   const [angle, setAngle] = useState<AngleNumber>(() => heroShot(space, wanted).angle)
-  const [setUp, setSetUp] = useState(false)
+  const [mode, setMode] = useState<GalleryMode>('compare')
+  const [customSplit, setCustomSplit] = useState<number | null>(null)
 
   if (!hasPhotos(space)) return <Placeholders space={space} event={wanted} />
 
   const a = getAngle(space, angle)!
   const hasPreview = Boolean(event && a.previews[event])
-  const showPreview = setUp && hasPreview
+  const targetPos = mode === 'empty' ? 100 : mode === 'setup' ? 0 : 50
   const eventLabel = event ? EVENT_TYPE_LABEL[event].toLowerCase() : 'event'
 
   const jumpToPreview = (e: EventType | null) => {
     const n = angleWithPreview(space, e, angle)
     if (n) setAngle(n)
   }
-  const chooseSetUp = (on: boolean) => {
-    setSetUp(on)
-    if (on) jumpToPreview(event)
+
+  const chooseMode = (next: GalleryMode) => {
+    setCustomSplit(null)
+    setMode(next)
+    if (next !== 'empty') jumpToPreview(event)
   }
+
   const chooseEvent = (e: EventType) => {
     setEvent(e)
-    setSetUp(true)
+    setCustomSplit(null)
+    if (mode === 'empty') setMode('compare')
     jumpToPreview(e)
   }
 
-  const caption = !setUp
-    ? 'Empty · as it is today'
-    : hasPreview
-      ? `Set up for ${withArticle(eventLabel)} · AI set-up preview`
-      : `No ${eventLabel} preview of this view yet · shown empty`
+  const activeSplit = customSplit ?? targetPos
+  const caption =
+    !hasPreview
+      ? `No ${eventLabel} preview of this view yet · shown empty`
+      : activeSplit >= 99
+        ? 'Empty · as it is today'
+        : activeSplit <= 1
+          ? `Set up for ${withArticle(eventLabel)} · AI set-up preview`
+          : `Drag handle to compare empty vs ${withArticle(eventLabel)} · AI set-up preview`
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <div role="group" aria-label="Show the space empty or set up" className="inline-flex overflow-hidden rounded-full border border-ink">
-          <button type="button" aria-pressed={!setUp} onClick={() => chooseSetUp(false)} className={seg(!setUp)}>Empty</button>
-          <button type="button" aria-pressed={setUp} onClick={() => chooseSetUp(true)} className={seg(setUp)}>Set up</button>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div role="group" aria-label="Show the space empty, compare, or set up" className="inline-flex overflow-hidden rounded-full border border-ink">
+          <button type="button" aria-pressed={mode === 'empty'} onClick={() => chooseMode('empty')} className={seg(mode === 'empty')}>
+            Empty
+          </button>
+          <button type="button" aria-pressed={mode === 'compare'} onClick={() => chooseMode('compare')} className={seg(mode === 'compare')}>
+            Compare
+          </button>
+          <button type="button" aria-pressed={mode === 'setup'} onClick={() => chooseMode('setup')} className={seg(mode === 'setup')}>
+            Set up
+          </button>
         </div>
-        {events.length > 1 && (
-          <div role="group" aria-label="Event shown in the preview" className="flex flex-wrap gap-2">
+
+        {events.length > 0 && (
+          <div role="group" aria-label="Event shown in the preview" className="flex flex-wrap items-center gap-2">
+            <span className="e-eyebrow mr-1 text-[11px] text-slate">Event theme</span>
             {events.map((e) => (
-              <button key={e} type="button" aria-pressed={setUp && event === e} onClick={() => chooseEvent(e)} className={chip(setUp && event === e)}>
+              <button
+                key={e}
+                type="button"
+                aria-pressed={mode !== 'empty' && event === e}
+                onClick={() => chooseEvent(e)}
+                className={chip(mode !== 'empty' && event === e)}
+              >
                 {EVENT_TYPE_LABEL[e]}
               </button>
             ))}
@@ -70,14 +96,18 @@ export default function SpaceGallery({ space, wanted }: { space: Space; wanted: 
       </div>
 
       <figure className="mt-6">
-        <div className="relative overflow-hidden">
-          <SpaceImage space={space} kind="empty" angle={angle} className="aspect-[16/9] w-full" />
-          {hasPreview && (
-            <div className={`e-crossfade absolute inset-0 ${showPreview ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!showPreview}>
-              <SpaceImage space={space} kind="preview" angle={angle} event={event} className="h-full w-full" />
-            </div>
+        <div className="relative overflow-hidden rounded-card border border-line">
+          {hasPreview && event ? (
+            <CompareSlider
+              space={space}
+              angle={angle}
+              event={event}
+              targetPos={targetPos}
+              onUserDrag={(pos) => setCustomSplit(pos)}
+            />
+          ) : (
+            <SpaceImage space={space} kind="empty" angle={angle} className="aspect-[16/9] w-full" />
           )}
-          {showPreview && <PreviewBadge className="absolute left-3 top-3" />}
         </div>
         <figcaption className="e-rule mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 pt-3 text-[12px] text-slate">
           <span className="e-eyebrow">{pad(angle)} · {a.name}</span>
@@ -90,7 +120,10 @@ export default function SpaceGallery({ space, wanted }: { space: Space; wanted: 
           <li key={p.n}>
             <button
               type="button"
-              onClick={() => setAngle(p.n)}
+              onClick={() => {
+                setCustomSplit(null)
+                setAngle(p.n)
+              }}
               aria-pressed={p.n === angle}
               aria-label={`View ${p.n}: ${p.name}`}
               className={`group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${p.n === angle ? '' : 'opacity-70 hover:opacity-100'}`}
